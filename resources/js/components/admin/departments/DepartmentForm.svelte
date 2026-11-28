@@ -2,7 +2,6 @@
     import { actions } from '@/lib/actions';
     import { navigate } from '@/lib/navigation';
     import { untrack } from 'svelte';
-    import BlockEditor from '../editor/BlockEditor.svelte';
     import UnsavedChangesGuard from '../shared/UnsavedChangesGuard.svelte';
     import { unsavedChanges } from '../shared/unsaved-changes.svelte';
     import { actionForm } from '../shared/action-form.svelte';
@@ -16,7 +15,6 @@
         id: number;
         name: string;
         description: string | null;
-        heroContent: string | null;
         logoUrl: string | null;
     }
 
@@ -25,10 +23,9 @@
     const initial = untrack(() => department);
     let name = $state(initial?.name ?? '');
     let description = $state(initial?.description ?? '');
-    let heroContent = $state(initial?.heroContent ?? '');
     let logo = $state<File | null>(null);
 
-    const unsaved = unsavedChanges(() => [name, description, heroContent, logo !== null]);
+    const unsaved = unsavedChanges(() => [name, description, logo !== null]);
 
     const form = actionForm({
         fieldByCode: { CONFLICT: 'name' },
@@ -37,7 +34,6 @@
             if (initial) append(data, 'id', initial.id);
             append(data, 'name', name);
             append(data, 'description', description);
-            append(data, 'heroContent', heroContent);
             append(data, 'logo', logo);
             return initial ? actions.departments.update(data) : actions.departments.create(data);
         },
@@ -64,7 +60,12 @@
             {/snippet}
         </Field>
 
-        <Field id="description" label="Short description" error={form.errors.description}>
+        <Field
+            id="description"
+            label="Short description"
+            error={form.errors.description}
+            hint="Shown in the banner of the department's page and on its card."
+        >
             {#snippet children(props)}
                 <textarea
                     {...props}
@@ -87,15 +88,11 @@
             hint="PNG, JPG, WebP or GIF (max 5 MB)"
             error={form.errors.logo}
         />
-    </div>
 
-    <BlockEditor
-        bind:value={heroContent}
-        id="hero-content"
-        label="Hero content"
-        error={form.errors.heroContent}
-        context="section"
-    />
+        <p class="text-sm text-muted-foreground">
+            The content of the department's page is edited under <a href="/admin/pages" class="font-semibold text-link underline-offset-4 hover:underline">Pages</a>.
+        </p>
+    </div>
 
     <FormActions
         cancelHref="/admin/departments"

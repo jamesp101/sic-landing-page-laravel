@@ -278,6 +278,50 @@ final class Seo
         ];
     }
 
+    /**
+     * SEO of a Page (`Pages` page view; `$department` is its Department summary, null on the Main site). The Page's
+     * own SEO title, description and image win; a Draft (the admin preview) is noindex.
+     */
+    public static function sitePageSeo(array $page, ?array $department): array
+    {
+        $description = trim((string) $page['seoDescription']);
+        $owner = $department === null ? Site::SITE['name'] : $department['name'].', '.Site::SITE['name'];
+        $crumbs = [['label' => 'Home', 'href' => '/']];
+        if ($department !== null) {
+            $crumbs[] = ['label' => $department['name'], 'href' => SiteNav::departmentHref($department['slug'])];
+        }
+        $crumbs[] = ['label' => $page['title']];
+
+        return [
+            'title' => ($page['seoTitle'] ?? '') !== '' ? $page['seoTitle'] : $page['title'],
+            'description' => $description !== '' ? $description : $page['title'].' at '.$owner.', Malaybalay City, Bukidnon.',
+            'canonical' => $page['href'],
+            'image' => $page['imageUrl'],
+            'imageAlt' => $page['title'],
+            'noindex' => ! $page['isPublished'],
+            'modifiedTime' => $page['updatedAt'],
+            'breadcrumbs' => $crumbs,
+        ];
+    }
+
+    /**
+     * The SEO of the home page or of a Department page (`$seo`) when a Page holds that role: the Page's SEO title,
+     * description and image replace the defaults where they are set. The address, breadcrumbs and JSON-LD stay
+     * those of the role.
+     */
+    public static function withPageSeo(array $seo, array $page): array
+    {
+        $description = trim((string) $page['seoDescription']);
+
+        return [
+            ...$seo,
+            ...(($page['seoTitle'] ?? '') !== '' ? ['title' => $page['seoTitle']] : []),
+            ...($description !== '' ? ['description' => $description] : []),
+            ...($page['imageUrl'] !== null ? ['image' => $page['imageUrl']] : []),
+            'modifiedTime' => $page['updatedAt'],
+        ];
+    }
+
     /** `/posts` listing: filtered views are `noindex, follow`; the canonical keeps only the page number. */
     public static function postsListSeo(array $posts, array $filters, int $page, string $site): array
     {

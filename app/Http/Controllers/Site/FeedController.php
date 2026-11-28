@@ -23,7 +23,7 @@ class FeedController extends Controller
     public function sitemap(Request $request): Response
     {
         $origin = Seo::siteUrl(Seo::context($request));
-        ['departments' => $departments, 'posts' => $posts] = Sitemap::read();
+        ['departments' => $departments, 'posts' => $posts, 'pages' => $pages] = Sitemap::read();
         $latestPost = null;
         foreach ($posts as $post) {
             if ($latestPost === null || $post['updatedAt'] > $latestPost) {
@@ -46,6 +46,7 @@ class FeedController extends Controller
         $body = implode("\n", [
             ...array_map(fn (string $path) => $entry($path, $path === '/' || $path === '/posts' ? $latestPost : null), SiteNav::SITEMAP_PAGES),
             ...array_map(fn (array $d) => $entry(SiteNav::departmentHref($d['slug']), $d['updatedAt']), $departments),
+            ...array_map(fn (array $p) => $entry(SiteNav::pageHref($p['slug'], $p['departmentSlug']), $p['updatedAt']), $pages),
             ...array_map(fn (array $p) => $entry(SiteNav::postHref($p['slug']), $p['updatedAt'], $p['imageUrl'] ? ['url' => $p['imageUrl'], 'title' => $p['title']] : null), $posts),
         ]);
 

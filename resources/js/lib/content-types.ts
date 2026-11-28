@@ -24,11 +24,9 @@ export interface DepartmentSummary extends DepartmentRef {
     logoUrl: string | null;
     /** Smaller version of `logoUrl` (128 px wide), when the logo has one; the server falls back to the original if it is missing. */
     logoSmallUrl?: string | null;
+    /** Id of the Page served at the Department's own address, if one is assigned. */
+    landingPageId: number | null;
     updatedAt: Date;
-}
-
-export interface DepartmentDetail extends DepartmentSummary {
-    heroContent: string | null;
 }
 
 export interface CarouselSlide {
@@ -57,12 +55,6 @@ export interface LayerElement {
 /** An uploaded file (public URL and MIME type) or a YouTube video (id). */
 export type SlideVideoView =
     { kind: 'file'; src: string; mime: 'video/mp4' | 'video/webm' } | { kind: 'youtube'; id: string };
-
-export interface HeroSectionView {
-    id: number;
-    title: string | null;
-    content: string;
-}
 
 export interface PostSummary {
     id: number;

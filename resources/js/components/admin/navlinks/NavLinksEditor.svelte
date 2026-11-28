@@ -89,8 +89,16 @@
     const warningList = $derived(
         [...warnings].flatMap(([id, list]) => list.map((warning) => ({ id, label: find(id)?.label ?? '', warning }))),
     );
-    const warningText = { 'internal-missing': 'page not found', duplicate: 'duplicate' } as const;
-    const warningBadge = { 'internal-missing': 'Page not found', duplicate: 'Duplicate link' } as const;
+    const warningText = {
+        'internal-missing': 'page not found',
+        duplicate: 'duplicate',
+        'page-unavailable': 'page unavailable',
+    } as const;
+    const warningBadge = {
+        'internal-missing': 'Page not found',
+        duplicate: 'Duplicate link',
+        'page-unavailable': 'Page unavailable',
+    } as const;
 
     const find = (id: number) => findNode(tops, id);
 
@@ -460,6 +468,7 @@
                     order: node.order,
                     isActive: node.isActive,
                     parentId: parent?.id ?? null,
+                    pageId: node.pageId ?? null,
                 }}
                 oncancel={() => (editingId = null)}
             />

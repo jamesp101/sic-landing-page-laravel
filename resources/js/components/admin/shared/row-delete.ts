@@ -3,7 +3,8 @@
  * `RowDeleteDialog` island per page, so a long list does not hydrate one component per row.
  * the trigger renders on the server, the dialog in the browser.
  */
-export type RowDeleteKind = 'post' | 'heroSection' | 'department' | 'user';
+/** Every kind of row a list page can delete; each has its text below and its action in `RowDeleteDialog`. */
+export type RowDeleteKind = 'post' | 'page' | 'department' | 'user';
 
 export interface RowDeleteText {
     /** Accessible name of the row's trigger button. */
@@ -18,15 +19,17 @@ export const ROW_DELETE: Record<RowDeleteKind, RowDeleteText> = {
         title: () => 'Delete this post?',
         description: 'The post and its highlight image will be permanently removed. This cannot be undone.',
     },
-    heroSection: {
-        label: (name) => `Delete hero section ${name}`,
-        title: () => 'Delete this hero section?',
-        description: 'The hero section will be permanently removed.',
+    page: {
+        label: (name) => `Delete page ${name}`,
+        title: () => 'Delete this page?',
+        description:
+            'The page, its sections and its image will be permanently removed. Navigation links to it are hidden. This cannot be undone.',
     },
     department: {
         label: (name) => `Delete ${name}`,
         title: (name) => `Delete ${name}?`,
-        description: 'The department, its members, carousel slides and uploaded images will be permanently removed.',
+        description:
+            'The department, its pages, members, carousel slides and uploaded images will be permanently removed.',
     },
     user: {
         label: (name) => `Delete ${name}`,

@@ -21,7 +21,7 @@
     <div class="{{ Ui::WIDE_PAGE }}">
         <x-admin.page-header
             title="Departments"
-            description="Edit department descriptions, hero sections and logos, and manage organizational charts."
+            description="Edit department descriptions and logos, and manage organizational charts."
         >
             @if ($superadmin)
                 <x-admin.add-link href="/admin/departments/create">New department</x-admin.add-link>

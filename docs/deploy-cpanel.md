@@ -34,7 +34,7 @@ cPanel has no Node, so the built assets come with the code: the GitHub workflow 
     | `SEED_SUPERADMIN_PASSWORD`, `SEED_DEPARTMENT_PASSWORD` | remove both lines |
     | `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` | the initial Superadmin (password of 12 characters or more); the deploy creates it while no Superadmin exists. Remove `ADMIN_PASSWORD` after the first deploy. Leave all three out when the database is adopted from the earlier site |
 
-3. **Deploy**: Git Version Control → Manage → Pull or Deploy → Deploy HEAD Commit (or `bash deploy/cpanel/deploy.sh` in the Terminal). The script installs the PHP packages, generates `APP_KEY` if it is empty, publishes the web root, migrates the database, creates the initial Superadmin from `ADMIN_*` while none exists, and caches the configuration.
+3. **Deploy**: Git Version Control → Manage → Pull or Deploy → Deploy HEAD Commit (or `bash deploy/cpanel/deploy.sh` in the Terminal). The script installs the PHP packages, generates `APP_KEY` if it is empty, publishes the web root, migrates the database, moves the old hero content into Pages (once: `php artisan sic:pages-cutover`; later deploys find it done), creates the initial Superadmin from `ADMIN_*` while none exists, and caches the configuration.
 4. **First Superadmin**: created by the deploy from `ADMIN_*`. Without those keys the deploy prints a warning instead; then run `php artisan sic:create-admin` in the Terminal (use the PHP 8.4 binary, see below). Not needed when the database is adopted from the earlier site: its Users keep their passwords.
 5. **Cron**: Cron Jobs → every minute:
 
@@ -44,6 +44,12 @@ cPanel has no Node, so the built assets come with the code: the GitHub workflow 
 
     It runs the daily storage cleanup.
 6. **HTTPS**: issue the certificate (SSL/TLS Status) and switch on Force HTTPS Redirect for the domain (Domains).
+
+## Pages cutover
+
+- Back up the database before the first deploy that carries the Pages feature. The cutover empties the old Welcome hero, Hero section and Department hero values after copying them; restoring the backup is the only way back.
+- The deploy runs it right after the migrations, while the site is in maintenance mode. If it fails, the deploy stops and the site comes back up showing the default layouts (no hero content) until `php artisan sic:pages-cutover` succeeds; nothing has been emptied, because the command works in one transaction.
+- It does its work once. `php artisan sic:pages-cutover --force` runs it again for the home page and the Departments that have no page yet (a Department restored or imported afterwards). It never touches a scope that already has its Page, and warns when such a scope still holds old content.
 
 ## Later deployments
 

@@ -47,9 +47,14 @@
 
     // Mirrors SiteHeader: hidden links are omitted, `#departments` and parents with sub-links become dropdowns
     // (their own URL is not used), an empty menu falls back to the default one.
+    /** Shown on the site: switched on, and its Page target (if it has one) is Published. */
+    const shown = (node: NavNode) => node.isActive && (node.pageStatus ?? 'published') === 'published';
+    /** A top-level link the site prints: shown itself, or kept as a dropdown of its shown sub-links. */
+    const usable = (top: NavNode) => top.isActive && (shown(top) || top.children.some(shown));
+
     const entries = $derived.by(() => {
         const out: Entry[] = [];
-        const anyVisible = tree.some((top) => top.isActive);
+        const anyVisible = tree.some(usable);
         if (!anyVisible) {
             for (const link of DEFAULT_NAV_LINKS) {
                 const auto = link.url === DEPARTMENTS_MENU_URL;
@@ -66,10 +71,10 @@
             }
         }
         for (const top of tree) {
-            if (!top.isActive && !showHidden) continue;
-            const ghost = !top.isActive;
+            if (!usable(top) && !showHidden) continue;
+            const ghost = !usable(top);
             const auto = top.url.trim() === DEPARTMENTS_MENU_URL;
-            const children = top.children.filter((child) => child.isActive || showHidden);
+            const children = top.children.filter((child) => shown(child) || showHidden);
             const subs: Sub[] | null = auto
                 ? departmentSubs(top.id, ghost)
                 : children.length > 0
@@ -77,7 +82,7 @@
                         key: `c${child.id}`,
                         id: child.id,
                         label: child.label,
-                        ghost: ghost || !child.isActive,
+                        ghost: ghost || !shown(child),
                     }))
                   : null;
             out.push({
@@ -240,7 +245,7 @@
     </div>
 
     <p class="text-xs text-muted-foreground">
-        {#if !tree.some((top) => top.isActive)}
+        {#if !tree.some(usable)}
             No visible links, so the site shows its default menu.
         {:else}
             Open a dropdown by hovering, focusing or clicking it. Click an item to jump to its row.

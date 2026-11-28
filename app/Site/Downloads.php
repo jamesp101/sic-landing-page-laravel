@@ -75,8 +75,18 @@ final class Downloads
         ];
     }
 
+    /**
+     * The newest Downloads, of one Department or (null) of the whole site: a Page's Downloads list section.
+     *
+     * @return list<array>
+     */
+    public static function newest(int $limit, ?int $departmentId = null): array
+    {
+        return self::listDownloads(null, $departmentId, $limit);
+    }
+
     /** @return list<array> */
-    private static function listDownloads(?string $search, ?int $departmentId): array
+    private static function listDownloads(?string $search, ?int $departmentId, ?int $limit = null): array
     {
         $query = Download::query()
             ->select(['id', 'file_name', 'file_path', 'file_size', 'tags', 'directory', 'created_at', 'department_id'])
@@ -93,7 +103,7 @@ final class Downloads
                 ->orWhereRaw("directory like ? escape '!'", [$like]));
         }
 
-        return $query->orderByDesc('created_at')->orderByDesc('id')->get()->map(function (Download $row): array {
+        return $query->orderByDesc('created_at')->orderByDesc('id')->when($limit !== null, fn (Builder $q) => $q->limit($limit))->get()->map(function (Download $row): array {
             ['url' => $url, 'extension' => $extension, 'kind' => $kind] = DownloadRules::downloadFacts($row);
 
             return [

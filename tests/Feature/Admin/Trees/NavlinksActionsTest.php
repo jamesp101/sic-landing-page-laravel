@@ -2,8 +2,12 @@
 
 namespace Tests\Feature\Admin\Trees;
 
+use App\Admin\NavTree;
+use App\Models\Department;
 use App\Models\NavigationLink;
+use App\Models\Page;
 use App\Models\User;
+use App\Pages\PageRoles;
 use App\Site\SiteNav;
 use App\Support\Flash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -179,5 +183,64 @@ class NavlinksActionsTest extends TestCase
         foreach ([['id' => (string) $a->id, 'parentId' => null, 'order' => 1], ['id' => $a->id, 'parentId' => '1', 'order' => 1], ['id' => $a->id, 'parentId' => null, 'order' => '1']] as $item) {
             $this->action($this->admin, 'reorder', ['items' => [$item]])->assertStatus(400)->assertJsonPath('error.type', 'ActionInputError');
         }
+    }
+
+    public function test_a_link_can_target_a_page_and_stores_the_pages_current_address(): void
+    {
+        $department = Department::query()->create(['name' => 'CIT', 'slug' => 'cit']);
+        $labs = Page::query()->create(['title' => 'Labs', 'slug' => 'labs', 'status' => Page::PUBLISHED, 'department_id' => $department->id]);
+        $home = Page::query()->create(['title' => 'Welcome', 'slug' => 'welcome', 'status' => Page::PUBLISHED]);
+        PageRoles::assignHome($home->id);
+
+        // The address comes from the Page, not from the URL the form sent.
+        $this->action($this->admin, 'create', $this->form(['label' => 'Labs', 'url' => '/typed', 'pageId' => $labs->id]))->assertOk();
+        $this->action($this->admin, 'create', $this->form(['label' => 'Home', 'url' => '/typed', 'pageId' => $home->id]))->assertOk();
+        $links = NavigationLink::query()->orderBy('id')->get();
+        $this->assertSame([[$labs->id, '/departments/cit/labs'], [$home->id, '/']], $links->map(fn (NavigationLink $l): array => [$l->page_id, $l->url])->all());
+
+        // Without `pageId` the link is a plain URL again.
+        $this->action($this->admin, 'update', $this->form(['id' => $links[0]->id, 'label' => 'Labs', 'url' => '/elsewhere']))->assertOk();
+        $this->assertSame([null, '/elsewhere'], [$links[0]->fresh()->page_id, $links[0]->fresh()->url]);
+    }
+
+    public function test_a_page_that_does_not_exist_is_refused_as_a_new_target_but_an_old_link_can_still_be_edited(): void
+    {
+        $this->action($this->admin, 'create', $this->form(['pageId' => 9999]))
+            ->assertStatus(400)->assertJsonPath('error.fields.url.0', 'That page no longer exists. Choose another target.');
+        $this->assertSame(0, NavigationLink::query()->count());
+
+        $page = Page::query()->create(['title' => 'About', 'slug' => 'about', 'status' => Page::PUBLISHED]);
+        $this->action($this->admin, 'create', $this->form(['label' => 'About', 'pageId' => $page->id]))->assertOk();
+        $link = NavigationLink::query()->firstOrFail();
+        $page->delete();
+
+        // Renaming or hiding the link keeps its target and its last known address.
+        $this->action($this->admin, 'update', $this->form(['id' => $link->id, 'label' => 'About us', 'url' => '/about', 'isActive' => false, 'pageId' => $page->id]))->assertOk();
+        $this->assertSame(['About us', '/about', $page->id, false], [$link->fresh()->label, $link->fresh()->url, $link->fresh()->page_id, $link->fresh()->is_active]);
+    }
+
+    public function test_the_stored_tree_shows_each_page_links_address_and_status(): void
+    {
+        $about = Page::query()->create(['title' => 'About', 'slug' => 'about', 'status' => Page::PUBLISHED]);
+        $draft = Page::query()->create(['title' => 'Draft', 'slug' => 'draft', 'status' => Page::DRAFT]);
+        $gone = Page::query()->create(['title' => 'Gone', 'slug' => 'gone', 'status' => Page::PUBLISHED]);
+        foreach ([['a', $about->id], ['d', $draft->id], ['g', $gone->id], ['plain', null]] as $order => [$label, $pageId]) {
+            NavigationLink::query()->create(['label' => $label, 'url' => "/stored-{$label}", 'order' => $order + 1, 'page_id' => $pageId]);
+        }
+        $about->update(['slug' => 'about-us']);
+        $gone->delete();
+
+        $tree = NavTree::stored();
+        $this->assertSame([
+            ['a', '/about-us', $about->id, 'published'],
+            ['d', '/draft', $draft->id, 'draft'],
+            ['g', '/stored-g', $gone->id, 'missing'],
+            ['plain', '/stored-plain', null, null],
+        ], array_map(fn (array $n): array => [$n['label'], $n['url'], $n['pageId'], $n['pageStatus']], $tree));
+
+        $ids = array_column($tree, 'id');
+        $warnings = NavTree::navWarnings($tree, ['/stored-plain']);
+        $this->assertSame([$ids[1], $ids[2]], array_keys($warnings));
+        $this->assertSame(['page-unavailable', 'page-unavailable'], [$warnings[$ids[1]][0]['kind'], $warnings[$ids[2]][0]['kind']]);
     }
 }

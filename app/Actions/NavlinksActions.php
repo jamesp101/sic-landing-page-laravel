@@ -7,12 +7,16 @@ use App\Admin\ActionInput;
 use App\Admin\NavLinkRules;
 use App\Admin\NavTree;
 use App\Models\NavigationLink;
+use App\Models\Page;
+use App\Pages\PageRoles;
+use App\Site\Pages;
 use App\Site\SiteNav;
 use App\Support\Flash;
 use App\Support\RequestError;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /** `navlinks.*` actions (JSON). Superadmins only. */
 class NavlinksActions
@@ -22,7 +26,7 @@ class NavlinksActions
     {
         $input = $this->input($request, false);
         NavLinkRules::assertValidParent($input['parentId'] ?? null);
-        $link = NavigationLink::query()->create($this->columns($input));
+        $link = NavigationLink::query()->create($this->columns($input, null));
         Flash::success('Navigation link created.');
 
         return ['id' => $link->id];
@@ -32,12 +36,12 @@ class NavlinksActions
     public function update(Request $request): array
     {
         $input = $this->input($request, true);
-        $link = NavigationLink::query()->find($input['id'], ['id']);
+        $link = NavigationLink::query()->find($input['id'], ['id', 'url', 'page_id']);
         if (! $link) {
             throw RequestError::notFound();
         }
         NavLinkRules::assertValidParent($input['parentId'] ?? null, $link->id);
-        $link->update($this->columns($input));
+        $link->update($this->columns($input, $link));
         Flash::success('Navigation link updated.');
 
         return ['id' => $link->id];
@@ -128,17 +132,45 @@ class NavlinksActions
             'order' => ActionField::int(['required', 'integer'], ['required' => 'The order must be a number.', 'integer' => 'The order must be a number.']),
             'isActive' => ActionField::bool(['required', 'boolean']),
             'parentId' => ActionField::int(['nullable', 'integer']),
+            // The Page the link targets (null: the link is its URL).
+            'pageId' => ActionField::int(['nullable', 'integer']),
         ] + ($withId ? ['id' => ActionField::id()] : []));
     }
 
-    private function columns(array $input): array
+    /**
+     * The columns of validated input. A link that targets a Page stores the Page's current address as its `url`
+     * (what the admin shows if the Page is deleted later); the public menu resolves the address again on every
+     * read. A target that no longer exists is refused, unless the link already pointed at it: then the link keeps
+     * its stored address, so it can still be renamed, hidden or moved.
+     */
+    private function columns(array $input, ?NavigationLink $current): array
     {
+        $pageId = $input['pageId'] ?? null;
+        $url = $input['url'];
+        if ($pageId !== null) {
+            $page = Page::query()->with('department:id,slug,landing_page_id')->find($pageId, ['id', 'slug', 'department_id']);
+            if ($page) {
+                $url = Pages::address(
+                    $page->id,
+                    $page->slug,
+                    $page->department?->slug,
+                    $page->department?->landing_page_id,
+                    $page->department_id === null ? PageRoles::homePageId() : null,
+                );
+            } elseif ($current?->page_id === $pageId) {
+                $url = $current->url;
+            } else {
+                throw ValidationException::withMessages(['url' => ['That page no longer exists. Choose another target.']]);
+            }
+        }
+
         return [
             'label' => $input['label'],
-            'url' => $input['url'],
+            'url' => $url,
             'order' => $input['order'],
             'is_active' => $input['isActive'],
             'parent_id' => $input['parentId'] ?? null,
+            'page_id' => $pageId,
         ];
     }
 }

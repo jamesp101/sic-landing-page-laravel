@@ -1,6 +1,6 @@
 /**
  * Rich content: the one place that decides whether a stored value is a Block document or Legacy Markdown
- * (posts, hero sections, `welcome_hero_content`) and what comes out of it.
+ * (posts and the Rich content sections of Pages) and what comes out of it.
  *
  * Rule: content that opens with `{"type":"sic-blocks"` (leading whitespace ignored) is a Block document.
  * If it does not parse or validate it renders `''`, has an empty Excerpt and fails `check` - its JSON never
@@ -120,5 +120,5 @@ export function editableBlocks(content: string | null | undefined): Block[] {
     return [createBlock('markdown', { source })];
 }
 
-/** Stored content → plain text (markup stripped, whitespace collapsed): the `searchText` column of posts and hero sections, meta descriptions and feeds. */
+/** Stored content → plain text (markup stripped, whitespace collapsed): the `searchText` column of posts and page sections, meta descriptions and feeds. */
 export const searchTextOf = (content: string | null | undefined): string => parseContent(content).text();

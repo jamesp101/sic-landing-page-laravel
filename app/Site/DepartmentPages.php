@@ -2,19 +2,17 @@
 
 namespace App\Site;
 
-use App\Carousel\Slides;
 use App\Models\Department;
 use App\Models\Member;
 use App\OrgChart\OrgTree;
+use App\Pages\SectionTypes;
 use App\Storage\Storage;
 use App\Storage\Variants;
 
 /** The public Department reads: the Department summary and the Department page (with its Org chart). */
 final class DepartmentPages
 {
-    private const PAGE_POSTS = 6;
-
-    private const COLUMNS = ['id', 'name', 'slug', 'description', 'logo_path', 'updated_at'];
+    private const COLUMNS = ['id', 'name', 'slug', 'description', 'logo_path', 'landing_page_id', 'updated_at'];
 
     /** @return list<array> */
     public static function summaries(): array
@@ -24,31 +22,49 @@ final class DepartmentPages
     }
 
     /**
-     * A Department's page: its Slides, People, hero sections and its 6 newest Posts, with the total for "View all".
+     * A Department's page at `/departments/{slug}`: its landing Page while that is Published, else the default
+     * sections. `page` is null for the default layout. `members` (the Org chart) and `image` (the first Slide) feed
+     * the page SEO whichever sections the page shows. The Department is looked up first, so an unknown slug costs
+     * one query.
      *
-     * @return array{department: array, carousel: array, posts: array, postCount: int, members: array, heroSections: array, layout: array}|null
+     * @return array{page: ?array, department: array, sections: list<array>, needsHeading: bool, heading: string, layout: array, members: array, image: ?string}|null
      */
     public static function read(string $slug): ?array
     {
-        $row = Department::query()->where('slug', $slug)->first([...self::COLUMNS, 'hero_content']);
+        $row = Department::query()->where('slug', $slug)->first(self::COLUMNS);
         if (! $row) {
             return null;
         }
-        $layout = SiteLayout::read();
+        $landing = $row->landing_page_id === null
+            ? null
+            : Pages::published()->where('department_id', $row->id)->find($row->landing_page_id);
+        if ($landing) {
+            $view = Pages::present($landing, PageSections::defaultTitle(self::summary($row)));
+        } else {
+            $layout = SiteLayout::read();
+            $department = self::summary($row);
+            $view = ['page' => null, 'department' => $department, ...PageSections::defaults($department, $layout), 'heading' => $department['name'], 'layout' => $layout];
+        }
 
-        return [
-            'department' => [...self::summary($row), 'heroContent' => $row->hero_content],
-            'carousel' => Slides::findSlides(['departmentId' => $row->id]),
-            'posts' => Posts::newest(self::PAGE_POSTS, $row->id),
-            'postCount' => Posts::listed()->where('department_id', $row->id)->count(),
-            'members' => self::orgChart($row->id),
-            'heroSections' => HeroSections::active($row->id),
-            'layout' => $layout,
-        ];
+        $members = null;
+        $image = null;
+        foreach ($view['sections'] as $section) {
+            if ($section['type'] === SectionTypes::ORG_CHART) {
+                $members ??= $section['members'];
+            }
+            if ($section['type'] === SectionTypes::CAROUSEL) {
+                $image ??= $section['slides'][0]['imageUrl'] ?? null;
+            }
+        }
+
+        return [...$view, 'members' => $members ?? self::orgChart($row->id), 'image' => $image];
     }
 
-    /** The Department's Org chart: Member nodes nested under their Manager, with image URLs resolved. */
-    private static function orgChart(int $departmentId): array
+    /**
+     * A Department's Org chart: Member nodes nested under their Manager, with image URLs resolved. Public: the
+     * Department page and a Page's Org chart section both read it.
+     */
+    public static function orgChart(int $departmentId): array
     {
         $memberRows = Member::query()->where('department_id', $departmentId)
             ->get(['id', 'name', 'role', 'image_path', 'parent_id', 'order'])
@@ -82,6 +98,8 @@ final class DepartmentPages
             'description' => $row->description,
             'logoUrl' => Storage::publicUrl($row->logo_path),
             'logoSmallUrl' => Storage::variantUrl($row->logo_path, Variants::THUMB_WIDTH),
+            // The Page served at the Department's own address, if one is assigned (App\Pages\PageRoles).
+            'landingPageId' => $row->landing_page_id,
             'updatedAt' => $row->updated_at,
         ];
     }

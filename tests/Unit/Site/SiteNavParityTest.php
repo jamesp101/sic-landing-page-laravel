@@ -42,5 +42,8 @@ final class SiteNavParityTest extends TestCase
         foreach ($fixture['links']['postHref'] as [$slug, $href]) {
             $this->assertSame($href, SiteNav::postHref($slug));
         }
+        foreach ($fixture['links']['pageHref'] as [$slug, $departmentSlug, $href]) {
+            $this->assertSame($href, SiteNav::pageHref($slug, $departmentSlug));
+        }
     }
 }

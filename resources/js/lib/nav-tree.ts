@@ -13,6 +13,10 @@ export interface NavNode {
     isActive: boolean;
     /** Position among siblings, 1-based after any reorder. */
     order: number;
+    /** The Page the link targets (`navigation_links.page_id`); absent or null for a link that is its URL. */
+    pageId?: number | null;
+    /** Status of that Page: `missing` once it was deleted. Absent or null without a Page target. */
+    pageStatus?: 'published' | 'draft' | 'missing' | null;
     children: NavNode[];
 }
 
@@ -252,9 +256,11 @@ export function classifyUrl(raw: string): NavLinkKind | null {
 }
 
 export interface LinkSuggestion {
-    group: 'Pages' | 'Departments' | 'Posts';
+    group: 'Pages' | 'Site pages' | 'Departments' | 'Posts';
     label: string;
     url: string;
+    /** Set for a Page: picking it makes the link target the Page itself, not just its current address. */
+    pageId?: number;
 }
 
 /** The links every site has; the editor offers them as suggestions and treats them as known paths. */
@@ -292,7 +298,12 @@ export function postSlugsLinked(urls: Iterable<string>): string[] {
     return [...slugs];
 }
 
-export type NavWarningKind = 'internal-missing' | 'duplicate';
+export type NavWarningKind = 'internal-missing' | 'duplicate' | 'page-unavailable';
+
+export const PAGE_DRAFT_WARNING =
+    'This link points to a draft page. It is hidden on the site until the page is published.';
+export const PAGE_MISSING_WARNING =
+    'The page this link pointed to was deleted. The link is hidden on the site: choose another target or delete it.';
 
 export interface NavWarning {
     kind: NavWarningKind;
@@ -307,6 +318,7 @@ export function opensDropdown(node: NavNode, isTopLevel: boolean): boolean {
 /**
  * Warnings per link id. `internal-missing`: an internal path that matches no known page, department or post
  * (`/storage/*` is always allowed). `duplicate`: two visible links share the same URL at the same level.
+ * `page-unavailable`: the Page the link targets is a draft or was deleted, so the site hides the link.
  * Links whose URL is not used (dropdown parents) are skipped. Warnings never block saving.
  */
 export function navWarnings(tree: NavNode[], knownPaths: Iterable<string>): Map<number, NavWarning[]> {
@@ -320,7 +332,16 @@ export function navWarnings(tree: NavNode[], knownPaths: Iterable<string>): Map<
         for (const node of nodes) {
             if (opensDropdown(node, isTopLevel)) continue;
             const url = node.url.trim();
-            if (url.startsWith('/') && !url.startsWith('//')) {
+            const pageStatus = node.pageStatus ?? null;
+            if (pageStatus !== null) {
+                // The target is a Page, not a typed path: only its availability can be wrong.
+                if (pageStatus !== 'published') {
+                    add(node.id, {
+                        kind: 'page-unavailable',
+                        message: pageStatus === 'draft' ? PAGE_DRAFT_WARNING : PAGE_MISSING_WARNING,
+                    });
+                }
+            } else if (url.startsWith('/') && !url.startsWith('//')) {
                 const path = internalPath(url);
                 if (!known.has(path) && !path.startsWith('/storage/')) {
                     add(node.id, {

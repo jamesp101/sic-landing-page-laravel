@@ -72,6 +72,22 @@ final readonly class ActionField
         ] + $messages, $nested);
     }
 
+    /**
+     * An array of at most `$max` items that may be empty (a Page without sections); `$nested` and `$messages` as for
+     * `list`. The field must be sent: an absent value fails `array` like any other non-array.
+     *
+     * @param  array<string, array<int|string, mixed>>  $nested
+     * @param  array<string, string>  $messages  for the nested rules, by path (`*.type.in`)
+     */
+    public static function items(int $max, array $nested, array $messages = []): self
+    {
+        return new self('raw', ['present', 'array', "max:{$max}"], [
+            'present' => 'Invalid input: expected array, received undefined',
+            'array' => 'Invalid input: expected array',
+            'max' => "Too big: expected array to have <={$max} items",
+        ] + $messages, $nested);
+    }
+
     /** zod `z.number().int()` on JSON input: an integer, numeric strings are rejected. */
     public static function jsonInt(): Closure
     {

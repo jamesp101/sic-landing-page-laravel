@@ -27,7 +27,7 @@ class SeoTest extends TestCase
     {
         return [
             'id' => 2, 'name' => 'Grade School', 'slug' => 'grade-school', 'description' => null, 'logoUrl' => null,
-            'updatedAt' => new CarbonImmutable('2026-01-03T00:00:00Z'), 'heroContent' => null,
+            'updatedAt' => new CarbonImmutable('2026-01-03T00:00:00Z'),
             ...$over,
         ];
     }

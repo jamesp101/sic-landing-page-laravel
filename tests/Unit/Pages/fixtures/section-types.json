@@ -1,0 +1,109 @@
+{
+    "types": [
+        {
+            "type": "banner",
+            "label": "Banner",
+            "departmentOnly": false,
+            "hasContent": false,
+            "defaults": { "eyebrow": null, "title": null, "lead": null, "departmentIntro": false }
+        },
+        { "type": "rich", "label": "Rich content", "departmentOnly": false, "hasContent": true, "defaults": {} },
+        { "type": "carousel", "label": "Carousel", "departmentOnly": false, "hasContent": false, "defaults": {} },
+        {
+            "type": "posts",
+            "label": "Posts list",
+            "departmentOnly": false,
+            "hasContent": false,
+            "defaults": { "limit": 6, "heading": null }
+        },
+        { "type": "org-chart", "label": "Org chart", "departmentOnly": true, "hasContent": false, "defaults": {} },
+        {
+            "type": "departments",
+            "label": "Departments cards",
+            "departmentOnly": false,
+            "hasContent": false,
+            "defaults": {}
+        },
+        {
+            "type": "downloads",
+            "label": "Downloads list",
+            "departmentOnly": false,
+            "hasContent": false,
+            "defaults": { "limit": 6, "heading": null }
+        }
+    ],
+    "normalise": [
+        {
+            "name": "banner trims text, empties become null, unknown keys go",
+            "type": "banner",
+            "input": { "eyebrow": "  News ", "title": "", "lead": "Hello", "departmentIntro": true, "extra": 1 },
+            "output": { "eyebrow": "News", "title": null, "lead": "Hello", "departmentIntro": true }
+        },
+        {
+            "name": "banner from a non-object is the defaults",
+            "type": "banner",
+            "input": "x",
+            "output": { "eyebrow": null, "title": null, "lead": null, "departmentIntro": false }
+        },
+        {
+            "name": "banner departmentIntro must be true itself",
+            "type": "banner",
+            "input": { "title": 5, "departmentIntro": 1 },
+            "output": { "eyebrow": null, "title": null, "lead": null, "departmentIntro": false }
+        },
+        {
+            "name": "posts limit above the range is clamped",
+            "type": "posts",
+            "input": { "limit": 99, "heading": " Latest " },
+            "output": { "limit": 12, "heading": "Latest" }
+        },
+        {
+            "name": "posts limit below the range is clamped",
+            "type": "posts",
+            "input": { "limit": 1 },
+            "output": { "limit": 3, "heading": null }
+        },
+        {
+            "name": "posts limit as text is the default",
+            "type": "posts",
+            "input": { "limit": "9" },
+            "output": { "limit": 6, "heading": null }
+        },
+        {
+            "name": "posts limit with a fraction is the default",
+            "type": "posts",
+            "input": { "limit": 4.5 },
+            "output": { "limit": 6, "heading": null }
+        },
+        {
+            "name": "posts limit beyond the integer range is clamped",
+            "type": "posts",
+            "input": { "limit": 1e19 },
+            "output": { "limit": 12, "heading": null }
+        },
+        {
+            "name": "posts from a list is the defaults",
+            "type": "posts",
+            "input": [1, 2],
+            "output": { "limit": 6, "heading": null }
+        },
+        {
+            "name": "downloads keeps a limit at the top of its range",
+            "type": "downloads",
+            "input": { "limit": 24, "heading": "Forms" },
+            "output": { "limit": 24, "heading": "Forms" }
+        },
+        {
+            "name": "downloads limit above the range is clamped",
+            "type": "downloads",
+            "input": { "limit": 25 },
+            "output": { "limit": 24, "heading": null }
+        },
+        {
+            "name": "a type without settings keeps none",
+            "type": "rich",
+            "input": { "limit": 5, "title": "x" },
+            "output": {}
+        }
+    ]
+}

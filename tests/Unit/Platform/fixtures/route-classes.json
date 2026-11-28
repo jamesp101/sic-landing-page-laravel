@@ -31,6 +31,9 @@
         { "path": "/build/assets/app.js", "publicPage": false, "private": false, "asset": true },
         { "path": "/storages", "publicPage": true, "private": false, "asset": false },
         { "path": "/rss.xml", "publicPage": false, "private": false, "asset": false },
-        { "path": "/sitemap.xml", "publicPage": false, "private": false, "asset": false }
+        { "path": "/sitemap.xml", "publicPage": false, "private": false, "asset": false },
+        { "path": "/about", "publicPage": true, "private": false, "asset": false },
+        { "path": "/departments/cit/admissions", "publicPage": true, "private": false, "asset": false },
+        { "path": "/admin/pages/1/preview", "publicPage": false, "private": true, "asset": false }
     ]
 }

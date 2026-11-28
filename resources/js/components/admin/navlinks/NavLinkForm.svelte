@@ -16,6 +16,7 @@
         order: number;
         isActive: boolean;
         parentId: number | null;
+        pageId: number | null;
     }
 
     let {
@@ -43,6 +44,8 @@
     const initial = untrack(() => link);
     let label = $state(initial?.label ?? '');
     let url = $state(initial?.url ?? '');
+    /** The Page picked as the target. Typing in the URL field makes the link a plain URL again. */
+    let pageId = $state<number | null>(initial?.pageId ?? null);
     let isActive = $state(initial?.isActive ?? true);
     let labelInput = $state<HTMLInputElement | null>(null);
 
@@ -51,6 +54,7 @@
     });
 
     function onpick(suggestion: LinkSuggestion) {
+        pageId = suggestion.pageId ?? null;
         if (!label.trim()) label = suggestion.label;
     }
 
@@ -67,6 +71,7 @@
                 isActive,
                 order: initial?.order ?? untrack(() => nextOrder),
                 parentId: initial ? initial.parentId : untrack(() => parentId),
+                pageId,
             };
             return initial ? actions.navlinks.update({ id: initial.id, ...payload }) : actions.navlinks.create(payload);
         },
@@ -125,6 +130,7 @@
                             invalid={props['aria-invalid'] === true}
                             describedBy={props['aria-describedby']}
                             {onpick}
+                            ontype={() => (pageId = null)}
                         />
                     </div>
                     <span class="mt-2"><NavKindBadge {url} /></span>
@@ -132,6 +138,12 @@
             {/snippet}
         </Field>
     </div>
+
+    {#if pageId !== null}
+        <p class="text-xs text-muted-foreground" data-testid="nav-page-target">
+            Linked to the page itself: the link follows the page’s address and is hidden while the page is a draft.
+        </p>
+    {/if}
 
     <label class="flex cursor-pointer items-center gap-3 text-sm text-foreground">
         <input type="checkbox" bind:checked={isActive} class="h-4 w-4 rounded border-border-strong accent-brand-800" />

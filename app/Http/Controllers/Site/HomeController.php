@@ -13,7 +13,11 @@ class HomeController extends Controller
     public function __invoke(Request $request): View
     {
         $data = HomePage::read();
+        $seo = Seo::homePageSeo(Seo::siteUrl(Seo::context($request)));
+        if ($data['page'] !== null) {
+            $seo = Seo::withPageSeo($seo, $data['page']);
+        }
 
-        return view('site.home', [...$data, 'seo' => Seo::homePageSeo(Seo::siteUrl(Seo::context($request)))]);
+        return view('site.pages.show', [...$data, 'seo' => $seo]);
     }
 }

@@ -11,11 +11,10 @@ export const ACTION_NAMES = {
     departments: ['create', 'delete', 'update'],
     directories: ['create', 'delete'],
     downloads: ['create', 'delete'],
-    heroSections: ['create', 'delete', 'update'],
     members: ['create', 'delete', 'reorder', 'update'],
     navlinks: ['create', 'delete', 'reorder', 'update', 'useDefaultMenu'],
+    pages: ['assignRole', 'delete', 'save'],
     posts: ['create', 'delete', 'update'],
-    settings: ['updateLanding'],
     users: ['create', 'delete', 'update'],
 } as const;
 

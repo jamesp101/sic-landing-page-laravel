@@ -7,9 +7,12 @@ use App\Models\Department;
 use App\Models\HeroSection;
 use App\Models\Member;
 use App\Models\NavigationLink;
+use App\Models\Page;
+use App\Models\PageSection;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\User;
+use App\Pages\PageRoles;
 use App\Support\Authz;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoData;
@@ -31,9 +34,17 @@ class SeedTest extends TestCase
         $this->assertSame(count(DemoData::DEPARTMENTS), Department::count());
         $this->assertSame(count(DemoData::POSTS), Post::count());
         $this->assertSame(count(DemoData::MEMBERS), Member::count());
-        $this->assertSame(count(DemoData::HERO_SECTIONS), HeroSection::count());
         $this->assertSame(2 + 1 + count(DemoData::DOWNLOAD_NAV_CHILDREN) + 1, NavigationLink::count());
-        $this->assertSame(DemoData::WELCOME_HERO, Setting::where('key', 'welcome_hero_content')->value('value'));
+        // The hero content was seeded the old way and moved into Pages by the cutover.
+        $this->assertSame(count(DemoData::HERO_SECTIONS), HeroSection::count());
+        $this->assertSame([''], HeroSection::query()->distinct()->pluck('content')->all());
+        $this->assertNull(Setting::where('key', 'welcome_hero_content')->value('value'));
+        $home = Page::findOrFail(PageRoles::homePageId());
+        $mainHeroes = count(array_filter(DemoData::HERO_SECTIONS, fn (array $hero): bool => $hero['department'] === null));
+        $this->assertSame(1 + $mainHeroes, $home->sections()->where('type', 'rich')->count());
+        $this->assertSame(DemoData::WELCOME_HERO, $home->sections()->where('type', 'rich')->firstOrFail()->content);
+        $this->assertSame(count(DemoData::DEPARTMENTS), Department::whereNotNull('landing_page_id')->count());
+        $this->assertSame(1 + count(DemoData::DEPARTMENTS), Page::where('status', Page::PUBLISHED)->count());
     }
 
     public function test_users_get_their_role_department_and_a_working_password(): void
@@ -127,14 +138,14 @@ class SeedTest extends TestCase
         $post = Post::firstOrFail();
         $updatedAt = '2020-01-02 03:04:05';
         DB::table('posts')->where('id', $post->id)->update(['search_text' => 'stale', 'updated_at' => $updatedAt]);
-        DB::table('hero_sections')->update(['search_text' => '']);
+        DB::table('page_sections')->update(['search_text' => '']);
 
         $this->artisan('sic:backfill-search')->expectsOutputToContain('posts: 1 of '.Post::count().' updated.')->assertSuccessful();
 
         $fresh = DB::table('posts')->where('id', $post->id)->first();
         $this->assertSame(Content::forStorage($post->content)->searchText, $fresh->search_text);
         $this->assertSame($updatedAt, $fresh->updated_at);
-        $this->assertNotSame('', HeroSection::firstOrFail()->search_text);
+        $this->assertNotSame('', PageSection::where('type', 'rich')->firstOrFail()->search_text);
 
         $this->artisan('sic:backfill-search')->expectsOutputToContain('posts: 0 of')->assertSuccessful();
     }

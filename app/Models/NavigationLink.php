@@ -10,7 +10,7 @@ class NavigationLink extends Model
 {
     protected $table = 'navigation_links';
 
-    protected $fillable = ['label', 'url', 'order', 'is_active', 'parent_id'];
+    protected $fillable = ['label', 'url', 'order', 'is_active', 'parent_id', 'page_id'];
 
     protected function casts(): array
     {
@@ -18,6 +18,7 @@ class NavigationLink extends Model
             'order' => 'integer',
             'is_active' => 'boolean',
             'parent_id' => 'integer',
+            'page_id' => 'integer',
         ];
     }
 

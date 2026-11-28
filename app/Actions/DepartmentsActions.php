@@ -6,8 +6,6 @@ use App\Admin\ActionField;
 use App\Admin\ActionInput;
 use App\Admin\DepartmentAccess;
 use App\Admin\Slug;
-use App\Content\Content;
-use App\Content\ContentField;
 use App\Models\Department;
 use App\Storage\ImageFile;
 use App\Storage\ImageUpload;
@@ -37,7 +35,7 @@ class DepartmentsActions
 
         $department = StoredFiles::save(
             new Department,
-            ['name' => $input['name'], 'slug' => $slug, 'description' => $input['description'] ?? null, 'hero_content' => $input['heroContent'] ?? null],
+            ['name' => $input['name'], 'slug' => $slug, 'description' => $input['description'] ?? null],
             ['logo_path' => $this->logo($input)],
         );
         Flash::success('Department created successfully.');
@@ -54,7 +52,7 @@ class DepartmentsActions
 
         StoredFiles::save(
             $row,
-            ['name' => $input['name'], 'description' => $input['description'] ?? null, 'hero_content' => $input['heroContent'] ?? null],
+            ['name' => $input['name'], 'description' => $input['description'] ?? null],
             ['logo_path' => $this->logo($input)],
         );
         Flash::success('Department details updated.');
@@ -83,11 +81,9 @@ class DepartmentsActions
         $input = ActionInput::validate($request, [
             'name' => ActionField::string(['required', 'string', 'max:255'], ['required' => 'The name is required.']),
             'description' => ActionField::raw(['nullable', 'string']),
-            'heroContent' => ActionField::text(['nullable', ...ContentField::rules(false)]),
             'logo' => ActionField::raw(['nullable', ...ImageFile::imageFile(Storage::limit('image'), 'logo')]),
         ] + ($withId ? ['id' => ActionField::id()] : []));
-        // The form always sends both fields: an emptied one is stored as '' (NULL only when the field is absent).
-        $input['heroContent'] = $request->has('heroContent') ? Content::forStorage($input['heroContent'])->value : null;
+        // The form always sends the field: an emptied one is stored as '' (NULL only when the field is absent).
         $input['description'] = $request->has('description') ? ($input['description'] ?? '') : null;
 
         return $input;

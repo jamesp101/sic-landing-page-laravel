@@ -14,6 +14,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -40,11 +41,16 @@ class DatabaseSeeder extends Seeder
             $userIds = $this->users($departmentIds);
             $this->posts($departmentIds, $userIds);
             $this->members($departmentIds);
+            // The demo hero content is seeded the way an adopted database holds it (Welcome hero setting, Hero
+            // sections, Department hero content) …
             Setting::query()->updateOrCreate(['key' => 'welcome_hero_content'], ['value' => DemoData::WELCOME_HERO]);
             $this->heroSections($departmentIds);
         });
 
-        $this->command?->info('Seeded navigation, departments, users, posts, members, settings and hero sections.');
+        // … and moved into Pages the way a deploy does it: a Home Page and one page per Department, roles assigned.
+        Artisan::call('sic:pages-cutover');
+
+        $this->command?->info('Seeded navigation, departments, users, posts, members and pages (home page and one per department).');
         $this->command?->warn('NOTICE: carousel slides and downloads were not seeded; real slide imagery and documents are required.');
     }
 

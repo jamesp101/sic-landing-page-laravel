@@ -16,6 +16,8 @@ import {
     treeFromPayload,
     navTreeOps,
     proposeNavTree,
+    PAGE_DRAFT_WARNING,
+    PAGE_MISSING_WARNING,
     type NavNode,
 } from './nav-tree';
 
@@ -187,6 +189,28 @@ describe('navWarnings', () => {
         const warnings = navWarnings(tree, known);
         expect([...warnings.keys()]).toEqual([2]);
         expect(warnings.get(2)?.[0].kind).toBe('internal-missing');
+    });
+
+    it('flags a Page link whose Page is a draft or was deleted', () => {
+        const tree = [
+            link(1, '/about', { pageId: 7, pageStatus: 'published' }),
+            link(2, '/draft', { pageId: 8, pageStatus: 'draft' }),
+            link(3, '/gone', { pageId: 9, pageStatus: 'missing' }),
+            // A dropdown parent's own target is not used: no warning.
+            link(4, '/draft', { pageId: 8, pageStatus: 'draft', children: [link(5, '/posts')] }),
+        ];
+        const warnings = navWarnings(tree, known);
+
+        // A Page link is never "internal-missing", even though /about is not a known path.
+        expect([...warnings.keys()]).toEqual([2, 3]);
+        expect(warnings.get(2)).toEqual([{ kind: 'page-unavailable', message: PAGE_DRAFT_WARNING }]);
+        expect(warnings.get(3)).toEqual([{ kind: 'page-unavailable', message: PAGE_MISSING_WARNING }]);
+        expect(PAGE_DRAFT_WARNING).toBe(
+            'This link points to a draft page. It is hidden on the site until the page is published.',
+        );
+        expect(PAGE_MISSING_WARNING).toBe(
+            'The page this link pointed to was deleted. The link is hidden on the site: choose another target or delete it.',
+        );
     });
 
     it('flags visible duplicates at the same level only', () => {

@@ -15,8 +15,32 @@ The college-wide content that belongs to no Department: the home page and everyt
 _Avoid_: landing page, global, root
 
 **Department page**:
-The public page of one Department, with its Slides, Hero sections, Posts and Org chart.
+The public page at a Department's own address. It shows the Department's landing page, or a default layout while none is assigned.
 _Avoid_: department site, microsite
+
+**Page**:
+A public page assembled from an ordered list of sections. It belongs to the Main site or to one Department, has its own address, and is a Draft or Published.
+_Avoid_: static page, page builder page
+
+**Section**:
+One part of a Page, of a fixed type: Banner, Rich content, Carousel, Posts list, Org chart, Departments cards or Downloads list. A section can be switched off without being removed.
+_Avoid_: block (a Block is a part of Rich content), hero section, panel, widget
+
+**Home page**:
+The Main site Page shown at the site's own address. One Page holds this role at a time; without one, the site shows a default layout.
+_Avoid_: landing page, front page, index
+
+**Department landing page**:
+The Page of a Department shown at the Department's own address. One Page per Department holds this role at a time.
+_Avoid_: department home, department hero, landing page (on its own: say which Department's)
+
+**Draft**:
+A Page that only its editors can see, in the admin preview. Its public address answers "not found" and Navigation links to it are hidden until it is Published.
+_Avoid_: hidden page, unpublished page (a Hidden post is a different rule)
+
+**Page editor**:
+The admin screen that edits one Page: its details, its sections and their order, and the Rich content of its Rich content sections.
+_Avoid_: page builder, site builder
 
 ### People
 
@@ -83,7 +107,7 @@ A smaller WebP copy of an uploaded image, stored next to the original: 640 px fo
 _Avoid_: thumbnail, resized image
 
 **Rich content**:
-Formatted body text for a Post, a Hero section or the Welcome hero. It is either a Block document or Legacy Markdown.
+Formatted body text for a Post or for a Rich content section of a Page. It is either a Block document or Legacy Markdown.
 _Avoid_: body, HTML, markup
 
 **Block document**:
@@ -110,20 +134,8 @@ _Avoid_: old content, plain content
 A short plain-text summary of a Post, taken from its stored plain text (the `searchText` kept in step with its Rich content), never from parsing the content, except for a Post with no stored plain text yet.
 _Avoid_: preview, snippet, teaser
 
-**Welcome hero**:
-The introductory Rich content at the top of the Main site's home page.
-_Avoid_: landing settings, welcome text
-
-**Department hero**:
-The introductory content at the top of a Department page.
-_Avoid_: department intro, hero content
-
-**Hero section**:
-An ordered panel of Rich content shown on the Main site or on one Department page. Each Hero section can be switched off without being deleted.
-_Avoid_: banner, block, section
-
 **Carousel**:
-The rotating sequence of Slides at the top of the Main site or of a Department page.
+The rotating sequence of Slides at the top of the Main site or of a Department page. Its Slides are edited in the Carousel section of a Page, in the page editor: the Main site's on a Main site Page, a Department's on that Department's Page.
 _Avoid_: slider, gallery
 
 **Slide**:
@@ -187,5 +199,5 @@ The slice of content a User is working on in the admin: All, Main, or one Depart
 _Avoid_: filter, context, workspace
 
 **Main scope**:
-The Admin scope that covers only Main site content. A Slide that is merely also shown on the Main site, but belongs to a Department, is outside Main scope.
+The Admin scope that covers only Main site content.
 _Avoid_: global scope, no department

@@ -41,6 +41,12 @@ final class SiteNav
         return "/posts/{$slug}";
     }
 
+    /** Public address of a Page: `/{slug}` on the Main site, `/departments/{department}/{slug}` for a Department's. */
+    public static function pageHref(string $slug, ?string $departmentSlug = null): string
+    {
+        return $departmentSlug === null ? "/{$slug}" : "/departments/{$departmentSlug}/{$slug}";
+    }
+
     /**
      * Header items: stored links when any exist, otherwise the default menu.
      *

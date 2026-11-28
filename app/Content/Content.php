@@ -11,7 +11,7 @@ use App\Content\Blocks\Types\AlbumBlock;
 
 /**
  * Rich content: the one place that decides whether a stored value is a Block document or Legacy Markdown
- * (posts, hero sections, `welcome_hero_content`) and what comes out of it.
+ * (Posts and the Rich content sections of Pages) and what comes out of it.
  *
  * Rule: content that opens with `{"type":"sic-blocks"` (leading whitespace ignored) is a Block document.
  * If it does not parse or validate it renders `''`, has an empty Excerpt and fails `check` - its JSON never
@@ -126,9 +126,8 @@ final class Content
 
     /**
      * The one write entry for a Rich content column: validated input → what to store (normalised value plus
-     * the `search_text` of Posts and Hero sections), from one parse. Call it after `ContentField::rules()`
-     * accepted the input; an invalid value gives empty strings. The Welcome hero and Department hero content
-     * take `->value` only.
+     * the `search_text` of Posts and Page sections), from one parse. Call it after `ContentField::rules()`
+     * accepted the input; an invalid value gives empty strings.
      */
     public static function forStorage(?string $content): StoredContent
     {

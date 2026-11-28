@@ -5,6 +5,8 @@ namespace Tests\Feature\Site;
 use App\Carousel\Overlay;
 use App\Models\Department;
 use App\Models\NavigationLink;
+use App\Models\Page;
+use App\Pages\PageRoles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -112,6 +114,27 @@ class PublicPagesTest extends TestCase
         }
         $this->assertStringContainsString('<lastmod>2026-01-14T00:00:00.000Z</lastmod>', $body);
         $this->assertStringStartsWith('<?xml version="1.0" encoding="UTF-8"?>', $body);
+    }
+
+    public function test_the_sitemap_lists_published_pages_at_their_own_address_only(): void
+    {
+        $cit = Department::query()->where('slug', 'cit')->firstOrFail();
+        Page::query()->create(['title' => 'About', 'slug' => 'about', 'status' => Page::PUBLISHED]);
+        Page::query()->create(['title' => 'Labs', 'slug' => 'labs', 'status' => Page::PUBLISHED, 'department_id' => $cit->id]);
+        Page::query()->create(['title' => 'Draft', 'slug' => 'draft', 'status' => Page::DRAFT]);
+        $home = Page::query()->create(['title' => 'Home', 'slug' => 'home', 'status' => Page::PUBLISHED]);
+        $landing = Page::query()->create(['title' => 'CIT', 'slug' => 'overview', 'status' => Page::PUBLISHED, 'department_id' => $cit->id]);
+        PageRoles::assignHome($home->id);
+        PageRoles::assignLanding($cit->id, $landing->id);
+
+        $body = $this->get('/sitemap.xml')->assertOk()->getContent();
+        $loc = fn (string $path): string => '<loc>'.rtrim((string) config('sic.site_url'), '/').$path.'</loc>';
+        foreach (['/about', '/departments/cit/labs', '/', '/departments/cit'] as $path) {
+            $this->assertStringContainsString($loc($path), $body);
+        }
+        foreach (['/draft', '/home', '/departments/cit/overview'] as $path) {
+            $this->assertStringNotContainsString($loc($path), $body);
+        }
     }
 
     public function test_the_rss_feed_lists_the_twenty_newest_posts(): void

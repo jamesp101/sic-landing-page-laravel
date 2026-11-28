@@ -3,11 +3,12 @@
 namespace Tests\Unit\Admin\Core;
 
 use App\Admin\FormValues;
-use App\Models\HeroSection;
+use App\Models\Page;
+use App\Models\PageSection;
 use App\Models\Post;
 use Tests\TestCase;
 
-/** The edit form islands declare the values they start from (`PostValues`, `HeroValues`); the keys must be the mapper's keys. */
+/** The edit form islands declare the values they start from (`PostValues`, `PageFormValues`); the keys must be the mapper's keys. */
 class FormValuesTest extends TestCase
 {
     /** Keys of `interface <name> { … }` declared in an island. */
@@ -34,11 +35,24 @@ class FormValuesTest extends TestCase
         $this->assertSameKeys($this->interfaceKeys('posts/PostForm', 'PostValues'), array_keys(FormValues::post($post)));
     }
 
-    public function test_hero_values_have_the_keys_of_the_hero_section_form_island(): void
+    public function test_page_values_have_the_keys_of_the_page_editor_island(): void
     {
-        $section = (new HeroSection)->forceFill(['id' => 3, 'content' => 'C', 'order' => 1, 'is_active' => true]);
+        $section = (new PageSection)->forceFill(['id' => 7, 'type' => 'rich', 'position' => 0, 'is_enabled' => true]);
+        $page = (new Page)->forceFill(['id' => 3, 'title' => 'T', 'slug' => 't', 'status' => 'draft'])->setRelation('sections', collect([$section]));
 
-        $this->assertSameKeys($this->interfaceKeys('hero-sections/HeroSectionForm', 'HeroValues'), array_keys(FormValues::heroSection($section)));
+        $values = FormValues::page($page, null);
+        $this->assertSameKeys($this->interfaceKeys('pages/PageEditor', 'PageFormValues'), array_keys($values));
+        $this->assertSameKeys($this->interfaceKeys('pages/PageEditor', 'SectionFormValues'), array_keys($values['sections'][0]));
+    }
+
+    public function test_page_values_use_empty_text_for_missing_seo_fields_and_content(): void
+    {
+        $section = (new PageSection)->forceFill(['id' => 7, 'type' => 'banner', 'position' => 0, 'is_enabled' => false, 'settings' => ['title' => 'Hi']]);
+        $page = (new Page)->forceFill(['id' => 3, 'title' => 'T', 'slug' => 't', 'status' => 'published'])->setRelation('sections', collect([$section]));
+
+        $values = FormValues::page($page, 'home');
+        $this->assertSame(['', '', null, 'home'], [$values['seoTitle'], $values['seoDescription'], $values['imageUrl'], $values['role']]);
+        $this->assertSame(['id' => 7, 'type' => 'banner', 'enabled' => false, 'settings' => ['title' => 'Hi'], 'content' => ''], $values['sections'][0]);
     }
 
     public function test_post_values_format_instants_as_iso_strings(): void
@@ -52,12 +66,5 @@ class FormValuesTest extends TestCase
         $this->assertSame('2026-05-01T08:30:00.000000Z', $values['startDate']);
         $this->assertNull($values['endDate']);
         $this->assertNull($values['highlightImageUrl']);
-    }
-
-    public function test_a_hero_section_without_a_title_has_an_empty_one(): void
-    {
-        $section = (new HeroSection)->forceFill(['id' => 3, 'title' => null, 'content' => 'C', 'order' => 1, 'is_active' => true]);
-
-        $this->assertSame('', FormValues::heroSection($section)['title']);
     }
 }

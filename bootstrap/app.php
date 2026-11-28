@@ -20,7 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: function (): void {
             // Everything runs in the `web` group (session auth, CSRF): there is no stateless API.
-            foreach (['auth', 'admin', 'actions', 'storage'] as $file) {
+            // `pages` stays last: a Page answers only where no other route does (routes/pages.php).
+            foreach (['auth', 'admin', 'actions', 'storage', 'pages'] as $file) {
                 Route::middleware('web')->group(__DIR__."/../routes/{$file}.php");
             }
         },
@@ -39,7 +40,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Taken as typed: passwords, and Rich content (Legacy Markdown keeps leading indentation and trailing newlines).
         $middleware->trimStrings(except: [
             'password', 'currentPassword', 'passwordConfirmation', 'password_confirmation', 'current_password',
-            'content', 'heroContent', 'welcomeHeroContent', 'overlay',
+            // `sections.*.content`: the Rich content of a Page's sections (`sections.0.content` in a JSON body).
+            'content', 'overlay', 'sections.*.content',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

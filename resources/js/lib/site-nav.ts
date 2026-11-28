@@ -44,6 +44,11 @@ export function postHref(slug: string): string {
     return `/posts/${slug}`;
 }
 
+/** Public address of a Page: `/{slug}` on the Main site, `/departments/{department}/{slug}` for a Department's. */
+export function pageHref(slug: string, departmentSlug: string | null = null): string {
+    return departmentSlug === null ? `/${slug}` : `/departments/${departmentSlug}/${slug}`;
+}
+
 /** Header items: stored links when any exist, otherwise the default menu. */
 export function headerItems(navLinks: NavLinkView[], departments: { name: string; slug: string }[]): NavItem[] {
     const departmentLinks = departments.map((d) => ({ label: d.name, href: departmentHref(d.slug) }));
