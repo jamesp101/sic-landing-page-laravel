@@ -4,9 +4,12 @@
     import { EDITOR_BLOCKS } from './block-editors';
 
     let {
+        idPrefix,
         onadd,
         onbegindrag,
     }: {
+        /** Prefix of the heading ids (the editor's id), so several editors on one screen keep them unique. */
+        idPrefix: string;
         /** Click / Enter / Space: insert at the default position. */
         onadd: (type: BlockType) => void;
         /** Pointer drag started from a palette item (client coordinates). */
@@ -51,9 +54,9 @@
 <div class="space-y-4" data-editor-palette>
     <p class="px-1 text-xs text-muted-foreground">Click an element to add it, or drag it onto the canvas.</p>
     {#each groups as { group, types } (group)}
-        <section aria-labelledby={`palette-${group}`}>
+        <section aria-labelledby={`${idPrefix}-palette-${group}`}>
             <h4
-                id={`palette-${group}`}
+                id={`${idPrefix}-palette-${group}`}
                 class="mb-1.5 px-1 text-xs font-bold tracking-wide text-muted-foreground uppercase"
             >
                 {group}

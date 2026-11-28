@@ -11,6 +11,7 @@
 
     let {
         blocks,
+        dndType,
         parentId = null,
         level = 0,
         revision = 0,
@@ -20,6 +21,8 @@
         onhover,
     }: {
         blocks: Block[];
+        /** The dnd zone type of this editor's layers (`layer-<editor id>`): a layer never drops into another editor. */
+        dndType: string;
         parentId?: string | null;
         level?: number;
         /** Bumped by the parent to force the zone to re-sync from `blocks` (e.g. after a rejected drop). */
@@ -74,7 +77,7 @@
     use:dndzone={{
         items: list,
         flipDurationMs: FLIP_MS,
-        type: 'layer',
+        type: dndType,
         dropTargetStyle: {},
         dropTargetClasses: ['bg-accent/60'],
     }}
@@ -121,6 +124,7 @@
             {#if isContainerType(block.type)}
                 <LayerList
                     blocks={block.children ?? []}
+                    {dndType}
                     parentId={block.id}
                     level={level + 1}
                     {revision}

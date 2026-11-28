@@ -46,4 +46,12 @@ class AdminNavTest extends TestCase
         $this->assertNotContains('/admin/users', $hrefs);
         $this->assertNotContains('/admin/navlinks', $hrefs);
     }
+
+    public function test_there_is_no_carousels_link(): void
+    {
+        // Slides are edited in a Page's carousel section, so the sidebar has no Carousels screen to link to.
+        foreach ([[User::ROLE_SUPERADMIN, ['kind' => 'all']], [User::ROLE_DEPARTMENT_USER, ['kind' => 'department', 'id' => 1]]] as [$role, $scope]) {
+            $this->assertNotContains('/admin/carousels', array_column(AdminNav::items(self::user($role), $scope, '/dashboard'), 'href'), $role);
+        }
+    }
 }

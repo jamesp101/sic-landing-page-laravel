@@ -2,7 +2,8 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 
 import { postAction } from './actions';
 import { ADMIN, CIT } from './auth-state';
-import { RUN, SEAL, clickUntilVisible, visitorPage } from './support';
+import { DEMO_DEPARTMENTS } from './demo-data';
+import { RUN, SEAL, clickUntilVisible, homePageEditUrl, openPageSlides, visitorPage } from './support';
 
 const ALPHA = { headline: `E2E Alpha ${RUN}`, label: `E2E Alpha Button ${RUN}`, href: '/posts' };
 const BETA = { headline: `E2E Beta ${RUN}`, label: `E2E Beta Button ${RUN}`, href: '/downloads' };
@@ -11,6 +12,8 @@ const GAMMA = { headline: `E2E Gamma ${RUN}`, label: `E2E Gamma Button ${RUN}`, 
 const YOUTUBE = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 
 let alphaId = '';
+/** The Home Page's editor: its carousel section holds the Main site's Slides, the ones `/` shows. */
+let homeEditor = '';
 
 const saved = (page: Page, action: string) =>
     page.waitForResponse((r) => r.url().includes(`/_actions/carousels.${action}`) && r.ok());
@@ -28,9 +31,10 @@ async function createSlide(page: Page, slide: typeof ALPHA, extra?: (page: Page)
     await page.locator('#slide-image').setInputFiles(SEAL);
     await page.getByRole('button', { name: 'Apply Crop' }).click();
 
-    await page.getByRole('button', { name: 'Add text' }).click();
+    const designer = page.locator('[data-slide-designer]');
+    await designer.getByRole('button', { name: 'Add text', exact: true }).click();
     await page.locator('#layer-text').fill(slide.headline);
-    await page.getByRole('button', { name: 'Add button' }).click();
+    await designer.getByRole('button', { name: 'Add button', exact: true }).click();
     await page.locator('#layer-label').fill(slide.label);
     await page.locator('#layer-href').fill(slide.href);
     await extra?.(page);
@@ -73,6 +77,12 @@ const stripOrder = (page: Page) =>
 
 test.describe.configure({ mode: 'serial' });
 
+test.beforeAll(async ({ browser }) => {
+    const context = await browser.newContext({ storageState: ADMIN });
+    homeEditor = await homePageEditUrl(await context.newPage());
+    await context.close();
+});
+
 test.describe('slide designer (superadmin)', () => {
     test.use({ storageState: ADMIN });
 
@@ -80,15 +90,15 @@ test.describe('slide designer (superadmin)', () => {
         page,
         browser,
     }) => {
-        await page.goto('/admin/carousels');
-        await expect(page.getByRole('heading', { level: 1, name: 'Slide designer' })).toBeVisible();
+        await openPageSlides(page, homeEditor);
+        await expect(page.getByRole('heading', { level: 3, name: 'Slides' })).toBeVisible();
         await expect(page.getByRole('table')).toHaveCount(0);
 
         // A new slide needs an image.
         await addSlide(page);
         await page.getByRole('button', { name: 'Create slide' }).click();
         await expect(page.getByRole('alert').filter({ hasText: 'Choose a slide image' }).first()).toBeVisible();
-        await page.reload();
+        await openPageSlides(page, homeEditor);
 
         await createSlide(page, ALPHA);
 
@@ -112,7 +122,7 @@ test.describe('slide designer (superadmin)', () => {
         await update;
         await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible();
 
-        await page.reload();
+        await openPageSlides(page, homeEditor);
         alphaId = (await tile(page, ALPHA.headline).getAttribute('data-slide-id')) ?? '';
         expect(alphaId).not.toBe('');
         await tile(page, ALPHA.headline).click();
@@ -127,9 +137,9 @@ test.describe('slide designer (superadmin)', () => {
     });
 
     test('a second slide shows overlays in order; HTML in text stays text', async ({ page, browser }) => {
-        await page.goto('/admin/carousels');
+        await openPageSlides(page, homeEditor);
         await createSlide(page, BETA, async (p) => {
-            await p.getByRole('button', { name: 'Add badge' }).click();
+            await p.locator('[data-slide-designer]').getByRole('button', { name: 'Add badge', exact: true }).click();
             await p.locator('#layer-badge').fill('<b>E2E</b>');
         });
 
@@ -144,7 +154,7 @@ test.describe('slide designer (superadmin)', () => {
     });
 
     test('reorder with the slide menu persists and drives the public order', async ({ page, browser }) => {
-        await page.goto('/admin/carousels');
+        await openPageSlides(page, homeEditor);
         await expect(tile(page, BETA.headline)).toBeAttached();
         expect(await mine(page)).toHaveLength(2);
         const betaPosition = positionOf((await tile(page, BETA.headline).getAttribute('aria-label')) ?? '');
@@ -155,14 +165,14 @@ test.describe('slide designer (superadmin)', () => {
         await reordered;
         await expect.poll(async () => (await mine(page))[0]).toContain(BETA.headline);
 
-        await page.reload();
+        await openPageSlides(page, homeEditor);
         await expect(tile(page, ALPHA.headline)).toBeAttached();
         expect((await mine(page))[0]).toContain(BETA.headline);
         expect((await publicHome(browser)).headings).toEqual([BETA.headline, ALPHA.headline]);
     });
 
     test('reorder with the drag handle and the keyboard', async ({ page, browser }) => {
-        await page.goto('/admin/carousels');
+        await openPageSlides(page, homeEditor);
         await expect(tile(page, BETA.headline)).toBeAttached();
         expect((await mine(page))[0]).toContain(BETA.headline);
         const firstPosition = positionOf((await mine(page))[0]);
@@ -178,14 +188,14 @@ test.describe('slide designer (superadmin)', () => {
         await page.keyboard.press('Space');
         await reordered;
 
-        await page.reload();
+        await openPageSlides(page, homeEditor);
         await expect(tile(page, ALPHA.headline)).toBeAttached();
         expect((await mine(page))[0]).toContain(ALPHA.headline);
         expect((await publicHome(browser)).headings).toEqual([ALPHA.headline, BETA.headline]);
     });
 
     test('the server rejects unsafe designs', async ({ page }) => {
-        await page.goto('/admin/carousels');
+        await openPageSlides(page, homeEditor);
         const layer = (extra: object) =>
             JSON.stringify({
                 v: 1,
@@ -223,7 +233,7 @@ test.describe('element sizes', () => {
         page,
         browser,
     }) => {
-        await page.goto('/admin/carousels');
+        await openPageSlides(page, homeEditor);
         const base = { rotation: 0, opacity: 100 };
         const button = (id: string, label: string, y: number) => ({
             type: 'button',
@@ -262,7 +272,7 @@ test.describe('element sizes', () => {
         expect(response.status).toBe(200);
 
         // Saved in the new form: the button is Large and the heading Medium.
-        await page.goto('/admin/carousels');
+        await openPageSlides(page, homeEditor);
         await tile(page, ALPHA.headline).click();
         await page.getByRole('button', { name: `Button: ${ALPHA.label}`, exact: true }).click();
         await expect(page.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'Large' })).toHaveAttribute(
@@ -319,7 +329,7 @@ test.describe('background video and phone layout', () => {
         page,
     }) => {
         await blockYoutube(page);
-        await page.goto('/admin/carousels');
+        await openPageSlides(page, homeEditor);
         await createSlide(page, GAMMA, async (p) => {
             await p.getByRole('button', { name: 'Slide', exact: true }).click();
             await p.locator('#slide-video-link').fill('https://vimeo.com/123456789');
@@ -331,7 +341,7 @@ test.describe('background video and phone layout', () => {
         });
 
         // The link is stored and comes back in the designer.
-        await page.reload();
+        await openPageSlides(page, homeEditor);
         await page.getByRole('button', { name: new RegExp(`^Edit slide \\d+ of \\d+: ${GAMMA.headline}`) }).click();
         await expect(page.locator('#slide-video-link')).toHaveValue(YOUTUBE);
 
@@ -370,7 +380,7 @@ test.describe('background video and phone layout', () => {
     });
 
     test('the server accepts only our uploads and YouTube links as a slide video', async ({ page }) => {
-        await page.goto('/admin/carousels');
+        await page.goto('/admin/pages');
         const overlay = JSON.stringify({ v: 1, layers: [] });
         for (const video of ['https://vimeo.com/123456789', 'https://example.com/clip.mp4', 'javascript:alert(1)']) {
             const response = await postAction(page, 'carousels.update', { multipart: { id: alphaId, overlay, video } });
@@ -426,7 +436,7 @@ test.describe('background video and phone layout', () => {
         };
         const before = await measure();
 
-        await page.goto('/admin/carousels');
+        await openPageSlides(page, homeEditor);
         await page.getByRole('button', { name: new RegExp(`^Edit slide \\d+ of \\d+: ${GAMMA.headline}`) }).click();
         await page.getByRole('button', { name: 'Mobile', exact: true }).click();
         const stage = page.locator('[data-designer-area] [role="group"][aria-label^="Phone slide canvas"]');
@@ -470,8 +480,19 @@ test.describe('department user', () => {
         const context = await browser.newContext({ storageState: CIT });
         const page = await context.newPage();
 
-        expect((await page.goto('/admin/carousels'))?.status()).toBe(200);
-        await expect(page.getByRole('heading', { level: 1, name: 'Slide designer' })).toBeVisible();
+        // The CIT landing page (titled with the Department's name) holds the CIT Slides.
+        const citName = DEMO_DEPARTMENTS.cit.name;
+        await page.goto(`/admin/pages?q=${encodeURIComponent(citName)}`);
+        const citEditor = await page
+            .locator('tr', { hasText: citName })
+            .first()
+            .locator('a[href*="/edit"]')
+            .first()
+            .getAttribute('href');
+        expect(citEditor, 'the CIT landing page').toBeTruthy();
+        expect((await page.request.get(citEditor!)).status()).toBe(200);
+        await openPageSlides(page, citEditor!);
+        await expect(page.getByRole('heading', { level: 3, name: 'Slides' })).toBeVisible();
         await expect(page.locator(`[data-slide-id][aria-label*="${RUN}"]`)).toHaveCount(0);
         await expect(page.getByTestId('scope-static')).toBeVisible();
 
@@ -493,7 +514,7 @@ test.describe('cleanup', () => {
     test.use({ storageState: ADMIN });
 
     test('delete the test slides', async ({ page, browser }) => {
-        await page.goto('/admin/carousels');
+        await openPageSlides(page, homeEditor);
         for (const headline of [ALPHA.headline, BETA.headline, GAMMA.headline]) {
             await page.getByRole('button', { name: new RegExp(`^Edit slide \\d+ of \\d+: ${headline}`) }).click();
             const position = (

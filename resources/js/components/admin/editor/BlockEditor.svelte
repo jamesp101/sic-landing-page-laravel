@@ -23,7 +23,6 @@
         WandSparkles as Wand,
     } from '@lucide/svelte';
     import { onMount, untrack } from 'svelte';
-    import { setKeyboardDragTrigger } from 'svelte-dnd-action';
     import { createDocument, duplicateBlock, findBlock, flatten, shiftBlock } from '@/lib/blocks/document';
     import { editableBlocks } from '@/lib/blocks/content';
     import {
@@ -53,6 +52,7 @@
     import Palette from './Palette.svelte';
     import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
     import { ariaKeys, displayKeys, resolveKey, SHORTCUTS } from './keymap';
+    import { claimKeyboardDragTrigger } from '../shared/keyboard-drag-trigger';
 
     let {
         value = $bindable(''),
@@ -341,12 +341,15 @@
     };
 
     onMount(() => {
-        setKeyboardDragTrigger('space');
+        // Several editors can share a screen (the page editor): the trigger is claimed, not set.
+        const releaseKeyboardDrag = claimKeyboardDragTrigger();
         const controller = new CanvasController(frame!, host);
         const isDark = () => document.documentElement.classList.contains('dark');
         const onLoad = () => {
             controller.attach();
             controller.setDark(isDark());
+            // A row move in the page editor reloads the iframe: put the selected-block outline back.
+            controller.setSelected(previewing ? null : selectedId);
         };
         frame!.addEventListener('load', onLoad);
         frame!.srcdoc = buildSrcdoc({ frame: context === 'post' ? 'reading' : 'page', dark: isDark() });
@@ -359,8 +362,7 @@
             frame?.removeEventListener('load', onLoad);
             controller.destroy();
             canvas = null;
-            setKeyboardDragTrigger(null);
-            document.documentElement.style.overflow = '';
+            releaseKeyboardDrag();
         };
     });
 
@@ -370,8 +372,16 @@
     $effect(() => {
         canvas?.setSelected(previewing ? null : selectedId);
     });
+    // Full screen locks the page's scroll. Only the editor that is full screen touches it, and it puts back what it
+    // found when it leaves full screen or unmounts, so other editors on the screen never clear its lock.
     $effect(() => {
-        document.documentElement.style.overflow = fullscreen ? 'hidden' : '';
+        if (!fullscreen) return;
+        const root = document.documentElement;
+        const previous = root.style.overflow;
+        root.style.overflow = 'hidden';
+        return () => {
+            root.style.overflow = previous;
+        };
     });
 
     function beginPaletteDrag(type: BlockType, x: number, y: number) {
@@ -699,7 +709,7 @@
                         class="min-h-0 flex-1 overflow-y-auto p-2"
                     >
                         {#if leftTab === 'elements'}
-                            <Palette onadd={(type) => insertType(type)} onbegindrag={beginPaletteDrag} />
+                            <Palette idPrefix={id} onadd={(type) => insertType(type)} onbegindrag={beginPaletteDrag} />
                         {:else}
                             <div data-editor-layers>
                                 {#if blocks.length === 0}
@@ -707,6 +717,7 @@
                                 {/if}
                                 <LayerList
                                     {blocks}
+                                    dndType="layer-{id}"
                                     revision={view.revision}
                                     {selectedId}
                                     onselect={(blockId) => select(blockId)}

@@ -9,7 +9,7 @@ import { UPLOADS } from './env';
 import { SEAL_BYTES, cacheDirectives } from './support';
 
 const PUBLIC_PAGES = ['/', '/posts', '/downloads', '/contact', `/departments/${DEMO_DEPARTMENTS.cit.slug}`];
-const ADMIN_PAGES = ['/dashboard', '/admin/posts', '/admin/posts/create', '/admin/carousels', '/admin/departments'];
+const ADMIN_PAGES = ['/dashboard', '/admin/posts', '/admin/posts/create', '/admin/pages/create', '/admin/departments'];
 
 /** Collects every CSP violation the document reports (console message or `securitypolicyviolation` event). */
 async function watchViolations(page: Page): Promise<() => Promise<string[]>> {

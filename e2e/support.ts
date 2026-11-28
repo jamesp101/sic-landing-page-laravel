@@ -36,3 +36,31 @@ export const clickUntilVisible = (trigger: Locator, expected: Locator) =>
         await trigger.click({ timeout: 2000 });
         await expect(expected).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 15_000 });
+
+/** The Home Page's edit URL, found on the Pages list by its "Home page" role pill. */
+export async function homePageEditUrl(page: Page): Promise<string> {
+    // Search narrows the list (other specs add pages in parallel); the role pill picks the Home Page among the
+    // Department pages whose slug is also `home`.
+    await page.goto('/admin/pages?q=home');
+    const href = await page
+        .locator('tr', { hasText: 'Home page' })
+        .first()
+        .locator('a[href$="/edit"]')
+        .first()
+        .getAttribute('href');
+    expect(href, 'the Home Page edit link').toMatch(/^\/admin\/pages\/\d+\/edit$/);
+    return href!;
+}
+
+/** Opens a Page's editor and expands its first carousel row, so its Slide designer (heading "Slides") shows. */
+export async function openPageSlides(page: Page, editUrl: string) {
+    await page.goto(editUrl);
+    const toggle = page.locator('[data-section-expand]').first();
+    const heading = page.getByRole('heading', { level: 3, name: 'Slides' });
+    // Like clickUntilVisible, but a retry never clicks an expanded row: that would collapse it again.
+    await expect(async () => {
+        if ((await toggle.getAttribute('aria-expanded', { timeout: 2000 })) !== 'true')
+            await toggle.click({ timeout: 2000 });
+        await expect(heading).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 15_000 });
+}

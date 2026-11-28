@@ -6,6 +6,7 @@ use App\Models\CarouselItem;
 use App\Storage\Storage;
 use App\Storage\Variants;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 /**
@@ -80,16 +81,7 @@ final class Slides
      */
     public static function findSlides(Closure|array $where): array
     {
-        $query = CarouselItem::query();
-        if ($where instanceof Closure) {
-            $query->where($where);
-        } else {
-            foreach ($where as $column => $value) {
-                $query->where(Str::snake($column), $value);
-            }
-        }
-
-        return $query->orderBy('order')->orderBy('id')->get()->map(function (CarouselItem $row): array {
+        return self::sequence($where)->get()->map(function (CarouselItem $row): array {
             $doc = OverlaySchema::slideDocument(self::columns($row));
 
             return [
@@ -101,6 +93,35 @@ final class Slides
                 'video' => self::slideVideoView(self::columns($row)),
             ];
         })->all();
+    }
+
+    /**
+     * The public rule of which Slides a Page shows, as a `findSlides` column map: a Main site Page (null) shows
+     * every Slide marked `show_on_main`, Department Slides included; a Department's Page shows that Department's
+     * Slides, whatever their `show_on_main`.
+     *
+     * @return array{showOnMain: true}|array{departmentId: int}
+     */
+    public static function pageScope(?int $departmentId): array
+    {
+        return $departmentId === null ? ['showOnMain' => true] : ['departmentId' => $departmentId];
+    }
+
+    /**
+     * The Slides a Page in `$departmentId` shows (`pageScope`), as the admin designer sees them (`toDesignerSlide`),
+     * in sequence order. `$restrictedTo` (DepartmentAccess::restrictedDepartmentId) keeps only the rows the actor
+     * may change, so every listed Slide passes the `carousels.*` scope checks (reorder sends them all).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function pageDesignerSlides(?int $departmentId, ?int $restrictedTo): array
+    {
+        $query = self::sequence(self::pageScope($departmentId));
+        if ($restrictedTo !== null) {
+            $query->where('department_id', $restrictedTo);
+        }
+
+        return $query->get()->map(self::toDesignerSlide(...))->all();
     }
 
     /** @return array<string, mixed> The slide as the admin designer sees it (`DesignerSlide`). */
@@ -121,6 +142,26 @@ final class Slides
             'video' => $video ? ($video['kind'] === 'file' ? $video['src'] : self::youtubeWatchUrl($video['id'])) : '',
             'videoKind' => $video['kind'] ?? null,
         ];
+    }
+
+    /**
+     * Carousel rows matching `$where` (a Closure over the query, or a camelCase column map), in sequence order.
+     *
+     * @param  Closure|array<string, mixed>  $where
+     * @return Builder<CarouselItem>
+     */
+    private static function sequence(Closure|array $where): Builder
+    {
+        $query = CarouselItem::query();
+        if ($where instanceof Closure) {
+            $query->where($where);
+        } else {
+            foreach ($where as $column => $value) {
+                $query->where(Str::snake($column), $value);
+            }
+        }
+
+        return $query->orderBy('order')->orderBy('id');
     }
 
     /** @return array{overlay: ?string, title: ?string, subtitle: ?string, linkUrl: ?string, videoPath: ?string, videoUrl: ?string} */

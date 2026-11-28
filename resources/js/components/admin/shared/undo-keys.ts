@@ -19,6 +19,9 @@ export function undoRedoOf(event: KeyEventLike): 'undo' | 'redo' | null {
     return null;
 }
 
+/** Editors nested in a page that keep their own keys: the page's shortcuts skip targets inside them. */
+export const NESTED_EDITOR_SELECTOR = '[data-block-editor], [data-slide-designer]';
+
 /** Whether a key event's target is a field or dialog that keeps its own undo (or editing) keys. */
 export function isTypingTarget(target: EventTarget | null): boolean {
     return (

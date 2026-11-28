@@ -90,6 +90,28 @@ export function resolveDesignerKey(event: KeyEventLike, context: DesignerKeyCont
     return resolveShortcut(DESIGNER_SHORTCUTS, event, context, applies);
 }
 
+/** DOM facts about a key event's target, gathered by the component (Vitest runs without a DOM). */
+export interface DesignerTargetFacts {
+    /** Inside the designer's root element (`[data-slide-designer]`), the root included. */
+    inRoot: boolean;
+    /** Is the root element itself (focused by a click on blank designer space when embedded). */
+    onRoot: boolean;
+    /** Inside a `[data-designer-area]` (canvas, layer list). */
+    inDesignerArea: boolean;
+    /** Is `document.body`. */
+    onBody: boolean;
+}
+
+/**
+ * Whether the designer answers a key at this target, and whether the target counts as "in the area" for
+ * `canvas-selection` shortcuts. Standalone it owns the page; embedded in another editor (the page editor) it owns
+ * only its root, so the host's keys keep working everywhere else.
+ */
+export function designerKeyReach(facts: DesignerTargetFacts, embedded: boolean): { owned: boolean; inArea: boolean } {
+    if (!embedded) return { owned: true, inArea: facts.onBody || facts.inDesignerArea };
+    return { owned: facts.inRoot, inArea: facts.inRoot && (facts.onRoot || facts.inDesignerArea) };
+}
+
 /** The `aria-keyshortcuts` value of a command: every chord, with Ctrl and Cmd variants. */
 export function ariaKeys(command: DesignerCommand): string {
     const shortcut = DESIGNER_SHORTCUTS.find((entry) => entry.command === command);
