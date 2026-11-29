@@ -3,6 +3,7 @@
     import type { DesignerSlide } from '@/lib/designer-slide';
     import { navigate, reloadView } from '@/lib/navigation';
     import { PageEditorSession, type PagePort, type PageStatus } from '@/lib/page-editor-session';
+    import type { PreviewPort } from '@/lib/page-preview';
     import type { SectionType } from '@/lib/page-sections';
     import { ExternalLink, Loader2, Redo2, Save, Undo2 } from '@lucide/svelte';
     import { onMount, tick, untrack } from 'svelte';
@@ -16,6 +17,7 @@
     import CarouselPanel from './CarouselPanel.svelte';
     import PageSettings from './PageSettings.svelte';
     import SectionList from './SectionList.svelte';
+    import SectionPreview from './SectionPreview.svelte';
     import SectionSettings from './SectionSettings.svelte';
 
     interface SectionFormValues {
@@ -80,10 +82,21 @@
 
     // The session owns the fields, the sections, the selection, undo history and dirty state; this component renders them.
     const initial = untrack(() => page);
+    /** Live section previews: the server prints each section as the public page would (nothing is stored). */
+    const previewPort: PreviewPort = {
+        async preview(input) {
+            const { data, error } = await actions.pages.preview(input);
+            if (!error) return { ok: true, data };
+            if (isInputError(error)) return { ok: false, message: 'Some fields need your attention.', fields: {} };
+            return { ok: false, message: error.message || 'The preview could not be loaded.', fields: {} };
+        },
+    };
+
     const session = new PageEditorSession({
         page: initial ? { ...initial, departmentId: untrack(() => departmentField.value) } : null,
         departmentId: untrack(() => departmentField.value),
         port,
+        preview: { port: previewPort },
         objectUrls: { create: (file) => URL.createObjectURL(file), revoke: (url) => URL.revokeObjectURL(url) },
         onchange: () => (view = session.view),
     });
@@ -329,6 +342,12 @@
         </div>
     {/if}
 
+    {#if view.previews.needsHeading}
+        <p class="text-sm text-muted-foreground">
+            The page prints a hidden heading: “{view.previews.heading}”
+        </p>
+    {/if}
+
     <SectionList
         sections={view.sections}
         selectedKey={view.selectedKey}
@@ -363,12 +382,18 @@
                     error={section.errors.content ?? ''}
                     context="section"
                 />
-            {:else if selected}
-                <SectionSettings
-                    {section}
-                    departmentId={view.fields.departmentId}
-                    onpatch={(patch, coalesceKey) => session.patchSettings(section.key, patch, coalesceKey)}
-                />
+            {:else}
+                <!-- Every other row shows its live preview; the selected one also shows its settings above it. -->
+                <div class="space-y-4">
+                    {#if selected}
+                        <SectionSettings
+                            {section}
+                            departmentId={view.fields.departmentId}
+                            onpatch={(patch, coalesceKey) => session.patchSettings(section.key, patch, coalesceKey)}
+                        />
+                    {/if}
+                    <SectionPreview {section} previews={view.previews} />
+                </div>
             {/if}
         {/snippet}
     </SectionList>

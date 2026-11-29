@@ -61,12 +61,18 @@ final class Pages
      * The view data of a Page whatever its status: the public read, the role reads and the admin preview.
      * `$headingTitle` replaces the Page title as the page heading (`heading`: what a section, or the view's hidden
      * h1, prints as the h1). `$isHome` spares the role lookup when the caller already knows (the home page read).
+     * A Main site Page reads the Home Page's id at most once, and the layout's Navigation links reuse it.
      *
      * @return array{page: array, department: ?array, sections: list<array>, needsHeading: bool, heading: string, layout: array}
      */
     public static function present(Page $page, ?string $headingTitle = null, ?bool $isHome = null): array
     {
-        $layout = SiteLayout::read();
+        $homeId = $page->department_id !== null ? false : match ($isHome) {
+            true => $page->id,
+            false => false,
+            null => PageRoles::homePageId(),
+        };
+        $layout = SiteLayout::read($homeId);
         $department = null;
         foreach ($layout['departments'] as $summary) {
             if ($summary['id'] === $page->department_id) {
@@ -75,7 +81,7 @@ final class Pages
         }
         $role = match (true) {
             $department !== null => $department['landingPageId'] === $page->id ? PageRoles::LANDING : null,
-            default => ($isHome ?? (PageRoles::homePageId() === $page->id)) ? PageRoles::HOME : null,
+            default => ($isHome ?? ($homeId === $page->id)) ? PageRoles::HOME : null,
         };
         ['sections' => $sections, 'needsHeading' => $needsHeading] = PageSections::ofPage($page, $department, $layout, $headingTitle);
 

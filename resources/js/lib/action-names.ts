@@ -13,7 +13,7 @@ export const ACTION_NAMES = {
     downloads: ['create', 'delete'],
     members: ['create', 'delete', 'reorder', 'update'],
     navlinks: ['create', 'delete', 'reorder', 'update', 'useDefaultMenu'],
-    pages: ['assignRole', 'delete', 'save'],
+    pages: ['assignRole', 'delete', 'preview', 'save'],
     posts: ['create', 'delete', 'update'],
     users: ['create', 'delete', 'update'],
 } as const;

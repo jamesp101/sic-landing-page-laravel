@@ -7,7 +7,7 @@
             <div class="text-center">
                 <x-site.eyebrow>People</x-site.eyebrow>
                 <h2 id="{{ $headingId }}" class="mt-3 text-3xl font-bold text-brand-800 md:text-4xl dark:text-foreground">
-                    Leadership &amp; faculty
+                    {{ $section['heading'] ?? 'Leadership & faculty' }}
                 </h2>
             </div>
             <div class="mt-12">

@@ -109,6 +109,12 @@ class PageController extends Controller
         ]);
         $view = Pages::present($page);
 
-        return view('site.pages.show', [...$view, 'seo' => [...Seo::sitePageSeo($view['page'], $view['department']), 'noindex' => true]]);
+        $site = Seo::siteUrl(Seo::context($request));
+        $seo = Seo::withJsonLd(
+            Seo::sitePageSeo($view['page'], $view['department'], $view['sections']),
+            Seo::sectionsItemLists($view['sections'], $site),
+        );
+
+        return view('site.pages.show', [...$view, 'seo' => [...$seo, 'noindex' => true]]);
     }
 }

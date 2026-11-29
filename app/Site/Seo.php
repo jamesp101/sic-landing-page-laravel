@@ -2,6 +2,7 @@
 
 namespace App\Site;
 
+use App\Pages\SectionTypes;
 use App\Support\Site;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
@@ -171,6 +172,66 @@ final class Seo
         ];
     }
 
+    /** @param list<array<string, mixed>> $files Download views (`Downloads`): `url` and `fileName` are never null. */
+    public static function downloadsItemList(array $files, string $site, string $name): array
+    {
+        $items = [];
+        foreach (array_values($files) as $index => $file) {
+            $items[] = [
+                '@type' => 'ListItem',
+                'position' => $index + 1,
+                'url' => self::absoluteUrl($file['url'], $site),
+                'name' => $file['fileName'],
+            ];
+        }
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'ItemList',
+            'name' => $name,
+            'numberOfItems' => count($files),
+            'itemListElement' => $items,
+        ];
+    }
+
+    /**
+     * One ItemList per Posts or Downloads section that lists something, in section order (`PageSections` section
+     * views, whose posts and downloads `heading` is always a string). Other types and empty lists add nothing.
+     *
+     * @param  list<array<string, mixed>>  $sections
+     * @return list<array<string, mixed>>
+     */
+    public static function sectionsItemLists(array $sections, string $site): array
+    {
+        $lists = [];
+        foreach ($sections as $section) {
+            if ($section['type'] === SectionTypes::POSTS && $section['posts'] !== []) {
+                $lists[] = self::postsItemList($section['posts'], $site, $section['heading']);
+            } elseif ($section['type'] === SectionTypes::DOWNLOADS && $section['files'] !== []) {
+                $lists[] = self::downloadsItemList($section['files'], $site, $section['heading']);
+            }
+        }
+
+        return $lists;
+    }
+
+    /**
+     * `$seo` with the `$extra` JSON-LD objects printed after its own `jsonLd` (absent, one object or a list), which
+     * therefore stays first. No extras: `$seo` unchanged.
+     *
+     * @param  list<array<string, mixed>>  $extra
+     */
+    public static function withJsonLd(array $seo, array $extra): array
+    {
+        if ($extra === []) {
+            return $seo;
+        }
+        $own = $seo['jsonLd'] ?? [];
+        $own = $own === [] ? [] : (array_is_list($own) ? $own : [$own]);
+
+        return [...$seo, 'jsonLd' => [...$own, ...array_values($extra)]];
+    }
+
     /** Event for event posts that have a start date; NewsArticle otherwise. */
     public static function postJsonLd(array $post, string $site, string $canonical): array
     {
@@ -279,12 +340,55 @@ final class Seo
     }
 
     /**
-     * SEO of a Page (`Pages` page view; `$department` is its Department summary, null on the Main site). The Page's
-     * own SEO title, description and image win; a Draft (the admin preview) is noindex.
+     * The plain text of the first Rich section that has any (its `searchText`), trimmed; `''` when none does. Not
+     * clamped: the page head clamps every description once (`metaDescription`).
+     *
+     * @param  list<array>  $sections  section views of `PageSections`
      */
-    public static function sitePageSeo(array $page, ?array $department): array
+    public static function contentDescription(array $sections): string
     {
-        $description = trim((string) $page['seoDescription']);
+        foreach ($sections as $section) {
+            if ($section['type'] !== SectionTypes::RICH) {
+                continue;
+            }
+            $text = trim((string) ($section['searchText'] ?? ''));
+            if ($text !== '') {
+                return $text;
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * The first Slide image of the first Carousel that shows Slides; null when none does.
+     *
+     * @param  list<array>  $sections  section views of `PageSections`
+     */
+    public static function sectionImage(array $sections): ?string
+    {
+        foreach ($sections as $section) {
+            if ($section['type'] !== SectionTypes::CAROUSEL) {
+                continue;
+            }
+            $image = $section['slides'][0]['imageUrl'] ?? null;
+            if ($image !== null) {
+                return $image;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * SEO of a Page (`Pages` page view; `$department` is its Department summary, null on the Main site; `$sections`
+     * its section views). Description: the Page's SEO description, else the text of its first Rich section, else a
+     * sentence from its title. Image: the Page's image, else its first Carousel Slide. A Draft (the admin preview)
+     * is noindex.
+     */
+    public static function sitePageSeo(array $page, ?array $department, array $sections): array
+    {
+        $description = self::pageDescription($page, $sections);
         $owner = $department === null ? Site::SITE['name'] : $department['name'].', '.Site::SITE['name'];
         $crumbs = [['label' => 'Home', 'href' => '/']];
         if ($department !== null) {
@@ -296,7 +400,7 @@ final class Seo
             'title' => ($page['seoTitle'] ?? '') !== '' ? $page['seoTitle'] : $page['title'],
             'description' => $description !== '' ? $description : $page['title'].' at '.$owner.', Malaybalay City, Bukidnon.',
             'canonical' => $page['href'],
-            'image' => $page['imageUrl'],
+            'image' => $page['imageUrl'] ?? self::sectionImage($sections),
             'imageAlt' => $page['title'],
             'noindex' => ! $page['isPublished'],
             'modifiedTime' => $page['updatedAt'],
@@ -305,19 +409,21 @@ final class Seo
     }
 
     /**
-     * The SEO of the home page or of a Department page (`$seo`) when a Page holds that role: the Page's SEO title,
-     * description and image replace the defaults where they are set. The address, breadcrumbs and JSON-LD stay
-     * those of the role.
+     * The SEO of the home page or of a Department page (`$seo`) when a Page holds that role (`$sections` are its
+     * section views). The Page's SEO title replaces the default title. Description: the Page's SEO description, else
+     * the text of its first Rich section, else the role's. Image: the Page's image, else the role's, else its first
+     * Carousel Slide. The address, breadcrumbs and JSON-LD stay those of the role.
      */
-    public static function withPageSeo(array $seo, array $page): array
+    public static function withPageSeo(array $seo, array $page, array $sections): array
     {
-        $description = trim((string) $page['seoDescription']);
+        $description = self::pageDescription($page, $sections);
+        $image = $page['imageUrl'] ?? $seo['image'] ?? self::sectionImage($sections);
 
         return [
             ...$seo,
             ...(($page['seoTitle'] ?? '') !== '' ? ['title' => $page['seoTitle']] : []),
             ...($description !== '' ? ['description' => $description] : []),
-            ...($page['imageUrl'] !== null ? ['image' => $page['imageUrl']] : []),
+            ...($image !== null ? ['image' => $image] : []),
             'modifiedTime' => $page['updatedAt'],
         ];
     }
@@ -347,6 +453,14 @@ final class Seo
     public static function jsonLdScript(array $item): string
     {
         return str_replace('<', '\\u003c', json_encode($item, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    }
+
+    /** The Page's own SEO description, else the text of its first Rich section; `''` when neither has any. */
+    private static function pageDescription(array $page, array $sections): string
+    {
+        $description = trim((string) $page['seoDescription']);
+
+        return $description !== '' ? $description : self::contentDescription($sections);
     }
 
     private static function orgId(string $site): string

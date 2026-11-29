@@ -1,3 +1,6 @@
+{{-- Main site brand hero: seal, motto, site name as the page h1, and the two calls to action.
+     Props: `priority` (default true: the seal gets `fetchpriority="high"`; false when another image on the Page holds the LCP slot, so the seal loads lazily). --}}
+@props(['priority' => true])
 @php($site = \App\Support\Site::SITE)
 <section class="relative overflow-hidden bg-linear-to-br from-brand-950 via-brand-900 to-brand-800 text-white">
     <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gold-500/15 blur-3xl" aria-hidden="true"></div>
@@ -8,7 +11,7 @@
             alt="{{ $site['name'] }} seal"
             width="224"
             height="224"
-            fetchpriority="high"
+            @if ($priority) fetchpriority="high" @else loading="lazy" @endif
             decoding="async"
             class="h-28 w-28 rounded-full border-2 border-gold-500/40 bg-white/5 object-contain md:h-36 md:w-36"
         />

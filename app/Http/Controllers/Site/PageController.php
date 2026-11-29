@@ -27,6 +27,12 @@ class PageController extends Controller
             throw RequestError::notFound();
         }
 
-        return view('site.pages.show', [...$page, 'seo' => Seo::sitePageSeo($page['page'], $page['department'])]);
+        $site = Seo::siteUrl(Seo::context(request()));
+        $seo = Seo::withJsonLd(
+            Seo::sitePageSeo($page['page'], $page['department'], $page['sections']),
+            Seo::sectionsItemLists($page['sections'], $site),
+        );
+
+        return view('site.pages.show', [...$page, 'seo' => $seo]);
     }
 }

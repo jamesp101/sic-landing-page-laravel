@@ -81,7 +81,7 @@ class PagesActionsTest extends TestCase
         $this->assertSame('Founded in 1949.', $sections[1]->content);
         $this->assertStringContainsString('Founded in 1949', $sections[1]->search_text);
         $this->assertSame(['limit' => 12, 'heading' => null], $sections[2]->settings);
-        $this->assertNull($sections[3]->settings);
+        $this->assertSame(['heading' => null], $sections[3]->settings);
         $this->assertNull($sections[3]->content);
     }
 
@@ -204,6 +204,29 @@ class PagesActionsTest extends TestCase
         $this->action($this->admin, 'save', $this->form(['status' => 'scheduled']))->assertStatus(400)->assertJsonPath('error.fields.status.0', 'Choose Draft or Published.');
         $this->action($this->admin, 'save', $this->form(['title' => '']))->assertStatus(400)->assertJsonPath('error.fields.title.0', 'The title is required.');
         $this->assertSame(0, Page::query()->count());
+    }
+
+    public function test_org_chart_and_departments_headings_are_validated_and_trimmed(): void
+    {
+        foreach (['org-chart', 'departments'] as $type) {
+            $this->action($this->admin, 'save', $this->form([
+                'departmentId' => 10,
+                'sections' => [['type' => 'banner', 'enabled' => true], ['type' => $type, 'enabled' => true, 'settings' => ['heading' => str_repeat('x', 121)]]],
+            ]))->assertStatus(400)->assertJsonStructure(['error' => ['fields' => ['sections.1.settings.heading']]]);
+        }
+        $this->assertSame(0, Page::query()->count());
+
+        $response = $this->action($this->admin, 'save', $this->form([
+            'departmentId' => 10,
+            'sections' => [
+                ['type' => 'org-chart', 'enabled' => true, 'settings' => ['heading' => '  Our people ', 'limit' => 5]],
+                ['type' => 'departments', 'enabled' => true, 'settings' => ['heading' => 'Our schools']],
+            ],
+        ]))->assertOk();
+
+        $sections = Page::query()->findOrFail($response->json('data.id'))->sections()->get();
+        $this->assertSame(['heading' => 'Our people'], $sections[0]->settings);
+        $this->assertSame(['heading' => 'Our schools'], $sections[1]->settings);
     }
 
     public function test_legacy_markdown_in_a_section_keeps_its_indentation_and_trailing_newlines(): void

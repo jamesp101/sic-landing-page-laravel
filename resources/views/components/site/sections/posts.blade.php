@@ -11,7 +11,7 @@
                 <div>
                     <x-site.eyebrow>News &amp; events</x-site.eyebrow>
                     <h2 id="{{ $headingId }}" class="mt-3 text-3xl font-bold text-brand-800 md:text-4xl dark:text-foreground">
-                        {{ $section['heading'] ?? 'Latest from San Isidro' }}
+                        {{ $section['heading'] }}
                     </h2>
                     <p class="mt-3 text-muted-foreground">News, campus events and announcements.</p>
                 </div>
@@ -21,8 +21,8 @@
             </div>
             @if (count($section['posts']) > 0)
                 <div class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
-                    @foreach ($section['posts'] as $post)
-                        <x-site.post-card :post="$post" />
+                    @foreach ($section['posts'] as $index => $post)
+                        <x-site.post-card :post="$post" :priority="$index === $section['priorityIndex']" />
                     @endforeach
                 </div>
             @else
@@ -37,15 +37,15 @@
         <div class="page-frame">
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <h2 id="{{ $headingId }}" class="text-3xl font-bold text-brand-800 md:text-4xl dark:text-foreground">
-                    {{ $section['heading'] ?? 'Announcements & events' }}
+                    {{ $section['heading'] }}
                 </h2>
                 <a href="{{ \App\Site\PostFilters::postsHref(['departmentId' => $department['id']]) }}" class="{{ \App\Site\Classes::TEXT_LINK }}">
                     View all {{ $section['postCount'] }} from this department &rarr;
                 </a>
             </div>
             <div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
-                @foreach ($section['posts'] as $post)
-                    <x-site.post-card :post="$post" variant="compact" />
+                @foreach ($section['posts'] as $index => $post)
+                    <x-site.post-card :post="$post" variant="compact" :priority="$index === $section['priorityIndex']" />
                 @endforeach
             </div>
         </div>

@@ -9,7 +9,8 @@ use App\Carousel\JsText;
  * `resources/js/lib/page-sections.ts`; `tests/Unit/Pages/fixtures/section-types.json` holds both to the same rules.
  *
  * Settings per type: `banner` ['eyebrow' => ?string, 'title' => ?string, 'lead' => ?string, 'departmentIntro' => bool];
- * `posts` and `downloads` ['limit' => int, 'heading' => ?string]; every other type keeps none.
+ * `posts` and `downloads` ['limit' => int, 'heading' => ?string]; `org-chart` and `departments` ['heading' => ?string]
+ * (null prints the usual heading); `rich` and `carousel` keep none.
  */
 final class SectionTypes
 {
@@ -91,6 +92,7 @@ final class SectionTypes
                 'limit' => self::limit($input['limit'] ?? null, self::DOWNLOADS_LIMIT),
                 'heading' => self::text($input['heading'] ?? null),
             ],
+            self::ORG_CHART, self::DEPARTMENTS => ['heading' => self::text($input['heading'] ?? null)],
             default => [],
         };
     }

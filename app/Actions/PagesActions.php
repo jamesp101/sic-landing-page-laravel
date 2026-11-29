@@ -13,6 +13,7 @@ use App\Pages\PageRoles;
 use App\Pages\ReservedSlugs;
 use App\Pages\SectionInput;
 use App\Pages\SectionTypes;
+use App\Site\SectionPreview;
 use App\Storage\ImageFile;
 use App\Storage\ImageUpload;
 use App\Storage\Storage;
@@ -25,7 +26,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-/** `pages.*` actions (`save` is multipart or JSON; `delete` and `assignRole` are JSON). */
+/** `pages.*` actions (`save` is multipart or JSON; `delete`, `assignRole` and `preview` are JSON). */
 class PagesActions
 {
     private const SLUG_TAKEN = 'Another page already uses this slug.';
@@ -89,6 +90,28 @@ class PagesActions
 
         // The editor keeps working after a save: it needs the stored slug, the image and each section's id (in the order sent).
         return ['id' => $page->id, 'slug' => $page->slug, 'imageUrl' => Storage::publicUrl($page->image_path), 'sections' => $sectionIds];
+    }
+
+    /**
+     * The Page editor's live preview: the unsaved sections as the public page prints them, one HTML fragment per
+     * enabled section by the editor's `key` (`App\Site\SectionPreview`). The scope is decided as `save` decides it
+     * (an `id` must be the actor's Page; a Department user always previews their own Department). Stores nothing.
+     */
+    #[Action(Access::User)]
+    public function preview(Request $request): array
+    {
+        $input = ActionInput::validate($request, [
+            'id' => ActionField::int(['nullable', 'integer']),
+            'title' => ActionField::string(['nullable', 'string', 'max:255']),
+            'departmentId' => ActionField::int(DepartmentAccess::departmentIdRules()),
+            'sections' => SectionInput::previewField(),
+        ]);
+        $actor = $request->user();
+        /** @var Page|null $page */
+        $page = isset($input['id']) ? DepartmentAccess::loadScoped($actor, Page::class, $input['id']) : null;
+        $departmentId = DepartmentAccess::resolveWriteDepartment($actor, $input['departmentId'] ?? null);
+
+        return SectionPreview::render($input['sections'], $input['title'] ?? '', $departmentId, $page);
     }
 
     #[Action(Access::User)]

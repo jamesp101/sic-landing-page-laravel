@@ -18,6 +18,8 @@ const canvas = (page: Page) => page.frameLocator('iframe[title="Visual canvas"]'
 
 /** Pointer-drags a row by its handle until the dragged row's centre sits over the centre of `target`. */
 async function dragRow(page: Page, label: string, target: Locator) {
+    // A section preview arriving mid-drag would move the rows: measure once every preview has settled.
+    await expect(page.getByText('Updating…')).toHaveCount(0);
     const grip = await handle(page, label).boundingBox();
     const row = await sectionItems(page)
         .filter({ has: handle(page, label) })
@@ -199,6 +201,44 @@ test.describe('page editor (superadmin)', () => {
         // Ctrl/Cmd+Z on the focused handle is the page's Undo: it takes back the last move.
         await page.keyboard.press('ControlOrMeta+z');
         await expect(sectionRows(page)).toContainText(['Departments cards', 'Banner', 'Downloads']);
+    });
+
+    test('every row previews its public markup, and the preview follows moves and undo', async ({ page }) => {
+        /** The body of the section row at `position` (0-based), found by the row's key so it follows its section. */
+        const panel = async (position: number) => {
+            const key = await sectionRows(page).nth(position).getAttribute('data-section-key');
+            return page.locator(`#section-panel-${key}`);
+        };
+        const first = `Preview first ${Date.now()}`;
+        const second = `Preview second ${Date.now()}`;
+
+        await page.goto('/admin/pages/create');
+        await page.getByLabel('Page title').fill(`E2E preview ${Date.now()}`);
+        await addSection(page, 'Banner');
+        const firstPanel = await panel(0);
+        await firstPanel.getByLabel('Title', { exact: true }).fill(first);
+        await expect(firstPanel.locator('[data-section-preview] h1')).toHaveText(first);
+
+        await addSection(page, 'Banner');
+        const secondPanel = await panel(1);
+        await secondPanel.getByLabel('Title', { exact: true }).fill(second);
+        await expect(secondPanel.locator('[data-section-preview] h2')).toHaveText(second);
+        // The first Banner is no longer selected: its settings are gone, its preview stays.
+        await expect(firstPanel.getByLabel('Title', { exact: true })).toHaveCount(0);
+        await expect(firstPanel.locator('[data-section-preview] h1')).toHaveText(first);
+
+        // Moving the second Banner first makes it the page heading; the other Banner becomes an h2.
+        await page.getByRole('button', { name: 'Move section 2 up' }).click();
+        await expect(sectionRows(page).first()).toContainText(second);
+        await expect(secondPanel.locator('[data-section-preview] h1')).toHaveText(second);
+        await expect(firstPanel.locator('[data-section-preview] h2')).toHaveText(first);
+        await expect(firstPanel.locator('[data-section-preview] h1')).toHaveCount(0);
+
+        // Ctrl/Cmd+Z takes the move back, and the previews follow.
+        await page.keyboard.press('ControlOrMeta+z');
+        await expect(sectionRows(page).first()).toContainText(first);
+        await expect(firstPanel.locator('[data-section-preview] h1')).toHaveText(first);
+        await expect(secondPanel.locator('[data-section-preview] h2')).toHaveText(second);
     });
 
     test('a click on the handle does not leave the row draggable', async ({ page }) => {

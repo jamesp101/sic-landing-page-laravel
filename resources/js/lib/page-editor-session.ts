@@ -24,6 +24,14 @@ import {
     type SectionSettings,
     type SectionType,
 } from './page-sections';
+import {
+    IDLE_PREVIEW,
+    PagePreviews,
+    type PagePreviewInput,
+    type PreviewPort,
+    type PreviewView,
+    type Scheduler,
+} from './page-preview';
 import type { ObjectUrls, PortResult } from './slide-designer-session';
 import { slugify } from './slug';
 import { commit, createHistory, redo, undo, type UndoHistory } from './undo-history';
@@ -114,6 +122,8 @@ export interface PageEditorOptions {
     /** Scope a new Page starts in (null = Main site). */
     departmentId: number | null;
     port: PagePort;
+    /** Live section previews (`pages.preview`); without it `view.previews` stays idle. */
+    preview?: { port: PreviewPort; schedule?: Scheduler };
     objectUrls: ObjectUrls;
     /** Called after every change of `view`. */
     onchange: () => void;
@@ -143,6 +153,8 @@ export interface PageEditorView {
     message: string;
     /** Messages of the last refused save for the Page's own fields (`title`, `slug`, `image`, `sections`, …). */
     errors: Record<string, string>;
+    /** The server-printed preview of each section (idle when the session has no preview port). */
+    previews: PreviewView;
 }
 
 export type AddResult = { status: 'added'; key: string } | { status: 'full' } | { status: 'not-allowed' };
@@ -173,6 +185,7 @@ export class PageEditorSession {
     #errorKeys: string[] = [];
     #baseline: string;
     #count = 0;
+    #previews: PagePreviews | null = null;
     #view: PageEditorView;
 
     constructor(private readonly options: PageEditorOptions) {
@@ -201,6 +214,14 @@ export class PageEditorSession {
         });
         this.#history = createHistory(items);
         this.#baseline = this.#serialize();
+        if (options.preview) {
+            this.#previews = new PagePreviews({
+                port: options.preview.port,
+                schedule: options.preview.schedule,
+                onchange: () => this.#render(),
+            });
+            this.#previews.update(this.previewInput());
+        }
         this.#view = this.#snapshot();
     }
 
@@ -208,9 +229,25 @@ export class PageEditorSession {
         return this.#view;
     }
 
-    /** Releases the object URL of an unsaved image choice. */
+    /** Releases the object URL of an unsaved image choice and stops the previews. */
     dispose(): void {
         if (this.#previewUrl) this.options.objectUrls.revoke(this.#previewUrl);
+        this.#previews?.dispose();
+    }
+
+    /** What the section previews are made from: the Page as edited, every section in order, without Rich content. */
+    previewInput(): PagePreviewInput {
+        return {
+            id: this.#id,
+            title: this.#fields.title,
+            departmentId: this.#fields.departmentId,
+            sections: this.#history.present.map((item) => ({
+                key: item.key,
+                type: item.type,
+                enabled: item.enabled,
+                settings: normaliseSettings(item.type, item.settings),
+            })),
+        };
     }
 
     // --------------------------------------------------------------- Page fields
@@ -255,9 +292,12 @@ export class PageEditorSession {
      */
     expand(key: string | null): void {
         const section = this.#history.present.find((item) => item.key === key);
-        this.#expandedKey = section && expandable(section.type) ? section.key : null;
+        const next = section && expandable(section.type) ? section.key : null;
+        // A collapsed carousel's Slides may have changed through its designer (`carousels.*`): preview it again.
+        const collapsed = this.#expandedKey !== null && this.#expandedKey !== next;
+        this.#expandedKey = next;
         if (this.#expandedKey) this.#selectedKey = this.#expandedKey;
-        this.#publish();
+        this.#publish(collapsed);
     }
 
     // ------------------------------------------------------------- section edits
@@ -384,7 +424,7 @@ export class PageEditorSession {
             image: false,
             removeImage: false,
         });
-        this.#publish();
+        this.#publish(true);
         return { status: 'saved', id: result.data.id, created };
     }
 
@@ -435,10 +475,19 @@ export class PageEditorSession {
         });
     }
 
-    #publish(): void {
+    /** Settles the selection, hands the previews the latest input (re-sending it when `refreshPreviews`) and renders. */
+    #publish(refreshPreviews = false): void {
         const keys = new Set(this.#history.present.map((item) => item.key));
         if (this.#selectedKey !== null && !keys.has(this.#selectedKey)) this.#selectedKey = null;
         if (this.#expandedKey !== null && !keys.has(this.#expandedKey)) this.#expandedKey = null;
+        if (this.#previews) {
+            this.#previews.update(this.previewInput());
+            if (refreshPreviews) this.#previews.refresh();
+        }
+        this.#render();
+    }
+
+    #render(): void {
         this.#view = this.#snapshot();
         this.options.onchange();
     }
@@ -478,6 +527,7 @@ export class PageEditorSession {
             saving: this.#saving,
             message: this.#message,
             errors: pageErrors,
+            previews: this.#previews?.view ?? IDLE_PREVIEW,
         };
     }
 }

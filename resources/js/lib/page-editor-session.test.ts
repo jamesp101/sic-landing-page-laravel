@@ -8,6 +8,7 @@ import {
     type PageSave,
     type PageSaved,
 } from './page-editor-session';
+import type { PagePreviewInput, Scheduler } from './page-preview';
 import type { ObjectUrls, PortResult } from './slide-designer-session';
 
 const ok = <T>(data: T): PortResult<T> => ({ ok: true, data });
@@ -500,5 +501,142 @@ describe('PageEditorSession', () => {
         session.chooseImage(new File(['x'], 'cover.png'));
         session.dispose();
         expect(urls.revoked).toEqual(['blob:0']);
+    });
+});
+
+describe('PageEditorSession previews', () => {
+    /** A session with a preview port that answers at once and a scheduler that runs only on `flush`. */
+    function withPreviews(initial: InitialPage | null = page()) {
+        let n = 0;
+        const previewed: PagePreviewInput[] = [];
+        const jobs: (() => void)[] = [];
+        const cancelled = new Set<() => void>();
+        const schedule: Scheduler = (run) => {
+            jobs.push(run);
+            return () => cancelled.add(run);
+        };
+        const session = new PageEditorSession({
+            page: initial,
+            departmentId: null,
+            port: {
+                save: (input) =>
+                    Promise.resolve(
+                        ok<PageSaved>({
+                            id: input.id ?? 99,
+                            slug: input.slug,
+                            imageUrl: null,
+                            sections: input.sections.map((section, index) => section.id ?? 100 + index),
+                        }),
+                    ),
+            },
+            preview: {
+                port: {
+                    preview: (input) => {
+                        previewed.push(input);
+                        return Promise.resolve(
+                            ok({
+                                heading: input.title,
+                                needsHeading: false,
+                                sections: input.sections.map((section) => ({
+                                    key: section.key,
+                                    html: `<p>${section.type}</p>`,
+                                })),
+                            }),
+                        );
+                    },
+                },
+                schedule,
+            },
+            objectUrls: { create: () => 'blob:0', revoke: () => {} },
+            onchange: () => {},
+            newKey: () => `k${++n}`,
+        });
+        const flush = async () => {
+            for (const run of jobs.splice(0)) if (!cancelled.has(run)) run();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        };
+        return { session, previewed, flush };
+    }
+
+    it('builds the preview input from the Page as edited: every section in order, settings normalised, no content', () => {
+        const { session } = withPreviews();
+        session.patchSettings('k1', { title: '  Who we are ' });
+        expect(session.previewInput()).toEqual({
+            id: 5,
+            title: 'About',
+            departmentId: null,
+            sections: [
+                {
+                    key: 'k1',
+                    type: 'banner',
+                    enabled: true,
+                    settings: { eyebrow: null, title: 'Who we are', lead: null, departmentIntro: false },
+                },
+                { key: 'k2', type: 'rich', enabled: true, settings: {} },
+                { key: 'k3', type: 'posts', enabled: false, settings: { limit: 3, heading: null } },
+            ],
+        });
+    });
+
+    it('previews the stored Page on open and puts the HTML in the view', async () => {
+        const { session, previewed, flush } = withPreviews();
+        expect(session.view.previews.status).toBe('loading');
+        await flush();
+        expect(previewed).toHaveLength(1);
+        expect(session.view.previews).toMatchObject({
+            status: 'ready',
+            heading: 'About',
+            html: { k1: '<p>banner</p>', k3: '<p>posts</p>' },
+        });
+    });
+
+    it('stays idle without a preview port', () => {
+        const { session } = setup();
+        expect(session.view.previews).toMatchObject({ status: 'idle', html: {} });
+    });
+
+    it('sends no request when only Rich content changes', async () => {
+        const { session, previewed, flush } = withPreviews();
+        await flush();
+        session.setContent('k2', 'Founded in 1950.');
+        await flush();
+        expect(previewed).toHaveLength(1);
+        session.patchSettings('k1', { title: 'New title' });
+        await flush();
+        expect(previewed).toHaveLength(2);
+    });
+
+    it('previews again once after a successful save, with the new id', async () => {
+        const { session, previewed, flush } = withPreviews(null);
+        session.add('banner');
+        await flush();
+        expect(previewed).toHaveLength(1);
+        await session.save();
+        expect(previewed).toHaveLength(2);
+        expect(previewed[1].id).toBe(99);
+        await flush();
+        expect(previewed).toHaveLength(2);
+    });
+
+    it('previews again once when an expanded carousel collapses', async () => {
+        const { session, previewed, flush } = withPreviews(
+            page({ sections: [{ id: 31, type: 'carousel', enabled: true, settings: null, content: '' }] }),
+        );
+        await flush();
+        session.expand('k1');
+        await flush();
+        expect(previewed).toHaveLength(1);
+        session.expand(null);
+        expect(previewed).toHaveLength(2);
+        await flush();
+        session.expand(null);
+        expect(previewed).toHaveLength(2);
+    });
+
+    it('sends nothing more once disposed', async () => {
+        const { session, previewed, flush } = withPreviews();
+        session.dispose();
+        await flush();
+        expect(previewed).toHaveLength(0);
     });
 });

@@ -9,7 +9,7 @@
         <div class="max-w-2xl">
             <x-site.eyebrow>Academic programs</x-site.eyebrow>
             <h2 id="{{ $headingId }}" class="mt-3 text-3xl font-bold text-brand-800 md:text-4xl dark:text-foreground">
-                Our departments
+                {{ $section['heading'] ?? 'Our departments' }}
             </h2>
             <p class="mt-4 leading-relaxed text-muted-foreground">
                 Explore the academic departments of {{ $site['name'] }}, their programs, announcements and people.

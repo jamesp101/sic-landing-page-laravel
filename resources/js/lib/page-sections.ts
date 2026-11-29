@@ -36,12 +36,17 @@ export interface BannerSettings {
     departmentIntro: boolean;
 }
 
-export interface ListSettings {
-    limit: number;
+/** `org-chart` and `departments`; null prints the usual heading. */
+export interface HeadingSettings {
     heading: string | null;
 }
 
-export type SectionSettings = BannerSettings | ListSettings | Record<string, never>;
+/** `posts` and `downloads`. */
+export interface ListSettings extends HeadingSettings {
+    limit: number;
+}
+
+export type SectionSettings = BannerSettings | ListSettings | HeadingSettings | Record<string, never>;
 
 export function isSectionType(value: unknown): value is SectionType {
     return typeof value === 'string' && (SECTION_TYPES as readonly string[]).includes(value);
@@ -81,6 +86,9 @@ export function normaliseSettings(type: SectionType, raw: unknown): SectionSetti
             return { limit: limit(input.limit, POSTS_LIMIT), heading: text(input.heading) };
         case 'downloads':
             return { limit: limit(input.limit, DOWNLOADS_LIMIT), heading: text(input.heading) };
+        case 'org-chart':
+        case 'departments':
+            return { heading: text(input.heading) };
         default:
             return {};
     }

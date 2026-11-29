@@ -10,7 +10,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * The `sections` input of `pages.save`: a list of `{id?, type, enabled, settings?, content?}` in display order.
- * `field()` declares its shape and limits, `read()` turns the validated list into what is stored.
+ * `field()` declares its shape and limits, `read()` turns the validated list into what is stored. `previewField()`
+ * is the same list as `pages.preview` sends it: `{key, type, enabled, settings?}`, with the same type and settings rules.
  */
 final class SectionInput
 {
@@ -31,14 +32,35 @@ final class SectionInput
 
     public static function field(): ActionField
     {
+        return self::sectionList(
+            ['*.id' => ['nullable', ActionField::jsonInt()]],
+            ['*.content' => ['nullable', 'string', ...ContentField::rules(false)]],
+        );
+    }
+
+    /** The `sections` of `pages.preview`: each section is named by the editor's `key`; no `id`, no Rich content. */
+    public static function previewField(): ActionField
+    {
+        return self::sectionList(['*.key' => ['required', 'string', 'max:64', 'distinct']]);
+    }
+
+    /**
+     * The list of at most `MAX_SECTIONS` sections: `$first` and `$last` around the type, `enabled` and settings rules
+     * both inputs share (the `TEXT_LIMITS` apply to every type's settings).
+     *
+     * @param  array<string, array<int|string, mixed>>  $first
+     * @param  array<string, array<int|string, mixed>>  $last
+     */
+    private static function sectionList(array $first, array $last = []): ActionField
+    {
         $nested = [
-            '*.id' => ['nullable', ActionField::jsonInt()],
+            ...$first,
             '*.type' => ['required', Rule::in(SectionTypes::TYPES)],
             '*.enabled' => ['required', 'boolean'],
             '*.settings' => ['nullable', 'array'],
             '*.settings.departmentIntro' => ['nullable', 'boolean'],
             '*.settings.limit' => ['nullable', 'integer'],
-            '*.content' => ['nullable', 'string', ...ContentField::rules(false)],
+            ...$last,
         ];
         foreach (self::TEXT_LIMITS as $key => $max) {
             $nested["*.settings.{$key}"] = ['nullable', 'string', "max:{$max}"];

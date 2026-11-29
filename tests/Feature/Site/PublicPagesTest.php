@@ -7,7 +7,10 @@ use App\Models\Department;
 use App\Models\NavigationLink;
 use App\Models\Page;
 use App\Pages\PageRoles;
+use App\Site\Seo;
+use App\Site\Sitemap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class PublicPagesTest extends TestCase
@@ -135,6 +138,107 @@ class PublicPagesTest extends TestCase
         foreach (['/draft', '/home', '/departments/cit/overview'] as $path) {
             $this->assertStringNotContainsString($loc($path), $body);
         }
+    }
+
+    public function test_the_department_lastmod_follows_a_later_published_landing_page(): void
+    {
+        $cit = Department::query()->where('slug', 'cit')->firstOrFail();
+        $landing = Page::query()->create(['title' => 'CIT', 'slug' => 'home', 'status' => Page::PUBLISHED, 'department_id' => $cit->id]);
+        PageRoles::assignLanding($cit->id, $landing->id);
+        $this->stampDepartment($cit, 10);
+        $this->stampPage($landing, 25);
+
+        $this->assertSame('2026-01-25T00:00:00.000Z', $this->departmentLastmod('cit'));
+        $origin = rtrim((string) config('sic.site_url'), '/');
+        $this->assertStringContainsString(
+            "<loc>{$origin}/departments/cit</loc>\n    <lastmod>2026-01-25T00:00:00.000Z</lastmod>",
+            $this->get('/sitemap.xml')->assertOk()->getContent(),
+        );
+    }
+
+    public function test_the_department_lastmod_keeps_a_later_department_row(): void
+    {
+        $cit = Department::query()->where('slug', 'cit')->firstOrFail();
+        $landing = Page::query()->create(['title' => 'CIT', 'slug' => 'home', 'status' => Page::PUBLISHED, 'department_id' => $cit->id]);
+        PageRoles::assignLanding($cit->id, $landing->id);
+        $this->stampDepartment($cit, 25);
+        $this->stampPage($landing, 10);
+
+        $this->assertSame('2026-01-25T00:00:00.000Z', $this->departmentLastmod('cit'));
+    }
+
+    public function test_the_department_lastmod_ignores_a_draft_landing_page(): void
+    {
+        $cit = Department::query()->where('slug', 'cit')->firstOrFail();
+        $landing = Page::query()->create(['title' => 'CIT', 'slug' => 'home', 'status' => Page::DRAFT, 'department_id' => $cit->id]);
+        PageRoles::assignLanding($cit->id, $landing->id);
+        $this->stampDepartment($cit, 10);
+        $this->stampPage($landing, 25);
+
+        $this->assertSame('2026-01-10T00:00:00.000Z', $this->departmentLastmod('cit'));
+    }
+
+    public function test_the_department_lastmod_ignores_a_landing_pointer_to_another_departments_page(): void
+    {
+        $cit = Department::query()->where('slug', 'cit')->firstOrFail();
+        $cba = Department::query()->where('slug', 'cba')->firstOrFail();
+        $cbaPage = Page::query()->create(['title' => 'CBA', 'slug' => 'home', 'status' => Page::PUBLISHED, 'department_id' => $cba->id]);
+        PageRoles::assignLanding($cit->id, $cbaPage->id);
+        $this->stampDepartment($cit, 10);
+        $this->stampDepartment($cba, 11);
+        $this->stampPage($cbaPage, 25);
+
+        $this->assertSame('2026-01-10T00:00:00.000Z', $this->departmentLastmod('cit'));
+        $this->assertSame('2026-01-11T00:00:00.000Z', $this->departmentLastmod('cba'));
+    }
+
+    public function test_the_sitemap_reads_every_landing_page_in_one_query(): void
+    {
+        $nur = $this->makeDepartment('Nursing', 'nur');
+        $landings = [];
+        foreach (Department::query()->get() as $department) {
+            $landings[$department->id] = Page::query()->create([
+                'title' => $department->name, 'slug' => 'home', 'status' => Page::PUBLISHED, 'department_id' => $department->id,
+            ]);
+        }
+        $this->assertCount(3, $landings);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        Sitemap::read();
+        $withoutLandings = count(DB::getQueryLog());
+
+        foreach ($landings as $departmentId => $page) {
+            PageRoles::assignLanding($departmentId, $page->id);
+        }
+        $this->stampDepartment($nur, 1);
+        $this->stampPage($landings[$nur->id], 28);
+        DB::flushQueryLog();
+        $read = Sitemap::read();
+        $withLandings = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        $this->assertSame($withoutLandings + 1, $withLandings);
+        $nurEntry = collect($read['departments'])->firstWhere('slug', 'nur');
+        $this->assertSame('2026-01-28T00:00:00.000Z', Seo::iso($nurEntry['updatedAt']));
+    }
+
+    private function stampDepartment(Department $department, int $day): void
+    {
+        Department::query()->whereKey($department->id)->update(['updated_at' => $this->day($day)]);
+    }
+
+    private function stampPage(Page $page, int $day): void
+    {
+        Page::query()->whereKey($page->id)->update(['updated_at' => $this->day($day)]);
+    }
+
+    private function departmentLastmod(string $slug): ?string
+    {
+        $entry = collect(Sitemap::read()['departments'])->firstWhere('slug', $slug);
+        $this->assertNotNull($entry, "No sitemap entry for {$slug}");
+
+        return $entry['updatedAt'] === null ? null : Seo::iso($entry['updatedAt']);
     }
 
     public function test_the_rss_feed_lists_the_twenty_newest_posts(): void

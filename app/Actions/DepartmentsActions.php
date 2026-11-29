@@ -7,6 +7,7 @@ use App\Admin\ActionInput;
 use App\Admin\DepartmentAccess;
 use App\Admin\Slug;
 use App\Models\Department;
+use App\Pages\LandingPages;
 use App\Storage\ImageFile;
 use App\Storage\ImageUpload;
 use App\Storage\Storage;
@@ -15,10 +16,15 @@ use App\Support\Flash;
 use App\Support\RequestError;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 
 /** `departments.*` actions (multipart for create/update, JSON for delete). */
 class DepartmentsActions
 {
+    /**
+     * Creates the Department and its landing Page ({@see LandingPages}) in one transaction: if the Page cannot be
+     * written, no Department row is left and the stored logo is removed.
+     */
     #[Action(Access::Superadmin)]
     public function create(Request $request): array
     {
@@ -37,6 +43,10 @@ class DepartmentsActions
             new Department,
             ['name' => $input['name'], 'slug' => $slug, 'description' => $input['description'] ?? null],
             ['logo_path' => $this->logo($input)],
+            write: fn (Department $row, array $attributes) => DB::transaction(function () use ($row, $attributes): void {
+                $row->fill($attributes)->save();
+                LandingPages::create($row);
+            }),
         );
         Flash::success('Department created successfully.');
 

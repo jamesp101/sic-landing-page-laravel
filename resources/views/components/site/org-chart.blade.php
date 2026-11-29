@@ -5,6 +5,8 @@
     $portraitMax = 480; // IMAGE_TARGETS.portrait.maxWidth
 @endphp
 @if ($root)
+    {{-- Once per render: a Page with several Org charts prints the rules once. --}}
+    @once
     <style nonce="{{ Vite::cspNonce() }}">
         .org-list { list-style: none; margin: 0; padding: 0; }
         .org-card { display: flex; align-items: center; gap: 0.75rem; min-width: 0; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); box-shadow: var(--shadow-sm); overflow-wrap: break-word; }
@@ -28,6 +30,7 @@
             .org-list .org-list:has(> .org-item:only-child) { padding: 0; border: 0; }
         }
     </style>
+    @endonce
 @endif
 <ul @class(['org-list', 'org-root' => $root])>
     @foreach ($nodes as $node)

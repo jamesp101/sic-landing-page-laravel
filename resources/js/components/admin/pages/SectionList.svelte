@@ -4,7 +4,13 @@
     import { dndzone, type DndEvent } from 'svelte-dnd-action';
     import { excerptOf } from '@/lib/blocks/content';
     import { expandable, type EditorSection } from '@/lib/page-editor-session';
-    import { SECTION_LABELS, type BannerSettings, type ListSettings, type SectionType } from '@/lib/page-sections';
+    import {
+        SECTION_LABELS,
+        type BannerSettings,
+        type HeadingSettings,
+        type ListSettings,
+        type SectionType,
+    } from '@/lib/page-sections';
     import { ArrowDown, ArrowUp, ChevronDown, GripVertical, Plus, Trash2 } from '@lucide/svelte';
     import { dangerIconButtonClass, secondaryButtonClass } from '../shared/form-utils';
     import { cardClass, iconLinkClass, pillClass } from '../ui';
@@ -136,9 +142,9 @@
             case 'carousel':
                 return 'Slides of this page’s site or department';
             case 'org-chart':
-                return 'The department’s people';
+                return (section.settings as HeadingSettings).heading || 'The department’s people';
             case 'departments':
-                return 'Every department as a card';
+                return (section.settings as HeadingSettings).heading || 'Every department as a card';
         }
     }
 </script>

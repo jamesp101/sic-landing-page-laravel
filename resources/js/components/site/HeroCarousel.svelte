@@ -27,6 +27,7 @@
         label = 'Featured highlights',
         pageTitle,
         tall = true,
+        priority = true,
     }: {
         slides: CarouselSlide[];
         label?: string;
@@ -34,6 +35,8 @@
         pageTitle?: string;
         /** Home height (600px) vs department height (450px). */
         tall?: boolean;
+        /** The first photo loads eagerly with `fetchpriority="high"` (the Page's LCP image). False when another image on the Page holds that slot: the first photo then loads lazily. */
+        priority?: boolean;
     } = $props();
 
     let root: HTMLElement;
@@ -187,8 +190,8 @@
                     alt=""
                     width="1920"
                     height="1080"
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    fetchpriority={index === 0 ? 'high' : undefined}
+                    loading={index === 0 && priority ? 'eager' : 'lazy'}
+                    fetchpriority={index === 0 && priority ? 'high' : undefined}
                     decoding="async"
                     class="slide-photo absolute inset-0 h-full w-full object-cover"
                     class:zoom={index === current || index === previous}

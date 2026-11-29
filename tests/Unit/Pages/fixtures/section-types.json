@@ -16,13 +16,19 @@
             "hasContent": false,
             "defaults": { "limit": 6, "heading": null }
         },
-        { "type": "org-chart", "label": "Org chart", "departmentOnly": true, "hasContent": false, "defaults": {} },
+        {
+            "type": "org-chart",
+            "label": "Org chart",
+            "departmentOnly": true,
+            "hasContent": false,
+            "defaults": { "heading": null }
+        },
         {
             "type": "departments",
             "label": "Departments cards",
             "departmentOnly": false,
             "hasContent": false,
-            "defaults": {}
+            "defaults": { "heading": null }
         },
         {
             "type": "downloads",
@@ -98,6 +104,30 @@
             "type": "downloads",
             "input": { "limit": 25 },
             "output": { "limit": 24, "heading": null }
+        },
+        {
+            "name": "org-chart trims its heading, unknown keys go",
+            "type": "org-chart",
+            "input": { "heading": "  Our people ", "limit": 5 },
+            "output": { "heading": "Our people" }
+        },
+        {
+            "name": "departments empty heading is null",
+            "type": "departments",
+            "input": { "heading": "" },
+            "output": { "heading": null }
+        },
+        {
+            "name": "departments heading that is not text is null",
+            "type": "departments",
+            "input": { "heading": 7 },
+            "output": { "heading": null }
+        },
+        {
+            "name": "org-chart from a non-object is the defaults",
+            "type": "org-chart",
+            "input": "x",
+            "output": { "heading": null }
         },
         {
             "name": "a type without settings keeps none",

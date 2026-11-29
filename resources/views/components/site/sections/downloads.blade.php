@@ -6,7 +6,7 @@
         <div class="page-frame">
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <h2 id="{{ $headingId }}" class="text-3xl font-bold text-brand-800 md:text-4xl dark:text-foreground">
-                    {{ $section['heading'] ?? 'Downloads' }}
+                    {{ $section['heading'] }}
                 </h2>
                 <a href="{{ $section['href'] }}" class="{{ \App\Site\Classes::TEXT_LINK }}">
                     View all files &rarr;

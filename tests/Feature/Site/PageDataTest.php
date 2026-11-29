@@ -2,15 +2,21 @@
 
 namespace Tests\Feature\Site;
 
+use App\Content\Content;
+use App\Models\CarouselItem;
+use App\Models\Department;
 use App\Models\Member;
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Models\Post;
 use App\Pages\PageRoles;
 use App\Pages\SectionTypes;
 use App\Site\DepartmentPages;
 use App\Site\HomePage;
 use App\Site\Pages;
+use App\Site\PageSections;
 use App\Site\Seo;
+use App\Site\SiteLayout;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -93,7 +99,7 @@ class PageDataTest extends TestCase
         $this->assertSame('Hello', $home['sections'][1]['content']);
         $this->assertSame('San Isidro College — Ora et Labora', $home['heading']);
 
-        $seo = Seo::withPageSeo(Seo::homePageSeo(self::SITE), $home['page']);
+        $seo = Seo::withPageSeo(Seo::homePageSeo(self::SITE), $home['page'], $home['sections']);
         $this->assertSame(['Welcome', '/'], [$seo['title'], $seo['canonical']]);
         $this->assertArrayHasKey('jsonLd', $seo);
     }
@@ -153,8 +159,54 @@ class PageDataTest extends TestCase
         $this->assertSame(['Dean'], array_column($page['members'], 'name'));
         $this->assertNull($page['image']);
 
-        $seo = Seo::withPageSeo(Seo::departmentPageSeo($page['department'], $page['members'], $page['image'], self::SITE), $page['page']);
+        $seo = Seo::withPageSeo(Seo::departmentPageSeo($page['department'], $page['members'], $page['image'], self::SITE), $page['page'], $page['sections']);
         $this->assertSame(['CIT', 'About CIT.', '/departments/cit'], [$seo['title'], $seo['description'], $seo['canonical']]);
+    }
+
+    /** @return list<string> The logged queries that read the `members` table. */
+    private function memberQueries(): array
+    {
+        return array_values(array_filter(
+            array_column(DB::getQueryLog(), 'query'),
+            fn (string $sql): bool => str_contains($sql, 'from "members"'),
+        ));
+    }
+
+    public function test_a_landing_page_with_org_charts_reads_its_people_once_seo_included(): void
+    {
+        $landing = $this->makePage('overview', ['department_id' => $this->citId], [
+            ['type' => SectionTypes::ORG_CHART],
+            ['type' => SectionTypes::ORG_CHART],
+        ]);
+        PageRoles::assignLanding($this->citId, $landing->id);
+
+        DB::enableQueryLog();
+        $page = DepartmentPages::read('cit');
+        $seo = Seo::departmentPageSeo($page['department'], $page['members'], $page['image'], self::SITE);
+        $memberQueries = $this->memberQueries();
+        DB::disableQueryLog();
+
+        $this->assertCount(1, $memberQueries);
+        $this->assertSame(['Dean'], array_column($page['members'], 'name'));
+        $this->assertSame($page['members'], $page['sections'][0]['members']);
+        $this->assertSame($page['members'], $page['sections'][1]['members']);
+        $this->assertArrayHasKey('jsonLd', $seo);
+    }
+
+    public function test_a_landing_page_without_an_org_chart_reads_its_people_in_one_query(): void
+    {
+        $landing = $this->makePage('overview', ['department_id' => $this->citId], [
+            ['type' => SectionTypes::RICH, 'content' => 'Labs and programs.'],
+        ]);
+        PageRoles::assignLanding($this->citId, $landing->id);
+
+        DB::enableQueryLog();
+        $page = DepartmentPages::read('cit');
+        $memberQueries = $this->memberQueries();
+        DB::disableQueryLog();
+
+        $this->assertCount(1, $memberQueries);
+        $this->assertSame(['Dean'], array_column($page['members'], 'name'));
     }
 
     public function test_a_draft_landing_page_falls_back_to_the_default_sections(): void
@@ -165,6 +217,27 @@ class PageDataTest extends TestCase
         $page = DepartmentPages::read('cit');
         $this->assertNull($page['page']);
         $this->assertSame(SectionTypes::CAROUSEL, $page['sections'][0]['type']);
+    }
+
+    public function test_the_default_home_without_slides_gives_the_brand_hero_the_priority_slot(): void
+    {
+        CarouselItem::query()->delete();
+        Post::query()->where('slug', 'main-1')->update(['highlight_image_path' => 'posts/main-1.webp']);
+
+        $home = PageSections::defaults(null, SiteLayout::read());
+        $this->assertTrue($this->section($home, 'carousel')['brandHero']);
+        $this->assertTrue($this->section($home, 'carousel')['priority']);
+        $this->assertNull($this->section($home, 'posts')['priorityIndex']);
+    }
+
+    public function test_a_default_department_page_with_slides_gives_its_carousel_the_priority_slot(): void
+    {
+        Post::query()->where('slug', 'cit-8')->update(['highlight_image_path' => 'posts/cit-8.webp']);
+        $layout = SiteLayout::read();
+
+        $page = PageSections::defaults(collect($layout['departments'])->firstWhere('slug', 'cit'), $layout);
+        $this->assertTrue($this->section($page, 'carousel')['priority']);
+        $this->assertNull($this->section($page, 'posts')['priorityIndex']);
     }
 
     public function test_a_department_with_fewer_than_six_posts_counts_only_its_own(): void
@@ -186,6 +259,37 @@ class PageDataTest extends TestCase
         $this->assertSame(['home', '/'], array_values(array_intersect_key(Pages::read(null, 'welcome')['page'], ['role' => 1, 'href' => 1])));
         $this->assertSame(['landing', '/departments/cit'], array_values(array_intersect_key(Pages::read('cit', 'overview')['page'], ['role' => 1, 'href' => 1])));
         $this->assertSame([null, '/about'], array_values(array_intersect_key(Pages::read(null, 'about')['page'], ['role' => 1, 'href' => 1])));
-        $this->assertSame('/', Seo::sitePageSeo(Pages::read(null, 'welcome')['page'], null)['canonical']);
+        $welcome = Pages::read(null, 'welcome');
+        $this->assertSame('/', Seo::sitePageSeo($welcome['page'], null, $welcome['sections'])['canonical']);
+    }
+
+    public function test_a_home_page_without_an_seo_description_takes_it_from_its_rich_content(): void
+    {
+        $stored = Content::forStorage('Our campus in Malaybalay welcomes every learner.');
+        $page = $this->makePage('welcome', [], [
+            ['type' => SectionTypes::CAROUSEL],
+            ['type' => SectionTypes::RICH, 'content' => $stored->value, 'search_text' => $stored->searchText],
+        ]);
+        PageRoles::assignHome($page->id);
+
+        $home = HomePage::read();
+        $seo = Seo::withPageSeo(Seo::homePageSeo(self::SITE), $home['page'], $home['sections']);
+        $this->assertSame(trim($stored->searchText), $seo['description']);
+        $this->assertNotSame('', $seo['description']);
+        // No Page image and no role image: the first Slide of the home Carousel.
+        $this->assertSame('/storage/carousels/a.webp', $seo['image']);
+    }
+
+    public function test_a_landing_page_without_an_image_keeps_the_department_logo_over_the_first_slide(): void
+    {
+        Department::query()->whereKey($this->citId)->update(['logo_path' => 'departments/cit.webp']);
+        $landing = $this->makePage('overview', ['department_id' => $this->citId], [['type' => SectionTypes::CAROUSEL]]);
+        PageRoles::assignLanding($this->citId, $landing->id);
+
+        $page = DepartmentPages::read('cit');
+        $this->assertSame('/storage/carousels/cit-1.webp', Seo::sectionImage($page['sections']));
+        $seo = Seo::withPageSeo(Seo::departmentPageSeo($page['department'], $page['members'], $page['image'], self::SITE), $page['page'], $page['sections']);
+        $this->assertNotNull($page['department']['logoUrl']);
+        $this->assertSame($page['department']['logoUrl'], $seo['image']);
     }
 }

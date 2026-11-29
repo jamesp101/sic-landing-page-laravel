@@ -6,12 +6,17 @@ use App\Actions\ActionRegistry;
 use App\Models\Department;
 use App\Models\Download;
 use App\Models\DownloadDirectory;
+use App\Models\Page;
 use App\Models\Post;
 use App\Models\User;
+use App\Pages\PageRoles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage as Disks;
 use Illuminate\Testing\TestResponse;
+use RuntimeException;
 use Tests\TestCase;
+use Tests\Unit\Storage\UsesUploadsDisk;
 
 /**
  * Authorization of the posts, departments, downloads and directories actions seen
@@ -20,6 +25,7 @@ use Tests\TestCase;
 class ActionsAuthorizationTest extends TestCase
 {
     use RefreshDatabase;
+    use UsesUploadsDisk;
 
     private User $admin;
 
@@ -209,6 +215,34 @@ class ActionsAuthorizationTest extends TestCase
         $this->assertTrue(Post::query()->where('slug', '0')->exists());
         $this->action($this->admin, 'departments.create', ['name' => '0'])->assertOk();
         $this->assertTrue(Department::query()->where('slug', '0')->exists());
+    }
+
+    public function test_a_created_department_gets_a_published_landing_page(): void
+    {
+        $id = $this->action($this->admin, 'departments.create', ['name' => 'Nursing', 'description' => 'Care.'])->assertOk()->json('data.id');
+
+        $department = Department::query()->findOrFail($id);
+        $landing = Page::query()->findOrFail($department->landing_page_id);
+        $this->assertSame(['Nursing', 'home', Page::PUBLISHED, $department->id], [$landing->title, $landing->slug, $landing->status, $landing->department_id]);
+        $this->assertSame(['carousel', 'banner', 'org-chart', 'posts'], $landing->sections()->pluck('type')->all());
+        $this->assertSame(PageRoles::LANDING, PageRoles::roleOf($landing));
+        $this->get('/departments/nursing')->assertOk()->assertSee('Care.');
+    }
+
+    public function test_a_failed_landing_page_write_leaves_no_department_and_no_logo(): void
+    {
+        $this->useLocalUploads();
+        Page::creating(fn () => throw new RuntimeException('forced landing failure'));
+        $departments = Department::query()->count();
+
+        $this->actingAs($this->admin)->post('/_actions/departments.create', [
+            'name' => 'Nursing',
+            'logo' => UploadedFile::fake()->image('logo.png', 40, 30),
+        ], ['Accept' => 'application/json'])->assertStatus(500);
+
+        $this->assertSame($departments, Department::query()->count());
+        $this->assertFalse(Department::query()->where('name', 'Nursing')->exists());
+        $this->assertSame([], Disks::disk('uploads')->allFiles());
     }
 
     public function test_malformed_values_fail_with_zod_wording(): void

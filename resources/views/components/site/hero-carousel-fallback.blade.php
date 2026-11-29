@@ -2,8 +2,9 @@
      first one showing, the others inert), the first photo with `srcset`/`sizes`, and the page `h1`, for visitors
      without JS, crawlers and the first paint (LCP). Meant for the island's slot; the mounted carousel replaces it.
      No controls, no video.
-     Props: `slides` (App\Carousel\Slides::findSlides: Layers arrive presented, `stage` and `focus`), `tall` (home vs Department height), `label`, `pageTitle`. --}}
-@props(['slides', 'tall' => true, 'label' => 'Featured highlights', 'pageTitle' => null])
+     Props: `slides` (App\Carousel\Slides::findSlides: Layers arrive presented, `stage` and `focus`), `tall` (home vs Department height), `label`, `pageTitle`,
+     `priority` (default true: the first photo loads eagerly with `fetchpriority="high"`; false when another image on the Page holds the LCP slot, so the first photo loads lazily). --}}
+@props(['slides', 'tall' => true, 'label' => 'Featured highlights', 'pageTitle' => null, 'priority' => true])
 @php
     use App\Carousel\Layout;
 @endphp
@@ -39,8 +40,8 @@
                     alt=""
                     width="1920"
                     height="1080"
-                    loading="{{ $first ? 'eager' : 'lazy' }}"
-                    @if ($first) fetchpriority="high" @endif
+                    loading="{{ $first && $priority ? 'eager' : 'lazy' }}"
+                    @if ($first && $priority) fetchpriority="high" @endif
                     decoding="async"
                     class="slide-photo absolute inset-0 h-full w-full object-cover {{ $first ? 'zoom' : '' }}"
                     style="transform-origin: {{ $index % 2 ? '70% 60%' : '30% 40%' }}"

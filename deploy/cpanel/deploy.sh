@@ -42,11 +42,11 @@ COMPOSER_PATH="${COMPOSER_PATH:-$COMPOSER}"
 # A PHP script or phar runs with the PHP chosen above (the account's default `php` may be older);
 # a native wrapper runs as it is, with that PHP first on PATH.
 case "$(head -c 2 "$COMPOSER_PATH")" in
-    '#!' | '<?') COMPOSER_CMD=("$PHP" "$COMPOSER_PATH") ;;
-    *) COMPOSER_CMD=("$COMPOSER_PATH") ;;
+'#!' | '<?') COMPOSER_CMD=("$PHP" "$COMPOSER_PATH") ;;
+*) COMPOSER_CMD=("$COMPOSER_PATH") ;;
 esac
 case "$PHP" in
-    */*) export PATH="$(dirname "$PHP"):$PATH" ;;
+*/*) export PATH="$(dirname "$PHP"):$PATH" ;;
 esac
 
 [ -f .env ] || fail "$APP_DIR/.env is missing. Copy .env.example to .env and fill it in (see docs/deploy-cpanel.md)."
@@ -55,10 +55,10 @@ esac
     fail "public/build is missing. Deploy the \`cpanel\` branch, or upload the output of \`pnpm run build\`."
 [ -d "$DOCROOT" ] || fail "document root $DOCROOT does not exist. Set CPANEL_DOCROOT."
 case "$DOCROOT/" in
-    "$APP_DIR"/*) fail "the document root must not be inside the application directory ($APP_DIR)." ;;
+"$APP_DIR"/*) fail "the document root must not be inside the application directory ($APP_DIR)." ;;
 esac
 case "$APP_DIR/" in
-    "$DOCROOT"/*) fail "the application must not live inside the document root ($DOCROOT): .env would be one rewrite rule away from the web." ;;
+"$DOCROOT"/*) fail "the application must not live inside the document root ($DOCROOT): .env would be one rewrite rule away from the web." ;;
 esac
 
 echo "cPanel deploy: $APP_DIR -> $DOCROOT ($("$PHP" -r 'echo PHP_VERSION;'))"
@@ -99,6 +99,8 @@ sed "s#__APP_DIR__#${APP_DIR//#/\\#}#g" deploy/cpanel/index.php >"$DOCROOT/index
 "$PHP" artisan migrate --force
 # One-time move of the old hero content into Pages; a later deploy finds it done and changes nothing.
 "$PHP" artisan sic:pages-cutover
+# One-time landing page for every Department without one (after the cutover, which fills them first).
+"$PHP" artisan sic:department-landings
 # Initial Superadmin from ADMIN_EMAIL / ADMIN_NAME / ADMIN_PASSWORD in .env, only while none exists. The cached
 # configuration of the previous deploy hides .env from env(), so clear it first (optimize rebuilds it below).
 "$PHP" artisan config:clear
