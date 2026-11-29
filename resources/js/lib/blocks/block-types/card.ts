@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { BlockTypeModule } from '../block-type';
 import { checkColors, colorParts, styleAttr } from '../colors';
+import { CARD_SIZES, ORIGINAL_WIDTH, responsiveAttrs } from '../image-sources';
 import { esc, flow, joinClasses, paragraphsHtml } from '../render-kit';
 import { body, color, label, url } from '../schema-kit';
 import { richOf, textOf } from '../text-kit';
@@ -67,7 +68,7 @@ export const card: BlockTypeModule<'card'> = {
         ].join('');
         if (!parts && !image && !ctx.editor) return '';
         const img = image
-            ? `<img src="${esc(image)}" alt="${esc(p.imageAlt)}" loading="lazy" decoding="async" class="aspect-video w-full object-cover">`
+            ? `<img src="${esc(image)}" alt="${esc(p.imageAlt)}"${responsiveAttrs(image, ORIGINAL_WIDTH, CARD_SIZES)} loading="lazy" decoding="async" class="aspect-video w-full object-cover">`
             : '';
         const classes = joinClasses(
             'flex flex-col overflow-hidden rounded-2xl border border-border',

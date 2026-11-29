@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { BlockTypeModule } from '../block-type';
+import { albumSizes, ORIGINAL_WIDTH, responsiveAttrs } from '../image-sources';
 import { esc, pick } from '../render-kit';
 import { label, url } from '../schema-kit';
 import { isObject, itemsOf, textOf } from '../text-kit';
@@ -48,10 +49,11 @@ export const album: BlockTypeModule<'album'> = {
             return ctx.editor
                 ? `<figure class="rounded-xl border border-dashed border-border-strong bg-surface-alt p-8 text-center text-sm text-muted-foreground"${ctx.hooks(block)}>Add images in the inspector.</figure>`
                 : '';
+        const sizes = albumSizes(p.columns);
         const items = images
             .map(
                 (image) =>
-                    `<li><a href="${esc(image.src)}" ${ALBUM_ITEM_ATTR}${image.caption ? ` data-caption="${esc(image.caption)}"` : ''} class="block overflow-hidden rounded-xl border border-border bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><img src="${esc(image.src)}" alt="${esc(image.alt)}" loading="lazy" decoding="async" class="aspect-square w-full object-cover transition-transform motion-safe:hover:scale-105"></a></li>`,
+                    `<li><a href="${esc(image.src)}" ${ALBUM_ITEM_ATTR}${image.caption ? ` data-caption="${esc(image.caption)}"` : ''} class="block overflow-hidden rounded-xl border border-border bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><img src="${esc(image.src)}" alt="${esc(image.alt)}"${responsiveAttrs(image.src, ORIGINAL_WIDTH, sizes)} loading="lazy" decoding="async" class="aspect-square w-full object-cover transition-transform motion-safe:hover:scale-105"></a></li>`,
             )
             .join('');
         return `<div ${ALBUM_ATTR}${ctx.hooks(block)}><ul class="grid ${pick(COLUMNS as Record<string, string>, String(p.columns), '3')} gap-3">${items}</ul></div>`;

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { BlockTypeModule } from '../block-type';
 import { checkColors, colorParts, styleAttr, type ColorParts } from '../colors';
+import { imageSizes, responsiveAttrs } from '../image-sources';
 import { esc, joinClasses } from '../render-kit';
 import { color, label, url } from '../schema-kit';
 import { isExternalHref, safeHref, safeImageSrc } from '../urls';
@@ -76,7 +77,9 @@ export const image: BlockTypeModule<'image'> = {
                 : '';
         const alt = p.decorative ? '' : p.alt;
         const caption = captionHtml(p.caption, colorParts(p.color, 'text'), ctx.field('caption', 'plain'));
-        const img = `<img src="${esc(src)}" alt="${esc(alt)}"${sizeAttrs(p.width, p.height)} loading="lazy" decoding="async" class="h-auto max-w-full rounded-xl">`;
+        const width = p.width !== null && Number.isInteger(p.width) && p.width > 0 ? p.width : null;
+        const sources = responsiveAttrs(src, width, width === null ? '' : imageSizes(width));
+        const img = `<img src="${esc(src)}" alt="${esc(alt)}"${sizeAttrs(p.width, p.height)}${sources} loading="lazy" decoding="async" class="h-auto max-w-full rounded-xl">`;
         const bg = colorParts(p.background, 'bg');
         const frame = bg ? ` class="${joinClasses('rounded-2xl p-4', bg.className)}"${styleAttr(bg)}` : '';
         return `<figure${frame}${ctx.hooks(block)}>${linkedImage(img, p.link)}${caption}</figure>`;

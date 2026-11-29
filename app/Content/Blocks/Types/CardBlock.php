@@ -6,6 +6,7 @@ namespace App\Content\Blocks\Types;
 
 use App\Content\Blocks\BlockType;
 use App\Content\Blocks\Colors;
+use App\Content\Blocks\ImageSources;
 use App\Content\Blocks\Limits;
 use App\Content\Blocks\RenderContext;
 use App\Content\Blocks\RenderKit;
@@ -92,7 +93,7 @@ final class CardBlock extends BlockType
             return '';
         }
         $img = $image !== null
-            ? '<img src="'.RenderKit::esc($image).'" alt="'.RenderKit::esc($p['imageAlt']).'" loading="lazy" decoding="async" class="aspect-video w-full object-cover">'
+            ? '<img src="'.RenderKit::esc($image).'" alt="'.RenderKit::esc($p['imageAlt']).'"'.ImageSources::attrs($image, ImageSources::ORIGINAL_WIDTH, ImageSources::CARD_SIZES).' loading="lazy" decoding="async" class="aspect-video w-full object-cover">'
             : '';
 
         $classes = RenderKit::joinClasses(

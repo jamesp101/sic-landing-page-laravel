@@ -1113,5 +1113,10 @@
   "name": "list of only blank items on the canvas",
   "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"l2\",\"type\":\"list\",\"props\":{\"items\":[\"\",\" \"]}}]}",
   "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><ul class=\"list-disc space-y-1 pl-6 text-foreground marker:text-gold-600\" data-block-id=\"l2\" data-block-type=\"list\" data-block-label=\"List\"><li class=\"leading-relaxed\" data-edit=\"items.0\" data-edit-kind=\"item\"><br></li><li class=\"leading-relaxed\" data-edit=\"items.1\" data-edit-kind=\"item\"><br></li></ul></div>"
+ },
+ {
+     "name": "image inline width",
+     "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b900\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"width\":1200,\"height\":800}}]}",
+     "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure data-block-id=\"b900\" data-block-type=\"image\" data-block-label=\"Image\"><img src=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\" alt=\"Campus\" width=\"1200\" height=\"800\" srcset=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.w640.webp 640w, /storage/posts/inline/0123456789abcdef0123456789abcdef.w960.webp 960w, /storage/posts/inline/0123456789abcdef0123456789abcdef.webp 1200w\" sizes=\"(min-width: 1200px) 1200px, 100vw\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl\"></figure></div>"
  }
 ]

@@ -5962,5 +5962,75 @@
         },
         "searchText": "In",
         "hasAlbum": false
+    },
+    {
+        "name": "image inline width",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b900\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"width\":1200,\"height\":800}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\" alt=\"Campus\" width=\"1200\" height=\"800\" srcset=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.w640.webp 640w, /storage/posts/inline/0123456789abcdef0123456789abcdef.w960.webp 960w, /storage/posts/inline/0123456789abcdef0123456789abcdef.webp 1200w\" sizes=\"(min-width: 1200px) 1200px, 100vw\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b900\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"decorative\":false,\"caption\":\"\",\"width\":1200,\"height\":800,\"link\":\"\",\"color\":\"\",\"background\":\"\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image inline no width",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b901\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\" alt=\"Campus\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b901\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"decorative\":false,\"caption\":\"\",\"width\":null,\"height\":null,\"link\":\"\",\"color\":\"\",\"background\":\"\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "album inline 2",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b902\",\"type\":\"album\",\"props\":{\"columns\":2,\"images\":[{\"src\":\"/storage/posts/inline/a1.webp\",\"alt\":\"One\",\"caption\":\"\"},{\"src\":\"/storage/posts/inline/a2.jpg\",\"alt\":\"Two\",\"caption\":\"Cap\"}]}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div data-album><ul class=\"grid grid-cols-2 gap-3\"><li><a href=\"/storage/posts/inline/a1.webp\" data-album-item class=\"block overflow-hidden rounded-xl border border-border bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none\"><img src=\"/storage/posts/inline/a1.webp\" alt=\"One\" srcset=\"/storage/posts/inline/a1.w640.webp 640w, /storage/posts/inline/a1.w960.webp 960w, /storage/posts/inline/a1.webp 1600w\" sizes=\"50vw\" loading=\"lazy\" decoding=\"async\" class=\"aspect-square w-full object-cover transition-transform motion-safe:hover:scale-105\"></a></li><li><a href=\"/storage/posts/inline/a2.jpg\" data-album-item data-caption=\"Cap\" class=\"block overflow-hidden rounded-xl border border-border bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none\"><img src=\"/storage/posts/inline/a2.jpg\" alt=\"Two\" srcset=\"/storage/posts/inline/a2.w640.webp 640w, /storage/posts/inline/a2.w960.webp 960w, /storage/posts/inline/a2.jpg 1600w\" sizes=\"50vw\" loading=\"lazy\" decoding=\"async\" class=\"aspect-square w-full object-cover transition-transform motion-safe:hover:scale-105\"></a></li></ul></div></div>",
+        "text": "One Two Cap",
+        "excerpt": "One Two Cap",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b902\",\"type\":\"album\",\"props\":{\"images\":[{\"src\":\"/storage/posts/inline/a1.webp\",\"alt\":\"One\",\"caption\":\"\"},{\"src\":\"/storage/posts/inline/a2.jpg\",\"alt\":\"Two\",\"caption\":\"Cap\"}],\"columns\":2}}]}"
+        },
+        "searchText": "One Two Cap",
+        "hasAlbum": true
+    },
+    {
+        "name": "album inline 4 external",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b903\",\"type\":\"album\",\"props\":{\"columns\":4,\"images\":[{\"src\":\"/storage/posts/inline/a1.webp\",\"alt\":\"One\",\"caption\":\"\"},{\"src\":\"https://example.com/a.png\",\"alt\":\"External\",\"caption\":\"\"}]}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div data-album><ul class=\"grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3\"><li><a href=\"/storage/posts/inline/a1.webp\" data-album-item class=\"block overflow-hidden rounded-xl border border-border bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none\"><img src=\"/storage/posts/inline/a1.webp\" alt=\"One\" srcset=\"/storage/posts/inline/a1.w640.webp 640w, /storage/posts/inline/a1.w960.webp 960w, /storage/posts/inline/a1.webp 1600w\" sizes=\"(min-width: 64rem) 25vw, (min-width: 40rem) 33vw, 50vw\" loading=\"lazy\" decoding=\"async\" class=\"aspect-square w-full object-cover transition-transform motion-safe:hover:scale-105\"></a></li><li><a href=\"https://example.com/a.png\" data-album-item class=\"block overflow-hidden rounded-xl border border-border bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none\"><img src=\"https://example.com/a.png\" alt=\"External\" loading=\"lazy\" decoding=\"async\" class=\"aspect-square w-full object-cover transition-transform motion-safe:hover:scale-105\"></a></li></ul></div></div>",
+        "text": "One External",
+        "excerpt": "One External",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b903\",\"type\":\"album\",\"props\":{\"images\":[{\"src\":\"/storage/posts/inline/a1.webp\",\"alt\":\"One\",\"caption\":\"\"},{\"src\":\"https://example.com/a.png\",\"alt\":\"External\",\"caption\":\"\"}],\"columns\":4}}]}"
+        },
+        "searchText": "One External",
+        "hasAlbum": true
+    },
+    {
+        "name": "card inline image",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b904\",\"type\":\"card\",\"props\":{\"title\":\"Card\",\"body\":\"Text\",\"imageUrl\":\"/storage/posts/inline/c1.webp\",\"imageAlt\":\"Card image\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><article class=\"flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-brand-sm\"><img src=\"/storage/posts/inline/c1.webp\" alt=\"Card image\" srcset=\"/storage/posts/inline/c1.w640.webp 640w, /storage/posts/inline/c1.w960.webp 960w, /storage/posts/inline/c1.webp 1600w\" sizes=\"(min-width: 80rem) 77rem, 100vw\" loading=\"lazy\" decoding=\"async\" class=\"aspect-video w-full object-cover\"><div class=\"flex flex-1 flex-col gap-3 p-6\"><h3 class=\"text-lg font-bold text-primary\">Card</h3><p class=\"text-sm leading-relaxed text-muted-foreground\">Text</p></div></article></div>",
+        "text": "Card Text",
+        "excerpt": "Card Text",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b904\",\"type\":\"card\",\"props\":{\"title\":\"Card\",\"body\":\"Text\",\"imageUrl\":\"/storage/posts/inline/c1.webp\",\"imageAlt\":\"Card image\",\"linkLabel\":\"\",\"linkHref\":\"\",\"color\":\"\",\"background\":\"\"},\"children\":[]}]}"
+        },
+        "searchText": "Card Text",
+        "hasAlbum": false
     }
 ]
