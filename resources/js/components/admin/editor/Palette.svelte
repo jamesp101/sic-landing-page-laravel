@@ -61,13 +61,13 @@
             >
                 {group}
             </h4>
-            <ul class="grid grid-cols-2 gap-1.5">
+            <ul class="flex flex-col gap-0.5">
                 {#each types as type (type)}
                     {@const Icon = EDITOR_BLOCKS[type].icon}
                     <li>
                         <button
                             type="button"
-                            class="flex w-full cursor-grab items-center gap-2 rounded-lg border border-border bg-surface px-2 py-2 text-left text-xs font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-accent active:cursor-grabbing"
+                            class="flex w-full cursor-grab items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:cursor-grabbing motion-safe:active:scale-[0.98]"
                             aria-label={`Add ${BLOCK_REGISTRY[type].meta.label}`}
                             title={BLOCK_REGISTRY[type].meta.description}
                             onpointerdown={(event) => pointerdown(event, type)}
