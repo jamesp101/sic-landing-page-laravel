@@ -36,6 +36,12 @@ final class RequestPolicyRules
         '#^/csrf-token$#',
     ];
 
+    /**
+     * The one route this site may frame (`frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN`), for a signed-in
+     * person only: the page editor's "View page" frame of the unsaved Page. Every other response may not be framed.
+     */
+    private const SELF_FRAMED = ['#^/admin/pages/live-preview$#'];
+
     private const ACTION_RPC_PREFIX = '/_actions/';
 
     /**
@@ -232,11 +238,16 @@ final class RequestPolicyRules
             $headers['X-Robots-Tag'] = 'noindex, nofollow';
         }
 
-        // No page may be framed. /storage sets its own per-type policy (PDFs must stay viewable).
+        // No page may be framed, except `SELF_FRAMED` by this site for a signed-in person. /storage sets its own
+        // per-type policy (PDFs must stay viewable).
+        $selfFramed = $input['signedIn'] && self::matches(self::SELF_FRAMED, $pathname);
         if (! str_starts_with($pathname, '/storage/') && ! $input['hasContentSecurityPolicy']) {
-            $headers['Content-Security-Policy'] = $input['contentSecurityPolicy'] ?? implode('; ', self::BASE_CSP_DIRECTIVES);
+            $policy = $input['contentSecurityPolicy'] ?? implode('; ', self::BASE_CSP_DIRECTIVES);
+            $headers['Content-Security-Policy'] = $selfFramed
+                ? str_replace("frame-ancestors 'none'", "frame-ancestors 'self'", $policy)
+                : $policy;
         }
-        $headers['X-Frame-Options'] = 'DENY';
+        $headers['X-Frame-Options'] = $selfFramed ? 'SAMEORIGIN' : 'DENY';
         $headers['X-Content-Type-Options'] = 'nosniff';
         $headers['Referrer-Policy'] = 'strict-origin-when-cross-origin';
         if (parse_url($input['url'], PHP_URL_SCHEME) === 'https' || $input['siteIsHttps']) {

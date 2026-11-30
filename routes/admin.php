@@ -26,6 +26,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/pages/{id}/edit', [PageController::class, 'edit'])->name('pages.edit');
         // The saved Page as visitors would see it, drafts included (signed-in, never cached).
         Route::get('/pages/{id}/preview', [PageController::class, 'preview'])->name('pages.preview');
+        // The Page as edited, unsaved, as visitors would see it: the page editor's "View page" frame (stores nothing).
+        Route::post('/pages/live-preview', [PageController::class, 'livePreview'])->name('pages.live-preview');
 
         Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
         Route::get('/departments/create', [DepartmentController::class, 'create'])->name('departments.create');

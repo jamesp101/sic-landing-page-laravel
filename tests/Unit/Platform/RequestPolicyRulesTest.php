@@ -75,6 +75,33 @@ class RequestPolicyRulesTest extends TestCase
         $this->assertArrayNotHasKey('Strict-Transport-Security', $this->headersFor('/'));
     }
 
+    public function test_only_the_live_page_view_may_be_framed_by_this_site_for_a_signed_in_person(): void
+    {
+        $framed = $this->headersFor('/admin/pages/live-preview', ['method' => 'POST', 'signedIn' => true]);
+        $this->assertSame('SAMEORIGIN', $framed['X-Frame-Options']);
+        $this->assertSame("frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'", $framed['Content-Security-Policy']);
+
+        // The page policy of HTML is narrowed the same way: its other directives stay.
+        $html = Rules::responseHeaders([
+            'method' => 'POST', 'url' => 'http://localhost/admin/pages/live-preview', 'signedIn' => true, 'siteIsHttps' => false,
+            'hasCacheControl' => false, 'hasContentSecurityPolicy' => false, 'contentSecurityPolicy' => Rules::htmlContentSecurityPolicy('n'),
+        ]);
+        $this->assertStringStartsWith("frame-ancestors 'self'; ", $html['Content-Security-Policy']);
+        $this->assertStringContainsString("'nonce-n'", $html['Content-Security-Policy']);
+
+        // Signed out, or any other route (the saved-page preview included), may not be framed at all.
+        foreach ([
+            ['/admin/pages/live-preview', ['method' => 'POST']],
+            ['/admin/pages/3/preview', ['signedIn' => true]],
+            ['/admin/pages/live-preview/x', ['method' => 'POST', 'signedIn' => true]],
+            ['/', ['signedIn' => true]],
+        ] as [$path, $opts]) {
+            $headers = $this->headersFor($path, $opts);
+            $this->assertSame('DENY', $headers['X-Frame-Options'], $path);
+            $this->assertStringStartsWith("frame-ancestors 'none'", $headers['Content-Security-Policy'], $path);
+        }
+    }
+
     public function test_a_page_policy_replaces_the_base_csp(): void
     {
         $headers = Rules::responseHeaders([

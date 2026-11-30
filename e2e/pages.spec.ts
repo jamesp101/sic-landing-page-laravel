@@ -131,6 +131,37 @@ test.describe('page editor (superadmin)', () => {
         await expect(page).toHaveURL(/\/admin\/pages$/);
     });
 
+    test('"View page" shows the unsaved page inside the site layout and saves nothing', async ({ page }) => {
+        const stamp = Date.now();
+        const headline = `Unsaved heading ${stamp}`;
+        const saves: string[] = [];
+        page.on('request', (request) => {
+            if (request.url().includes('/_actions/pages.save')) saves.push(request.url());
+        });
+
+        await page.goto('/admin/pages/create');
+        await page.getByLabel('Page title').fill(`E2E view ${stamp}`);
+        await addBlock(page, 'Heading');
+        await blockEditor(page).getByLabel('Heading text').fill(headline);
+
+        const viewButton = page.getByRole('button', { name: 'View page' });
+        await viewButton.click();
+        const view = page.locator('[data-page-view]');
+        await expect(view).toBeVisible();
+        const frame = page.frameLocator('iframe[name="page-live-view"]');
+        // The real public layout: the site header and footer around the unsaved content.
+        await expect(frame.getByRole('heading', { name: headline })).toBeVisible();
+        await expect(frame.locator('[data-site-header]')).toBeVisible();
+        await expect(frame.locator('footer')).toBeVisible();
+
+        // Back to editing keeps every edit, gives focus back, and nothing was saved.
+        await view.getByRole('button', { name: 'Back to editing' }).click();
+        await expect(view).toHaveCount(0);
+        await expect(viewButton).toBeFocused();
+        await expect(page.getByLabel('Page title')).toHaveValue(`E2E view ${stamp}`);
+        expect(saves).toEqual([]);
+    });
+
     test('an Org chart moved to the Main site is listed as a problem and refused on save', async ({ page }) => {
         const cit = DEMO_DEPARTMENTS.cit;
         const department = page.getByLabel('Department', { exact: true });

@@ -196,6 +196,50 @@ class PagesAdminTest extends TestCase
         $this->get('/departments/cit/labs')->assertNotFound();
     }
 
+    /** A posted document of these Blocks, as the page editor's "View page" frame sends it. */
+    private function liveDocument(array ...$blocks): string
+    {
+        return json_encode(['type' => 'sic-blocks', 'version' => 1, 'blocks' => $blocks], JSON_THROW_ON_ERROR);
+    }
+
+    public function test_the_live_view_prints_the_unsaved_page_framed_by_this_site_only_and_stores_nothing(): void
+    {
+        $this->storeDocument($this->citPage, ['id' => 'b1', 'type' => 'banner', 'props' => ['lead' => 'Three laboratories.']]);
+        $before = $this->citPage->fresh()->getAttributes();
+
+        $response = $this->actingAs($this->cit)->post('/admin/pages/live-preview', [
+            'id' => $this->citPage->id,
+            'title' => 'CIT laboratories, renamed',
+            'slug' => 'labs',
+            'content' => $this->liveDocument(['id' => 'b1', 'type' => 'banner', 'props' => ['lead' => 'Four laboratories now.']]),
+        ])->assertOk()
+            ->assertSee('CIT laboratories, renamed')->assertSee('Four laboratories now.')->assertDontSee('Three laboratories.')
+            ->assertSee('noindex', false);
+        $this->assertSame(1, substr_count($response->getContent(), '<h1'));
+        $this->assertSame('SAMEORIGIN', $response->headers->get('X-Frame-Options'));
+        $this->assertStringContainsString("frame-ancestors 'self'", (string) $response->headers->get('Content-Security-Policy'));
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        $this->assertSame($before, $this->citPage->fresh()->getAttributes());
+
+        // A new Page (no id) shows in the actor's own Department whatever is asked.
+        $this->post('/admin/pages/live-preview', ['title' => 'New labs page', 'departmentId' => 11, 'content' => ''])
+            ->assertOk()->assertSee('New labs page');
+        $this->assertSame(3, Page::query()->count());
+    }
+
+    public function test_the_live_view_refuses_other_scopes_and_prints_a_documents_first_problem(): void
+    {
+        $this->actingAs($this->cit);
+        $this->post('/admin/pages/live-preview', ['id' => $this->cbaPage->id, 'title' => 'x', 'content' => ''])->assertForbidden();
+
+        $this->post('/admin/pages/live-preview', ['id' => $this->citPage->id, 'title' => 'x', 'content' => '{"type":"sic-blocks"'])
+            ->assertStatus(422)->assertSee('This page cannot be shown yet.');
+
+        // A signed-out visitor is sent to sign in.
+        $this->app['auth']->guard()->logout();
+        $this->post('/admin/pages/live-preview', ['title' => 'x'])->assertRedirect();
+    }
+
     public function test_the_sidebar_lists_pages_for_every_admin(): void
     {
         foreach ([$this->admin, $this->cit] as $user) {

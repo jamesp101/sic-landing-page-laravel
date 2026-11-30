@@ -8,6 +8,10 @@ use App\Admin\AdminScope;
 use App\Admin\DepartmentAccess;
 use App\Admin\FormValues;
 use App\Carousel\Slides;
+use App\Content\Blocks\DocumentContext;
+use App\Content\Blocks\Limits;
+use App\Content\Content;
+use App\Content\ContentField;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\DownloadDirectory;
@@ -19,6 +23,7 @@ use App\Site\Seo;
 use App\Site\SiteNav;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class PageController extends Controller
 {
@@ -128,6 +133,57 @@ class PageController extends Controller
                 ->map(fn (DownloadDirectory $d): array => ['id' => (int) $d->id, 'name' => $d->name, 'departmentId' => $d->department_id])->all(),
             'directoriesDepartmentId' => $departmentId,
         ];
+    }
+
+    /**
+     * The Page as the editor holds it, unsaved, as visitors would see it: the page editor's "View page" frame posts
+     * its fields and document here. Scope and Department are decided as `pages.save` decides them (an `id` must be the
+     * actor's Page; a Department user always views their own Department). Nothing is stored. Only this route may be
+     * framed, by this site only (`App\Http\RequestPolicyRules::SELF_FRAMED`); it is signed-in, never cached and never
+     * indexed. A document that does not validate prints its first problem instead of the page.
+     */
+    public function livePreview(Request $request)
+    {
+        ['actor' => $actor] = AdminPage::resolve($request);
+        $validator = Validator::make($request->all(), [
+            'id' => ['nullable', 'integer'],
+            'title' => ['nullable', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:255'],
+            'departmentId' => DepartmentAccess::departmentIdRules(),
+            'seoTitle' => ['nullable', 'string', 'max:255'],
+            'seoDescription' => ['nullable', 'string', 'max:500'],
+            'content' => ['nullable', 'string', 'max:'.Limits::DOCUMENT_CHARS, ...ContentField::rules(false, DocumentContext::Page)],
+        ]);
+        $id = AdminPage::parseId(is_scalar($request->input('id')) ? (string) $request->input('id') : null);
+        // A new Page is shown with id 0, which no stored Page has: it holds no role, and its address is its slug's.
+        $page = $id !== null
+            ? DepartmentAccess::loadScoped($actor, Page::class, $id)
+            : (new Page)->forceFill(['id' => 0, 'status' => Page::DRAFT]);
+        if ($validator->fails()) {
+            return response()->view('admin.pages.live-preview-error', ['message' => $validator->errors()->first()], 422);
+        }
+        $input = $validator->validated();
+        $departmentId = DepartmentAccess::resolveWriteDepartment($actor, $input['departmentId'] ?? null);
+        $stored = Content::forStorage($input['content'] ?? '', DocumentContext::Page);
+        // Filled on the loaded model, never saved: the image and status stay as stored.
+        $page->forceFill([
+            'title' => trim((string) ($input['title'] ?? '')) !== '' ? trim((string) $input['title']) : 'Untitled page',
+            'slug' => (string) ($input['slug'] ?? $page->slug ?? ''),
+            'department_id' => $departmentId,
+            'seo_title' => $input['seoTitle'] ?? null,
+            'seo_description' => $input['seoDescription'] ?? null,
+            'content' => $stored->value === '' ? null : $stored->value,
+            'search_text' => $stored->searchText,
+        ]);
+        $view = Pages::present($page);
+
+        $site = Seo::siteUrl(Seo::context($request));
+        $seo = Seo::withJsonLd(
+            Seo::sitePageSeo($view['page'], $view['department']),
+            Seo::pageItemLists($view, $site),
+        );
+
+        return view('site.pages.show', [...$view, 'seo' => [...$seo, 'noindex' => true]]);
     }
 
     /**

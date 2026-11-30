@@ -5,8 +5,20 @@
     import { navigate, reloadView } from '@/lib/navigation';
     import { PageEditorSession, type PagePort, type PageStatus } from '@/lib/page-editor-session';
     import type { Block } from '@/lib/blocks/types';
-    import { ArrowLeft, ExternalLink, Loader2, Save, X } from '@lucide/svelte';
-    import { onMount, untrack } from 'svelte';
+    import {
+        ArrowLeft,
+        Eye,
+        ExternalLink,
+        Loader2,
+        Monitor,
+        RotateCw,
+        Save,
+        Smartphone,
+        Tablet,
+        X,
+    } from '@lucide/svelte';
+    import { onMount, tick, untrack } from 'svelte';
+    import { fade } from 'svelte/transition';
     import { focusScope } from '@/components/ui/dialog/focus-scope';
     import { toast } from 'svelte-sonner';
     import ConfirmDialog from '../ConfirmDialog.svelte';
@@ -118,6 +130,42 @@
     let leaveDesigner = $state<(() => void) | null>(null);
     /** The slides dialog (the Slide designer of the Page's Carousel Blocks) is open. */
     let slidesOpen = $state(false);
+
+    /** "View page": the Page as edited, unsaved, printed by the server inside the site's layout. */
+    let viewing = $state(false);
+    let viewWidth = $state<'desktop' | 'tablet' | 'mobile'>('desktop');
+    let viewLoading = $state(false);
+    let viewForm = $state<HTMLFormElement>();
+    const VIEW_WIDTH = { desktop: '100%', tablet: '768px', mobile: '390px' } as const;
+    /** The admin page's CSRF token (`<meta name="csrf-token">`): the view is a plain form post into its frame. */
+    const csrfToken = () => document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '';
+
+    /** Sends the Page as it is now into the view's frame; again on "Refresh". */
+    async function loadView() {
+        await tick();
+        viewLoading = true;
+        viewForm?.submit();
+    }
+
+    async function openView() {
+        viewing = true;
+        await loadView();
+    }
+
+    /** Links in the viewed page leave the editor for the real page (the unsaved-changes prompt asks first). */
+    function onViewLoad(event: Event) {
+        viewLoading = false;
+        try {
+            const doc = (event.currentTarget as HTMLIFrameElement).contentDocument;
+            if (doc?.head && !doc.querySelector('base[target]')) {
+                const base = doc.createElement('base');
+                base.target = '_top';
+                doc.head.prepend(base);
+            }
+        } catch {
+            // Not this site's document (a network error page): nothing to adjust.
+        }
+    }
 
     /** The one leave prompt says what would be lost: the page, the slides, or both. */
     const leaveDescription = $derived(
@@ -270,6 +318,9 @@
 {/snippet}
 
 {#snippet pageActions()}
+    <button type="button" class={[secondaryButtonClass, '!px-3 !py-1.5']} aria-haspopup="dialog" onclick={openView}>
+        <Eye class="h-4 w-4" aria-hidden="true" /> View page
+    </button>
     <a href="/admin/pages" class={[secondaryButtonClass, '!px-3 !py-1.5']}>
         <ArrowLeft class="h-4 w-4" aria-hidden="true" /> Cancel
     </a>
@@ -416,6 +467,98 @@
                     ondirty={(dirty) => (designerDirty = dirty)}
                 />
             </div>
+        </div>
+    </div>
+{/if}
+
+<!-- What "View page" posts into its frame: the Page as edited (`PageController::livePreview`, stores nothing). -->
+<form
+    bind:this={viewForm}
+    method="post"
+    action="/admin/pages/live-preview"
+    target="page-live-view"
+    class="hidden"
+    data-unsaved-own
+    aria-hidden="true"
+>
+    <input type="hidden" name="_token" value={viewing ? csrfToken() : ''} />
+    {#if view.id !== null}<input type="hidden" name="id" value={view.id} />{/if}
+    <input type="hidden" name="title" value={view.fields.title} />
+    <input type="hidden" name="slug" value={view.fields.slug} />
+    <input type="hidden" name="departmentId" value={view.fields.departmentId ?? ''} />
+    <input type="hidden" name="seoTitle" value={view.fields.seoTitle} />
+    <input type="hidden" name="seoDescription" value={view.fields.seoDescription} />
+    <input type="hidden" name="content" value={view.content} />
+</form>
+
+{#if viewing}
+    <!-- The Page as visitors would see it, unsaved; the editor stays mounted underneath. Escape or "Back to editing"
+         returns, and focus goes back to "View page". -->
+    <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="page-view-title"
+        tabindex="-1"
+        data-page-view
+        class="fixed inset-0 z-50 flex flex-col bg-surface-alt"
+        transition:fade={{ duration: 150 }}
+        use:focusScope
+        onkeydown={(event) => {
+            if (event.key === 'Escape') viewing = false;
+        }}
+    >
+        <header class="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2">
+            <button type="button" class={[secondaryButtonClass, '!px-3 !py-1.5']} onclick={() => (viewing = false)}>
+                <ArrowLeft class="h-4 w-4" aria-hidden="true" /> Back to editing
+            </button>
+            <h2 id="page-view-title" class="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+                {view.fields.title || 'Untitled page'}
+                <span class="font-normal text-muted-foreground">· as visitors will see it, not saved yet</span>
+            </h2>
+            <div class="flex items-center gap-0.5" role="group" aria-label="View width">
+                {#each [['desktop', 'Desktop width', Monitor], ['tablet', 'Tablet width', Tablet], ['mobile', 'Mobile width', Smartphone]] as const as [width, label, Icon] (width)}
+                    <button
+                        type="button"
+                        class={[
+                            'inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
+                            viewWidth === width && 'bg-accent text-accent-foreground',
+                        ]}
+                        aria-label={label}
+                        title={label}
+                        aria-pressed={viewWidth === width}
+                        onclick={() => (viewWidth = width)}
+                    >
+                        <Icon class="h-4 w-4" aria-hidden="true" />
+                    </button>
+                {/each}
+            </div>
+            <button
+                type="button"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                aria-label="Refresh"
+                title="Refresh"
+                onclick={loadView}
+            >
+                <RotateCw class={['h-4 w-4', viewLoading && 'motion-safe:animate-spin']} aria-hidden="true" />
+            </button>
+        </header>
+        <div class="relative min-h-0 flex-1 overflow-auto">
+            <iframe
+                name="page-live-view"
+                title="The page as visitors will see it"
+                class="mx-auto block h-full border-0 bg-background shadow-brand-md transition-[width] duration-300 ease-out"
+                style:width={VIEW_WIDTH[viewWidth]}
+                onload={onViewLoad}
+            ></iframe>
+            {#if viewLoading}
+                <div
+                    class="pointer-events-none absolute inset-0 flex items-center justify-center bg-surface-alt/60"
+                    transition:fade={{ duration: 120 }}
+                >
+                    <Loader2 class="h-6 w-6 text-muted-foreground motion-safe:animate-spin" aria-hidden="true" />
+                    <span class="sr-only">Loading the page…</span>
+                </div>
+            {/if}
         </div>
     </div>
 {/if}

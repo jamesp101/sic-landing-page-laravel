@@ -12,7 +12,7 @@
 
 ## CSP
 
-Every response carries `BASE_CSP_DIRECTIVES` (frame-ancestors, object-src, base-uri, form-action). HTML adds `script-src 'self' 'nonce-…'` plus the hash of Svelte's `this.__e=event` img handler under `'unsafe-hashes'`, and `style-src 'self' 'unsafe-inline'`. The middleware calls `Vite::useCspNonce()` before the view renders: `@vite` tags and the inline theme script carry `nonce="{{ Vite::cspNonce() }}"`. Any other inline script or `on*=` attribute is blocked. In local development the Vite dev server origin is added to `script-src` and `style-src` (there is no `connect-src`, so its websocket is not restricted). `/storage/` sets its own policy.
+Every response carries `BASE_CSP_DIRECTIVES` (frame-ancestors, object-src, base-uri, form-action). No response may be framed (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), except the routes in `SELF_FRAMED` for a signed-in person, which this site alone may frame (`'self'`, `SAMEORIGIN`): only `POST /admin/pages/live-preview`, the page editor's "View page" frame. HTML adds `script-src 'self' 'nonce-…'` plus the hash of Svelte's `this.__e=event` img handler under `'unsafe-hashes'`, and `style-src 'self' 'unsafe-inline'`. The middleware calls `Vite::useCspNonce()` before the view renders: `@vite` tags and the inline theme script carry `nonce="{{ Vite::cspNonce() }}"`. Any other inline script or `on*=` attribute is blocked. In local development the Vite dev server origin is added to `script-src` and `style-src` (there is no `connect-src`, so its websocket is not restricted). `/storage/` sets its own policy.
 
 ## Caching and cookies
 
