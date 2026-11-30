@@ -5,10 +5,21 @@
  *
  * Invariants: the selection always names a block that exists; every document change (edit, undo,
  * redo) bumps `revision` (the Layers list re-syncs on it) and emits the new `value`.
+ *
+ * A Page document's session may also own the server previews of its data Blocks (`previews` option,
+ * `block-preview.ts`): every document change and scope change feeds them, `view.previews` holds their result. They are
+ * derived from the blocks, so they are never undo steps.
  */
 import { createDocument, findBlock, serializeDocument, updateBlock } from '@/lib/blocks/document';
 import type { Edit } from '@/lib/blocks/edit';
 import type { Block } from '@/lib/blocks/types';
+import {
+    BlockPreviews,
+    IDLE_BLOCK_PREVIEW,
+    type BlockPreviewPort,
+    type BlockPreviewView,
+    type PageScope,
+} from '@/lib/block-preview';
 import { canRedo, canUndo, commit, createHistory, redo, undo, type UndoHistory } from '@/lib/undo-history';
 
 export interface SessionView {
@@ -18,6 +29,15 @@ export interface SessionView {
     revision: number;
     canUndo: boolean;
     canRedo: boolean;
+    /** The server previews of the data Blocks (`IDLE_BLOCK_PREVIEW` without the `previews` option). */
+    previews: BlockPreviewView;
+}
+
+export interface EditorSessionOptions {
+    /** Time source for merging consecutive edits into one undo step. */
+    clock?: () => number;
+    /** Server previews of the top-level data Blocks (page context): where to ask and the Page's scope. */
+    previews?: { port: BlockPreviewPort; scope: PageScope };
 }
 
 export class EditorSession {
@@ -26,6 +46,9 @@ export class EditorSession {
     #revision = 0;
     #history: UndoHistory<Block[]>;
     #view: SessionView;
+    readonly #clock: () => number;
+    readonly #previews: BlockPreviews | null = null;
+    #scope: PageScope | null = null;
 
     /**
      * @param initialValue stored content the blocks came from; it is emitted unchanged until the first edit.
@@ -35,10 +58,16 @@ export class EditorSession {
         private readonly initialBlocks: Block[],
         private readonly initialValue: string,
         private readonly onchange: () => void,
-        private readonly clock: () => number = Date.now,
+        options: EditorSessionOptions = {},
     ) {
+        this.#clock = options.clock ?? Date.now;
         this.#blocks = initialBlocks;
         this.#history = createHistory(initialBlocks);
+        if (options.previews) {
+            this.#scope = options.previews.scope;
+            this.#previews = new BlockPreviews({ port: options.previews.port, onchange: () => this.#publish() });
+            this.#previews.update(initialBlocks, this.#scope);
+        }
         this.#view = this.#snapshot();
     }
 
@@ -64,7 +93,7 @@ export class EditorSession {
     /** Applies an edit as one undo step (`key`: consecutive edits with the same key within a short window merge). */
     apply(edit: Edit, key: string | null = null): void {
         if (edit.blocks === this.#blocks) return;
-        this.#history = commit(this.#history, edit.blocks, key, this.clock());
+        this.#history = commit(this.#history, edit.blocks, key, this.#clock());
         this.#commit(edit.blocks, edit.select);
     }
 
@@ -88,6 +117,19 @@ export class EditorSession {
         this.#publish();
     }
 
+    /** Replaces the Page's scope (title, Department) the previews print with; a Department change re-sends at once. */
+    setPreviewScope(scope: PageScope): void {
+        if (!this.#previews) return;
+        this.#scope = scope;
+        this.#previews.update(this.#blocks, scope);
+        if (this.#previews.view !== this.#view.previews) this.#publish();
+    }
+
+    /** Stops the previews: no request is sent and no answer is taken after this. */
+    dispose(): void {
+        this.#previews?.dispose();
+    }
+
     #travel(change: (history: UndoHistory<Block[]>) => UndoHistory<Block[]>): void {
         const next = change(this.#history);
         if (next === this.#history) return;
@@ -100,6 +142,7 @@ export class EditorSession {
         this.#revision++;
         if (select !== undefined) this.#selectedId = select;
         if (this.#selectedId !== null && !findBlock(blocks, this.#selectedId)) this.#selectedId = null;
+        if (this.#previews && this.#scope) this.#previews.update(blocks, this.#scope);
         this.#publish();
     }
 
@@ -110,6 +153,7 @@ export class EditorSession {
             revision: this.#revision,
             canUndo: canUndo(this.#history),
             canRedo: canRedo(this.#history),
+            previews: this.#previews?.view ?? IDLE_BLOCK_PREVIEW,
         };
     }
 

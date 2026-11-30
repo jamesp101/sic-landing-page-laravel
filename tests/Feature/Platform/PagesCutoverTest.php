@@ -2,17 +2,19 @@
 
 namespace Tests\Feature\Platform;
 
+use App\Content\Blocks\Limits;
 use App\Models\Department;
 use App\Models\HeroSection;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\Setting;
+use App\Pages\DefaultLayouts;
 use App\Pages\PageRoles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Site\SeedsSite;
 use Tests\TestCase;
 
-/** `sic:pages-cutover`: the old page content becomes Pages once, in the old order, and the old values are emptied. */
+/** `sic:pages-cutover`: the old page content becomes Page documents once, in the old order, and the copied values are emptied. */
 class PagesCutoverTest extends TestCase
 {
     use RefreshDatabase, SeedsSite;
@@ -34,10 +36,16 @@ class PagesCutoverTest extends TestCase
         $this->makeHero('CIT', ['content' => 'CIT hero section.', 'department_id' => $this->cit->id]);
     }
 
-    /** @return list<array{0: string, 1: bool, 2: ?string}> type, enabled, content of each section in order */
-    private function sectionsOf(Page $page): array
+    /**
+     * The Page's document: one row per top-level Block, `[type, props]`; a Markdown Block's props are its source.
+     *
+     * @return list<array{0: string, 1: mixed}>
+     */
+    private function blocksOf(Page $page): array
     {
-        return $page->sections()->get()->map(fn (PageSection $s): array => [$s->type, $s->is_enabled, $s->content])->all();
+        $document = json_decode((string) $page->fresh()->content, true, 512, JSON_THROW_ON_ERROR);
+
+        return array_map(fn (array $block): array => [$block['type'], $block['type'] === 'markdown' ? $block['props']['source'] : $block['props']], $document['blocks']);
     }
 
     public function test_the_home_page_gets_the_old_parts_in_the_old_order_and_the_home_role(): void
@@ -46,17 +54,18 @@ class PagesCutoverTest extends TestCase
 
         $home = Page::query()->findOrFail(PageRoles::homePageId());
         $this->assertSame(['Home', 'home', Page::PUBLISHED, null], [$home->title, $home->slug, $home->status, $home->department_id]);
+        // The inactive Hero section is not part of the document.
         $this->assertSame([
-            ['carousel', true, null],
-            ['rich', true, 'Welcome to the college.'],
-            ['rich', true, 'Main first.'],
-            ['rich', true, 'Main second.'],
-            ['rich', false, 'Main switched off.'],
-            ['departments', true, null],
-            ['posts', true, null],
-        ], $this->sectionsOf($home));
-        $this->assertStringContainsString('Welcome to the college', $home->sections()->get()[1]->search_text);
-        $this->assertSame(['limit' => 6, 'heading' => null], $home->sections()->get()[6]->settings);
+            ['carousel', []],
+            ['markdown', 'Welcome to the college.'],
+            ['markdown', 'Main first.'],
+            ['markdown', 'Main second.'],
+            ['department-cards', ['heading' => '', 'departmentIds' => null]],
+            ['post-list', ['heading' => '', 'limit' => 6]],
+        ], $this->blocksOf($home));
+        $this->assertStringContainsString('Welcome to the college', $home->search_text);
+        $this->assertStringNotContainsString('Main switched off.', $home->search_text);
+        $this->assertSame(0, $home->sections()->count());
     }
 
     public function test_each_department_gets_a_landing_page_with_its_banner_and_content(): void
@@ -66,29 +75,49 @@ class PagesCutoverTest extends TestCase
         $cit = Page::query()->findOrFail($this->cit->fresh()->landing_page_id);
         $this->assertSame(['College of IT', 'home', Page::PUBLISHED, $this->cit->id], [$cit->title, $cit->slug, $cit->status, $cit->department_id]);
         $this->assertSame([
-            ['carousel', true, null],
-            ['banner', true, null],
-            ['rich', true, 'CIT hero content.'],
-            ['rich', true, 'CIT hero section.'],
-            ['org-chart', true, null],
-            ['posts', true, null],
-        ], $this->sectionsOf($cit));
-        $this->assertTrue($cit->sections()->get()[1]->settings['departmentIntro']);
+            ['carousel', []],
+            ['banner', ['eyebrow' => '', 'title' => '', 'lead' => '', 'departmentIntro' => true]],
+            ['markdown', 'CIT hero content.'],
+            ['markdown', 'CIT hero section.'],
+            ['org-chart', ['heading' => '']],
+            ['post-list', ['heading' => '', 'limit' => 6]],
+        ], $this->blocksOf($cit));
+        $this->assertSame(0, $cit->sections()->count());
 
-        // A Department with nothing to copy still gets its page: the same parts without Rich content.
+        // A Department with nothing to copy still gets its page: the default Department document.
         $cba = Page::query()->findOrFail($this->cba->fresh()->landing_page_id);
-        $this->assertSame(['carousel', 'banner', 'org-chart', 'posts'], array_column($this->sectionsOf($cba), 0));
+        $this->assertSame(['carousel', 'banner', 'org-chart', 'post-list'], array_column($this->blocksOf($cba), 0));
+        $this->assertSame(
+            array_column(json_decode(DefaultLayouts::department(), true)['blocks'], 'props'),
+            array_column($this->blocksOf($cba), 1),
+        );
     }
 
-    public function test_the_old_values_are_emptied_and_their_tables_stay(): void
+    public function test_the_copied_values_are_emptied_the_inactive_one_is_kept_and_the_tables_stay(): void
     {
-        $this->artisan('sic:pages-cutover')->assertSuccessful();
+        $this->artisan('sic:pages-cutover')
+            ->expectsOutputToContain('1 old content item(s) were not copied')
+            ->assertSuccessful();
 
         $this->assertNull(Setting::query()->where('key', 'welcome_hero_content')->value('value'));
         $this->assertNull($this->cit->fresh()->hero_content);
         $this->assertSame(4, HeroSection::query()->count());
-        $this->assertSame([''], HeroSection::query()->distinct()->pluck('content')->all());
-        $this->assertSame([''], HeroSection::query()->distinct()->pluck('search_text')->all());
+        $this->assertSame('Main switched off.', HeroSection::query()->where('is_active', false)->value('content'));
+        $this->assertSame(['', 'Main switched off.'], HeroSection::query()->distinct()->orderBy('content')->pluck('content')->all());
+    }
+
+    public function test_a_page_whose_document_does_not_validate_stops_the_cutover_and_empties_nothing(): void
+    {
+        $this->makeHero('Huge', ['content' => str_repeat('a', Limits::MARKDOWN + 1), 'order' => 4]);
+
+        $this->expectExceptionMessage('The content of the page “Home” is not valid');
+        try {
+            $this->artisan('sic:pages-cutover')->run();
+        } finally {
+            $this->assertSame(0, Page::query()->count());
+            $this->assertSame('Welcome to the college.', Setting::query()->where('key', 'welcome_hero_content')->value('value'));
+            $this->assertFalse(Setting::query()->where('key', 'pages_cutover_done')->exists());
+        }
     }
 
     public function test_it_does_its_work_once_even_after_a_role_is_given_up(): void
@@ -101,6 +130,7 @@ class PagesCutoverTest extends TestCase
         $this->artisan('sic:pages-cutover')->expectsOutputToContain('already done')->assertSuccessful();
 
         $this->assertSame([$pages, $sections], [Page::query()->count(), PageSection::query()->count()]);
+        $this->assertSame(0, $sections);
         $this->assertNull(PageRoles::homePageId());
     }
 
@@ -116,7 +146,7 @@ class PagesCutoverTest extends TestCase
         $this->assertSame(1, Page::query()->whereNull('department_id')->count());
         $this->assertSame(1, Page::query()->where('department_id', $this->cit->id)->count());
         $landing = Page::query()->findOrFail($nursing->fresh()->landing_page_id);
-        $this->assertContains(['rich', true, 'Nursing hero.'], $this->sectionsOf($landing));
+        $this->assertContains(['markdown', 'Nursing hero.'], $this->blocksOf($landing));
     }
 
     public function test_an_existing_home_slug_is_stepped_over(): void

@@ -10,7 +10,9 @@ use App\Admin\FormValues;
 use App\Carousel\Slides;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
+use App\Models\DownloadDirectory;
 use App\Models\Page;
+use App\Models\User;
 use App\Pages\PageRoles;
 use App\Site\Pages;
 use App\Site\Seo;
@@ -80,7 +82,12 @@ class PageController extends Controller
     {
         ['actor' => $actor] = AdminPage::resolve($request);
 
-        return view('admin.pages.create', ['departmentField' => DepartmentAccess::createDepartmentField($actor, $request)]);
+        $departmentField = DepartmentAccess::createDepartmentField($actor, $request);
+
+        return view('admin.pages.create', [
+            'departmentField' => $departmentField,
+            'options' => self::editorOptions($actor, $departmentField['value']),
+        ]);
     }
 
     public function edit(Request $request, string $id)
@@ -93,9 +100,34 @@ class PageController extends Controller
             'page' => $page,
             'departmentField' => DepartmentAccess::departmentField($actor, $page->department_id),
             'values' => FormValues::page($page, PageRoles::roleOf($page)),
-            // The Slides its carousel sections show, for the Slide designer in the carousel row (only those the actor may change).
+            // The Slides of the Page's scope, for the Slide designer of its Carousel Block (only those the actor may change).
             'slides' => Slides::pageDesignerSlides($page->department_id, DepartmentAccess::restrictedDepartmentId($actor)),
+            'options' => self::editorOptions($actor, $page->department_id),
         ]);
+    }
+
+    /**
+     * What the data Blocks' Inspector panels offer (`page-options.ts`): every Department in the site's order (the
+     * Department cards Block may show any of them), and the Download Directories of the Page's own scope (a Download
+     * list shows only those), among the ones the actor sees. Other scopes' directories never reach the screen: after a
+     * Department change the panel asks for a save first.
+     *
+     * @return array{departments: list<array{id: int, name: string}>, directories: list<array{id: int, name: string, departmentId: ?int}>, directoriesDepartmentId: ?int}
+     */
+    private static function editorOptions(User $actor, ?int $departmentId): array
+    {
+        return [
+            'departments' => Department::query()->orderBy('name')->get(['id', 'name'])
+                ->map(fn (Department $d): array => ['id' => (int) $d->id, 'name' => $d->name])->all(),
+            'directories' => DownloadDirectory::query()
+                ->where(AdminScope::departmentWhere($actor, ['kind' => 'all'], ['includeGeneral' => true]))
+                ->where(fn ($query) => $departmentId === null
+                    ? $query->whereNull('department_id')
+                    : $query->where('department_id', $departmentId))
+                ->orderBy('name')->orderBy('id')->get(['id', 'name', 'department_id'])
+                ->map(fn (DownloadDirectory $d): array => ['id' => (int) $d->id, 'name' => $d->name, 'departmentId' => $d->department_id])->all(),
+            'directoriesDepartmentId' => $departmentId,
+        ];
     }
 
     /**
@@ -111,8 +143,8 @@ class PageController extends Controller
 
         $site = Seo::siteUrl(Seo::context($request));
         $seo = Seo::withJsonLd(
-            Seo::sitePageSeo($view['page'], $view['department'], $view['sections']),
-            Seo::sectionsItemLists($view['sections'], $site),
+            Seo::sitePageSeo($view['page'], $view['department']),
+            Seo::pageItemLists($view, $site),
         );
 
         return view('site.pages.show', [...$view, 'seo' => [...$seo, 'noindex' => true]]);

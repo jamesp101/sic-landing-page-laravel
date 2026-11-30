@@ -63,6 +63,15 @@ final class Z
         return ['t' => 'array', 'item' => $item, 'max' => $max, 'min' => $min, 'maxMessage' => $maxMessage];
     }
 
+    /**
+     * `ids(max)` of schema-kit: a list of row ids, or null (also when absent). A list is normalised, never refused:
+     * only integers from 1 to {@see Limits::ID} are kept, each once in first-seen order, at most `max` of them.
+     */
+    public static function ids(int $max): array
+    {
+        return ['t' => 'ids', 'max' => $max];
+    }
+
     /** @param array<string, array<string, mixed>> $shape */
     public static function object(array $shape): array
     {
@@ -181,6 +190,27 @@ final class Z
                 }
 
                 return $out;
+
+            case 'ids':
+                if ($absent || $value === null) {
+                    return null;
+                }
+                if (! is_array($value)) {
+                    $add($invalid('array'));
+
+                    return null;
+                }
+                $ids = [];
+                foreach ($value as $item) {
+                    if (count($ids) >= $spec['max']) {
+                        break;
+                    }
+                    if (Js::isNumber($item) && Js::isInteger($item) && $item >= 1 && $item <= Limits::ID) {
+                        $ids[(int) $item] = true;
+                    }
+                }
+
+                return array_keys($ids);
 
             case 'object':
                 if (! $value instanceof stdClass || $absent) {

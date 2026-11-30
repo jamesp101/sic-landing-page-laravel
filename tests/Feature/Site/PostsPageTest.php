@@ -142,7 +142,7 @@ class PostsPageTest extends TestCase
         $this->assertNotContains('hidden', array_column(Posts::newest(10, 1), 'slug'));
         $this->assertNotContains('hidden', array_column(Sitemap::read()['posts'], 'slug'));
         $this->assertNotContains('hidden', array_column(Posts::page('listed')['related'], 'slug'));
-        $this->assertSame(1, collect(DepartmentPages::read('cit')['sections'])->firstWhere('type', 'posts')['postCount']);
+        $this->assertStringContainsString('View all 1 from this department', implode('', array_column(DepartmentPages::read('cit')['document']['parts'], 'html')));
 
         $page = Posts::page('hidden');
         $this->assertTrue($page['post']['isHidden']);

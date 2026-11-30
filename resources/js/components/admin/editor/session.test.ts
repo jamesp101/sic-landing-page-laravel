@@ -1,8 +1,28 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { IDLE_BLOCK_PREVIEW, type BlockPreviewInput, type BlockPreviewResult } from '@/lib/block-preview';
 import { createBlock, createDocument, findBlock, serializeDocument } from '@/lib/blocks/document';
 import { deleteBlock, failed, type EditResult } from '@/lib/blocks/edit';
 import type { Block } from '@/lib/blocks/types';
+import type { PortResult } from '@/lib/slide-designer-session';
 import { EditorSession } from './session';
+
+// A test-only data Block (`serverPreview`), added to the real registry objects; it never reaches the parity fixtures.
+vi.mock('@/lib/blocks/registry', async (importOriginal) => {
+    const registry = await importOriginal<typeof import('@/lib/blocks/registry')>();
+    const { z } = await import('zod');
+    const probe = {
+        meta: { label: 'Data probe', group: 'Content', description: 'Test-only data Block.' },
+        rootOnly: true,
+        serverPreview: true,
+        defaults: () => ({ heading: '' }),
+        schema: z.object({ heading: z.string().max(300).default('') }),
+        html: () => '<p>placeholder</p>',
+        text: () => [],
+    };
+    Object.assign(registry.BLOCK_REGISTRY, { 'data-probe': probe });
+    (registry.BLOCK_TYPES as string[]).push('data-probe');
+    return { ...registry };
+});
 
 function setup(blocks: Block[], initialValue = '') {
     let now = 0;
@@ -15,7 +35,7 @@ function setup(blocks: Block[], initialValue = '') {
             changes++;
             emitted.push(session.value);
         },
-        () => now,
+        { clock: () => now },
     );
     return { session, emitted, advance: (ms: number) => (now += ms), changes: () => changes };
 }
@@ -167,5 +187,90 @@ describe('EditorSession history', () => {
         session.undo();
         session.resync();
         expect(session.view.revision).toBe(start + 3);
+    });
+});
+
+describe('EditorSession previews', () => {
+    const dataBlock = (id: string, heading = ''): Block =>
+        ({ id, type: 'data-probe', props: { heading } }) as unknown as Block;
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    function withPreviews(blocks: Block[]) {
+        const sent: BlockPreviewInput[] = [];
+        const answers: ((result: PortResult<BlockPreviewResult>) => void)[] = [];
+        let changes = 0;
+        const session = new EditorSession(blocks, '', () => changes++, {
+            clock: () => 0,
+            previews: {
+                port: {
+                    preview(input) {
+                        sent.push(input);
+                        return new Promise((resolve) => answers.push(resolve));
+                    },
+                },
+                scope: { id: 1, title: 'About', departmentId: null },
+            },
+        });
+        return {
+            session,
+            sent,
+            reply: (i: number, r: PortResult<BlockPreviewResult>) => answers[i](r),
+            changes: () => changes,
+        };
+    }
+
+    const answer = (id: string, html: string): PortResult<BlockPreviewResult> => ({
+        ok: true,
+        data: { heading: 'About', needsHeading: false, blocks: [{ id, html, frame: 'bleed' }] },
+    });
+
+    it('is idle without the option', () => {
+        const { session } = setup([createBlock('paragraph')]);
+        expect(session.view.previews).toBe(IDLE_BLOCK_PREVIEW);
+        session.setPreviewScope({ id: 1, title: 'x', departmentId: 2 });
+        expect(session.view.previews).toBe(IDLE_BLOCK_PREVIEW);
+    });
+
+    it('sends the first document, takes the answer into the view and stays out of undo', async () => {
+        const { session, sent, reply } = withPreviews([dataBlock('d1')]);
+        expect(session.view.previews.status).toBe('loading');
+        await settle();
+        expect(sent).toHaveLength(1);
+        reply(0, answer('d1', '<div>D1</div>'));
+        await settle();
+        expect(session.view.previews.blocks).toEqual({ d1: { html: '<div>D1</div>', frame: 'bleed' } });
+        // The answer is no document change: nothing to undo, the revision stays.
+        expect(session.view.canUndo).toBe(false);
+        expect(session.view.revision).toBe(0);
+    });
+
+    it('feeds every document change, undo included', async () => {
+        const { session, sent } = withPreviews([dataBlock('d1')]);
+        await settle();
+        session.setProps('d1', { heading: 'News' }, false);
+        await new Promise((resolve) => setTimeout(resolve, 450));
+        expect(JSON.parse(sent[1].content).blocks[0].props.heading).toBe('News');
+        session.undo();
+        await new Promise((resolve) => setTimeout(resolve, 450));
+        expect(JSON.parse(sent[2].content).blocks[0].props.heading).toBe('');
+    });
+
+    it('`setPreviewScope` re-sends at once on a Department change', async () => {
+        const { session, sent, changes } = withPreviews([dataBlock('d1')]);
+        await settle();
+        const before = changes();
+        session.setPreviewScope({ id: 1, title: 'About', departmentId: 5 });
+        expect(sent.map((input) => input.departmentId)).toEqual([null, 5]);
+        expect(session.view.previews.status).toBe('loading');
+        expect(changes()).toBeGreaterThan(before);
+    });
+
+    it('`dispose` ignores the answers still to come', async () => {
+        const { session, reply } = withPreviews([dataBlock('d1')]);
+        await settle();
+        session.dispose();
+        reply(0, answer('d1', '<div>D1</div>'));
+        await settle();
+        expect(session.view.previews.blocks).toEqual({});
     });
 });

@@ -28,6 +28,45 @@ abstract class BlockType
         return false;
     }
 
+    /**
+     * Only allowed in a Page document: refused by validation, dropped by rendering and hidden from the palette in
+     * a post document ({@see DocumentContext::allows()}).
+     */
+    public function pageOnly(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Only a Department's Page may hold it: `pages.save` refuses it on a Main site Page ({@see Schema::scopeIssues()})
+     * and the palette hides it there. A scope rule, separate from the document context: a Page document is valid
+     * whatever its scope.
+     */
+    public function departmentOnly(): bool
+    {
+        return false;
+    }
+
+    /**
+     * How a top-level Block sits on a Page ({@see PageRenderer}): in the framed content flow, or full-bleed printing
+     * its own outer `<section>` and `page-frame`. PHP only: it does not change the Block's HTML.
+     */
+    public function frame(): Frame
+    {
+        return Frame::Flow;
+    }
+
+    /**
+     * Printed on the editor canvas by the server (`pages.preview`): its HTML needs render-time data, so the canvas
+     * shows the server's HTML in place of the type's placeholder. Every {@see PageBlock} is one, because the canvas
+     * sends only these Blocks and the page-wide plan must come out as on the public page; a data Block that takes no
+     * part in the plan overrides this. Twin of `serverPreview` in `resources/js/lib/blocks/block-type.ts`.
+     */
+    public function serverPreview(): bool
+    {
+        return $this instanceof PageBlock;
+    }
+
     /** Props of a freshly created block. */
     abstract public function defaults(): array;
 

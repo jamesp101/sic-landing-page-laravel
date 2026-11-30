@@ -18,7 +18,7 @@
         <x-admin.page-header
             :scoped="true"
             title="Pages"
-            description="Build pages from sections, and choose the home page and each department's page."
+            description="Build pages from blocks, and choose the home page and each department's page."
         >
             <x-admin.add-link href="/admin/pages/create">New page</x-admin.add-link>
         </x-admin.page-header>

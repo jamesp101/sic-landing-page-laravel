@@ -1,25 +1,29 @@
 <script lang="ts">
-    import { BLOCK_REGISTRY, BLOCK_TYPES } from '@/lib/blocks/registry';
-    import { BLOCK_GROUPS, type BlockType } from '@/lib/blocks/types';
+    import type { DocumentContext } from '@/lib/blocks/block-type';
+    import { BLOCK_REGISTRY, paletteGroups } from '@/lib/blocks/registry';
+    import type { BlockType } from '@/lib/blocks/types';
     import { EDITOR_BLOCKS } from './block-editors';
 
     let {
         idPrefix,
+        context,
+        onDepartment,
         onadd,
         onbegindrag,
     }: {
         /** Prefix of the heading ids (the editor's id), so several editors on one screen keep them unique. */
         idPrefix: string;
+        /** The document's context: page-only types are offered only in a Page document. */
+        context: DocumentContext;
+        /** The Page is a Department's: Department-only types (the Org chart) are offered only then. */
+        onDepartment: boolean;
         /** Click / Enter / Space: insert at the default position. */
         onadd: (type: BlockType) => void;
         /** Pointer drag started from a palette item (client coordinates). */
         onbegindrag: (type: BlockType, x: number, y: number) => void;
     } = $props();
 
-    const groups = BLOCK_GROUPS.map((group) => ({
-        group,
-        types: BLOCK_TYPES.filter((type) => BLOCK_REGISTRY[type].meta.group === group),
-    })).filter((entry) => entry.types.length > 0);
+    const groups = $derived(paletteGroups(context, onDepartment));
 
     let suppressClick = false;
 

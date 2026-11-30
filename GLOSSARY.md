@@ -19,12 +19,8 @@ The public page at a Department's own address. It shows the Department's landing
 _Avoid_: department site, microsite
 
 **Page**:
-A public page assembled from an ordered list of sections. It belongs to the Main site or to one Department, has its own address, and is a Draft or Published.
+A public page whose content is one Block document, which may hold Data Blocks. It belongs to the Main site or to one Department, has its own address, and is a Draft or Published.
 _Avoid_: static page, page builder page
-
-**Section**:
-One part of a Page, of a fixed type: Banner, Rich content, Carousel, Posts list, Org chart, Departments cards or Downloads list. A section can be switched off without being removed.
-_Avoid_: block (a Block is a part of Rich content), hero section, panel, widget
 
 **Home page**:
 The Main site Page shown at the site's own address. One Page holds this role at a time; without one, the site shows a default layout.
@@ -39,7 +35,7 @@ A Page that only its editors can see, in the admin preview. Its public address a
 _Avoid_: hidden page, unpublished page (a Hidden post is a different rule)
 
 **Page editor**:
-The admin screen that edits one Page: its details, its sections and their order, and the Rich content of its Rich content sections.
+The admin screen that edits one Page: its details and its one Block document.
 _Avoid_: page builder, site builder
 
 ### People
@@ -107,7 +103,7 @@ A smaller WebP copy of an uploaded image, stored next to the original: 640 px fo
 _Avoid_: thumbnail, resized image
 
 **Rich content**:
-Formatted body text for a Post or for a Rich content section of a Page. It is either a Block document or Legacy Markdown.
+Formatted body text for a Post or a Page. It is either a Block document or Legacy Markdown.
 _Avoid_: body, HTML, markup
 
 **Block document**:
@@ -116,11 +112,15 @@ _Avoid_: JSON content, page builder content
 
 **Block**:
 One typed piece of a Block document, such as a heading, a paragraph or an image.
-_Avoid_: element, widget, section
+_Avoid_: element, widget, section (the page parts before Pages held one document), hero section, panel
 
 **Block type**:
 The kind of a Block (heading, image, album, video…). Everything about one Block type is defined in one place.
 _Avoid_: widget type, element kind
+
+**Data Block**:
+A Block of a Page's document that prints site data the Page does not store: a Banner, Carousel, Post list, Download list, Org chart or Department cards. Only a Page may hold one.
+_Avoid_: section, widget
 
 **Editing session**:
 One editor's working state on a Block document: its Blocks, undo history, selection and the content to save.
@@ -135,7 +135,7 @@ A short plain-text summary of a Post, taken from its stored plain text (the `sea
 _Avoid_: preview, snippet, teaser
 
 **Carousel**:
-The rotating sequence of Slides at the top of the Main site or of a Department page. Its Slides are edited in the Carousel section of a Page, in the page editor: the Main site's on a Main site Page, a Department's on that Department's Page.
+The rotating sequence of Slides at the top of the Main site or of a Department page. Its Slides are edited in the Carousel Block of a Page, in the page editor: the Main site's on a Main site Page, a Department's on that Department's Page.
 _Avoid_: slider, gallery
 
 **Slide**:

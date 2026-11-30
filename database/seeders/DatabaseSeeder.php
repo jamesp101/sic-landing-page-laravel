@@ -49,6 +49,8 @@ class DatabaseSeeder extends Seeder
 
         // … and moved into Pages the way a deploy does it: a Home Page and one page per Department, roles assigned.
         Artisan::call('sic:pages-cutover');
+        // The cutover already writes documents: this finds nothing to convert and records that it ran, as a deploy does.
+        Artisan::call('sic:page-documents');
 
         $this->command?->info('Seeded navigation, departments, users, posts, members and pages (home page and one per department).');
         $this->command?->warn('NOTICE: carousel slides and downloads were not seeded; real slide imagery and documents are required.');

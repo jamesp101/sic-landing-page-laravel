@@ -22,8 +22,9 @@
         Undo2,
         WandSparkles as Wand,
     } from '@lucide/svelte';
-    import { onMount, untrack } from 'svelte';
+    import { onMount, untrack, type Snippet } from 'svelte';
     import { createDocument, duplicateBlock, findBlock, flatten, shiftBlock } from '@/lib/blocks/document';
+    import type { DocumentContext } from '@/lib/blocks/block-type';
     import { editableBlocks } from '@/lib/blocks/content';
     import {
         canDrop,
@@ -41,7 +42,9 @@
     } from '@/lib/blocks/edit';
     import { inlineEditPatch, itemsEditPatch } from '@/lib/blocks/inline-edit';
     import { renderBlocks } from '@/lib/blocks/render';
-    import { validateDocument } from '@/lib/blocks/schema';
+    import { renderPageCanvas, type ServerBlockHtml } from '@/lib/blocks/page-canvas';
+    import type { BlockPreviewPort, BlockPreviewView, PageScope } from '@/lib/block-preview';
+    import { scopeIssues, validateDocument } from '@/lib/blocks/schema';
     import { TEMPLATES, type BlockTemplate } from '@/lib/blocks/templates';
     import { BLOCK_REGISTRY } from '@/lib/blocks/registry';
     import { LIMITS, type Block, type BlockType } from '@/lib/blocks/types';
@@ -53,6 +56,7 @@
     import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
     import { ariaKeys, displayKeys, resolveKey, SHORTCUTS } from './keymap';
     import { claimKeyboardDragTrigger } from '../shared/keyboard-drag-trigger';
+    import { SLIDE_DESIGNER_SELECTOR, SLIDES_OVERLAY_SELECTOR } from '../shared/undo-keys';
 
     let {
         value = $bindable(''),
@@ -60,28 +64,92 @@
         label = 'Content',
         error = '',
         context = 'post',
+        onDepartment = true,
+        pageScope,
+        previewPort,
+        onpreviews,
+        header,
+        toolbarEnd,
+        details,
+        detailsLabel = 'Details',
+        detailsInvalid = false,
+        fill = false,
+        onactivate,
     }: {
         /** Stored content: a block document (JSON string), legacy Markdown, or empty. */
         value?: string;
         id?: string;
         label?: string;
         error?: string;
-        /** Where the content is shown on the public site (decides the canvas column width). */
-        context?: 'post' | 'section';
+        /**
+         * Where the content is shown on the public site: decides the canvas column width, and `page` (a Page
+         * document) is the only one that may hold page-only Blocks.
+         */
+        context?: 'post' | 'page';
+        /**
+         * The Page is a Department's (default): only then does the palette offer Department-only types. `pages.save`
+         * refuses them on a Main site Page whatever this says.
+         */
+        onDepartment?: boolean;
+        /** The Page as edited (page context): the scope the data Blocks' server previews print with. */
+        pageScope?: PageScope;
+        /**
+         * Where the data Blocks' server previews come from (`pages.preview`; page context only). Without it the canvas
+         * shows their placeholders.
+         */
+        previewPort?: BlockPreviewPort;
+        /**
+         * Called with the server previews whenever they change (page context with a `previewPort`): the Page editor
+         * reads the hidden-heading answer from them.
+         */
+        onpreviews?: (previews: BlockPreviewView) => void;
+        /** Printed above the canvas, inside the editor (the Page or Post title, typed in place). */
+        header?: Snippet;
+        /** Printed at the end of the toolbar (the screen's Save and Preview). */
+        toolbarEnd?: Snippet;
+        /**
+         * The document's own details (title, address, status, image…): a tab of the right panel, shown while no Block
+         * is selected. It stays mounted while hidden, so a chosen file is kept.
+         */
+        details?: Snippet;
+        /** The details tab's name, e.g. "Page" or "Post". */
+        detailsLabel?: string;
+        /** A save was refused over the details: the details tab is shown, so its invalid field can take focus. */
+        detailsInvalid?: boolean;
+        /** The editor is the whole screen: it fills the window's height below the admin header, with no label. */
+        fill?: boolean;
+        /**
+         * A Block with no text of its own was double-clicked, or Enter was pressed on it (a Carousel): the screen may
+         * open its own editor. Returns whether it did.
+         */
+        onactivate?: (block: Block) => boolean;
     } = $props();
+
+    /** The document context the content is validated, rendered and offered in: only a Page document is `page`. */
+    const documentContext: DocumentContext = $derived(context);
 
     // ---------------------------------------------------------------------------------------------
     // Document state (the editing session owns blocks, history and selection)
     // ---------------------------------------------------------------------------------------------
 
     const session = new EditorSession(
-        untrack(() => editableBlocks(value)),
+        untrack(() => editableBlocks(value, documentContext)),
         untrack(() => value),
         () => {
             const blocksChanged = view.blocks !== session.view.blocks;
             view = session.view;
             if (blocksChanged) value = session.value;
         },
+        untrack(() =>
+            context === 'page' && previewPort
+                ? {
+                      previews: {
+                          port: previewPort,
+                          scope: pageScope ?? { id: null, title: '', departmentId: null },
+                      },
+                  }
+                : {},
+        ),
     );
     let view = $state.raw(session.view);
 
@@ -95,8 +163,16 @@
     const selected = $derived(selectedId ? findBlock(blocks, selectedId) : null);
     const flat = $derived(flatten(blocks));
     const hasLegacy = $derived(flat.some(({ block }) => block.type === 'markdown' && block.props.source.trim() !== ''));
-    const validation = $derived(validateDocument(createDocument(blocks)));
-    const issues = $derived(validation.ok ? [] : validation.issues);
+    const validation = $derived(validateDocument(createDocument(blocks), documentContext));
+    /**
+     * The document's problems. A Page document also lists its Department-only Blocks while the Page is on the Main site
+     * (`onDepartment` false): derived, so the list follows the Department field before any save, and each one selects
+     * its Block. `pages.save` refuses them whatever the list says.
+     */
+    const issues = $derived([
+        ...(validation.ok ? [] : validation.issues),
+        ...(context === 'page' ? scopeIssues(createDocument(blocks), onDepartment) : []),
+    ]);
 
     const crumbs = $derived.by(() => {
         const trail: string[] = [];
@@ -212,6 +288,9 @@
         if (previewing) return;
         // Events from the canvas iframe come from another realm, so avoid `instanceof`.
         const target = event.target as HTMLElement | null;
+        // A Slide designer nested in this editor (a Carousel Block's full-screen overlay) keeps its keys, and so does
+        // the rest of its overlay: Ctrl+Z there undoes a Layer, never a Block, and Escape never deselects the Block.
+        if (target?.closest(`${SLIDE_DESIGNER_SELECTOR}, ${SLIDES_OVERLAY_SELECTOR}`)) return;
         const tag = target?.tagName ?? '';
         const typing =
             editing || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable === true;
@@ -267,8 +346,12 @@
             case 'selectChild':
                 return select(selected?.block.children?.[0]?.id ?? null);
             case 'edit':
-                if (!canvas?.startEdit(selectedId!))
-                    inspectorEl?.querySelector<HTMLElement>('input, textarea, select')?.focus();
+                if (canvas?.startEdit(selectedId!)) return;
+                if (selected && onactivate?.(selected.block)) return;
+                rightTab = 'element';
+                inspectorEl
+                    ?.querySelector<HTMLElement>('[data-inspector-element] :is(input, textarea, select)')
+                    ?.focus();
                 return;
         }
     }
@@ -303,6 +386,20 @@
     ] as const;
 
     let leftTab = $state<'elements' | 'layers'>('elements');
+    /** The right panel shows the selected Block's settings, or the document's details while none is selected. */
+    let rightTab = $state<'details' | 'element'>('element');
+    $effect.pre(() => {
+        const next = selectedId || !details ? 'element' : 'details';
+        untrack(() => (rightTab = next));
+    });
+    $effect.pre(() => {
+        if (detailsInvalid && details) {
+            untrack(() => {
+                rightTab = 'details';
+                rightOpen = true;
+            });
+        }
+    });
     let showIssues = $state(false);
 
     const DEVICE_WIDTH = { desktop: 1024, tablet: 768, mobile: 390 } as const;
@@ -312,13 +409,46 @@
     function renderSafe(list: Block[], editor: boolean): string {
         try {
             // Live preview of the in-memory draft: the one allowed direct block render (see AGENTS.md, Rich content).
-            return renderBlocks(list, { editor });
+            return renderBlocks(list, { editor, context: documentContext });
         } catch {
             return '<p class="text-sm text-destructive">This content could not be displayed.</p>';
         }
     }
 
-    const html = $derived(renderSafe(blocks, !previewing));
+    /** A Page document: laid out as the public page, with the server's HTML for its data Blocks. */
+    function renderCanvasSafe(
+        list: Block[],
+        editor: boolean,
+        previews: Readonly<Record<string, ServerBlockHtml>>,
+    ): string {
+        try {
+            return renderPageCanvas(list, { editor, previews });
+        } catch {
+            return '<p class="text-sm text-destructive">This content could not be displayed.</p>';
+        }
+    }
+
+    const html = $derived(
+        context === 'page'
+            ? renderCanvasSafe(blocks, !previewing, view.previews.blocks)
+            : renderSafe(blocks, !previewing),
+    );
+
+    // The Page editor follows the previews (its hidden-heading notice); only a new preview object is reported.
+    let reportedPreviews: BlockPreviewView | null = null;
+    $effect(() => {
+        const previews = view.previews;
+        if (!onpreviews || previews === reportedPreviews) return;
+        reportedPreviews = previews;
+        untrack(() => onpreviews(previews));
+    });
+
+    // The Page's title and Department change what the data Blocks print.
+    $effect(() => {
+        if (!pageScope) return;
+        const scope: PageScope = { id: pageScope.id, title: pageScope.title, departmentId: pageScope.departmentId };
+        untrack(() => session.setPreviewScope(scope));
+    });
 
     const host: CanvasHost = {
         select: (next) => select(next),
@@ -338,6 +468,10 @@
         drop,
         canDrop: (source: CanvasSource, parentId) => canDrop(blocks, source, parentId),
         dragging: (active) => (dragging = active),
+        activate: (blockId: string) => {
+            const found = findBlock(session.view.blocks, blockId);
+            if (found) onactivate?.(found.block);
+        },
     };
 
     onMount(() => {
@@ -352,7 +486,7 @@
             controller.setSelected(previewing ? null : selectedId);
         };
         frame!.addEventListener('load', onLoad);
-        frame!.srcdoc = buildSrcdoc({ frame: context === 'post' ? 'reading' : 'page', dark: isDark() });
+        frame!.srcdoc = buildSrcdoc({ frame: context === 'post' ? 'reading' : 'document', dark: isDark() });
         canvas = controller;
 
         const observer = new MutationObserver(() => controller.setDark(isDark()));
@@ -363,6 +497,7 @@
             controller.destroy();
             canvas = null;
             releaseKeyboardDrag();
+            session.dispose();
         };
     });
 
@@ -401,7 +536,7 @@
 <svelte:window onkeydown={(event) => event.key === 'Escape' && helpOpen && (helpOpen = false)} />
 
 <div class="space-y-1.5">
-    <p id={`${id}-label`} class="text-sm font-semibold text-foreground">{label}</p>
+    <p id={`${id}-label`} class={fill ? 'sr-only' : 'text-sm font-semibold text-foreground'}>{label}</p>
 
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div
@@ -409,7 +544,11 @@
         aria-labelledby={`${id}-label`}
         class={[
             'flex flex-col overflow-hidden border border-border-strong bg-surface shadow-brand-sm',
-            fullscreen ? 'fixed inset-0 z-50 h-dvh rounded-none' : 'h-[min(78vh,820px)] min-h-[560px] rounded-xl',
+            fullscreen
+                ? 'fixed inset-0 z-50 h-dvh rounded-none'
+                : fill
+                  ? 'h-[calc(100dvh-6rem)] min-h-[560px] rounded-xl'
+                  : 'h-[min(78vh,820px)] min-h-[560px] rounded-xl',
         ]}
         onkeydown={(event) => handleKey(event)}
         data-block-editor
@@ -623,6 +762,12 @@
                             aria-hidden="true"
                         />{/if}
                 </button>
+                {#if toolbarEnd}
+                    <span class="mx-1 h-5 w-px bg-border-strong" aria-hidden="true"></span>
+                    <div class="flex flex-wrap items-center gap-1.5" data-editor-actions>
+                        {@render toolbarEnd()}
+                    </div>
+                {/if}
             </div>
         </div>
 
@@ -709,7 +854,13 @@
                         class="min-h-0 flex-1 overflow-y-auto p-2"
                     >
                         {#if leftTab === 'elements'}
-                            <Palette idPrefix={id} onadd={(type) => insertType(type)} onbegindrag={beginPaletteDrag} />
+                            <Palette
+                                idPrefix={id}
+                                context={documentContext}
+                                {onDepartment}
+                                onadd={(type) => insertType(type)}
+                                onbegindrag={beginPaletteDrag}
+                            />
                         {:else}
                             <div data-editor-layers>
                                 {#if blocks.length === 0}
@@ -734,79 +885,138 @@
                 </div>
             {/if}
 
-            <!-- Center: canvas -->
-            <div
-                class="relative min-h-72 min-w-0 flex-1 overflow-hidden bg-surface-alt"
-                bind:clientWidth={paneWidth}
-                bind:clientHeight={paneHeight}
-            >
-                <div class="absolute inset-0 overflow-x-auto overflow-y-hidden">
-                    <div
-                        class="mx-auto overflow-hidden"
-                        style:width="{logicalWidth * scale}px"
-                        style:height="{paneHeight}px"
-                    >
-                        <iframe
-                            bind:this={frame}
-                            title="Visual canvas"
-                            class={['block border-0 bg-background shadow-brand-md', dragging && 'cursor-grabbing']}
-                            style:width="{logicalWidth}px"
-                            style:height="{paneHeight / scale}px"
-                            style:transform="scale({scale})"
-                            style:transform-origin="top left"
-                        ></iframe>
-                    </div>
-                </div>
-
-                {#if blocks.length === 0 && !previewing}
-                    <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
-                        <div
-                            class="pointer-events-auto w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-brand-lg"
-                            data-editor-empty
-                        >
-                            <h3 class="flex items-center gap-2 text-base font-bold text-foreground">
-                                <Wand class="h-4 w-4 text-gold-600" aria-hidden="true" /> Start with a template
-                            </h3>
-                            <p class="mt-1 text-xs text-muted-foreground">
-                                Pick a layout to edit, or add elements one by one from the Elements panel.
-                            </p>
-                            <ul class="mt-3 grid gap-2 sm:grid-cols-2">
-                                {#each TEMPLATES as template (template.id)}
-                                    <li>
-                                        <button
-                                            type="button"
-                                            class="h-full w-full rounded-lg border border-border bg-surface-alt p-2.5 text-left transition-colors hover:border-border-strong hover:bg-accent"
-                                            onclick={() => applyTemplate(template)}
-                                        >
-                                            <span class="block text-sm font-semibold text-foreground"
-                                                >{template.label}</span
-                                            >
-                                            <span class="mt-0.5 block text-xs text-muted-foreground"
-                                                >{template.description}</span
-                                            >
-                                        </button>
-                                    </li>
-                                {/each}
-                            </ul>
-                            <button
-                                type="button"
-                                class="mt-3 w-full rounded-lg bg-brand-800 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700 dark:bg-gold-500 dark:text-brand-950 dark:hover:bg-gold-400"
-                                onclick={() => insertType('paragraph')}
-                            >
-                                Start with a text block
-                            </button>
-                        </div>
+            <!-- Center: the document's header (its title), then the canvas -->
+            <div class="flex min-h-72 min-w-0 flex-1 flex-col">
+                {#if header && !previewing}
+                    <div class="shrink-0 border-b border-border bg-surface px-4 py-3" data-editor-header>
+                        {@render header()}
                     </div>
                 {/if}
+                <div
+                    class="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-surface-alt"
+                    bind:clientWidth={paneWidth}
+                    bind:clientHeight={paneHeight}
+                >
+                    <div class="absolute inset-0 overflow-x-auto overflow-y-hidden">
+                        <div
+                            class="mx-auto overflow-hidden"
+                            style:width="{logicalWidth * scale}px"
+                            style:height="{paneHeight}px"
+                        >
+                            <iframe
+                                bind:this={frame}
+                                title="Visual canvas"
+                                class={['block border-0 bg-background shadow-brand-md', dragging && 'cursor-grabbing']}
+                                style:width="{logicalWidth}px"
+                                style:height="{paneHeight / scale}px"
+                                style:transform="scale({scale})"
+                                style:transform-origin="top left"
+                            ></iframe>
+                        </div>
+                    </div>
+
+                    {#if blocks.length === 0 && !previewing}
+                        <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
+                            <div
+                                class="pointer-events-auto w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-brand-lg"
+                                data-editor-empty
+                            >
+                                <h3 class="flex items-center gap-2 text-base font-bold text-foreground">
+                                    <Wand class="h-4 w-4 text-gold-600" aria-hidden="true" /> Start with a template
+                                </h3>
+                                <p class="mt-1 text-xs text-muted-foreground">
+                                    Pick a layout to edit, or add elements one by one from the Elements panel.
+                                </p>
+                                <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+                                    {#each TEMPLATES as template (template.id)}
+                                        <li>
+                                            <button
+                                                type="button"
+                                                class="h-full w-full rounded-lg border border-border bg-surface-alt p-2.5 text-left transition-colors hover:border-border-strong hover:bg-accent"
+                                                onclick={() => applyTemplate(template)}
+                                            >
+                                                <span class="block text-sm font-semibold text-foreground"
+                                                    >{template.label}</span
+                                                >
+                                                <span class="mt-0.5 block text-xs text-muted-foreground"
+                                                    >{template.description}</span
+                                                >
+                                            </button>
+                                        </li>
+                                    {/each}
+                                </ul>
+                                <button
+                                    type="button"
+                                    class="mt-3 w-full rounded-lg bg-brand-800 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700 dark:bg-gold-500 dark:text-brand-950 dark:hover:bg-gold-400"
+                                    onclick={() => insertType('paragraph')}
+                                >
+                                    Start with a text block
+                                </button>
+                            </div>
+                        </div>
+                    {/if}
+                </div>
             </div>
 
-            <!-- Right: inspector -->
-            {#if rightOpen && !previewing}
+            <!-- Right: the document's details and the inspector. Hidden, never unmounted: the details keep their state. -->
+            <div
+                role="group"
+                bind:this={inspectorEl}
+                hidden={!rightOpen || previewing}
+                class={[
+                    'max-h-80 shrink-0 flex-col border-t border-border bg-surface lg:max-h-none lg:border-t-0 lg:border-l',
+                    details ? 'lg:w-80' : 'lg:w-72',
+                    rightOpen && !previewing && 'flex',
+                ]}
+                aria-label="Inspector"
+            >
+                {#if details}
+                    <div
+                        role="tablist"
+                        aria-label="Right panel"
+                        class="flex shrink-0 gap-1 border-b border-border p-1.5"
+                    >
+                        <button
+                            type="button"
+                            role="tab"
+                            id={`${id}-tab-details`}
+                            aria-selected={rightTab === 'details'}
+                            aria-controls={`${id}-panel-details`}
+                            class={tabBtn(rightTab === 'details')}
+                            onclick={() => (rightTab = 'details')}
+                        >
+                            {detailsLabel}
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            id={`${id}-tab-element`}
+                            aria-selected={rightTab === 'element'}
+                            aria-controls={`${id}-panel-element`}
+                            class={tabBtn(rightTab === 'element')}
+                            onclick={() => (rightTab = 'element')}
+                        >
+                            Element
+                        </button>
+                    </div>
+                    <div
+                        id={`${id}-panel-details`}
+                        role="tabpanel"
+                        aria-labelledby={`${id}-tab-details`}
+                        hidden={rightTab !== 'details'}
+                        class="min-h-0 flex-1 overflow-y-auto p-3"
+                        data-editor-details
+                    >
+                        {@render details()}
+                    </div>
+                {/if}
                 <div
-                    role="group"
-                    bind:this={inspectorEl}
-                    class="max-h-80 shrink-0 overflow-y-auto border-t border-border bg-surface p-3 lg:max-h-none lg:w-72 lg:border-t-0 lg:border-l"
-                    aria-label="Inspector"
+                    id={`${id}-panel-element`}
+                    role={details ? 'tabpanel' : undefined}
+                    aria-labelledby={details ? `${id}-tab-element` : undefined}
+                    hidden={rightTab !== 'element'}
+                    class="min-h-0 flex-1 overflow-y-auto p-3"
+                    data-inspector-element
                 >
                     <Inspector
                         block={selected?.block ?? null}
@@ -815,7 +1025,7 @@
                         idPrefix={id}
                     />
                 </div>
-            {/if}
+            </div>
         </div>
 
         <!-- Status -->

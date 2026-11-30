@@ -3,23 +3,26 @@
 namespace App\Console\Commands;
 
 use App\Admin\Slug;
+use App\Content\Blocks\DocumentContext;
 use App\Content\Content;
 use App\Models\Department;
 use App\Models\Page;
-use App\Models\PageSection;
 use App\Models\Setting;
 use App\Pages\PageRoles;
 use App\Pages\ReservedSlugs;
-use App\Pages\SectionTypes;
+use App\Pages\SectionDocument;
+use App\Pages\SectionDocuments;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use RuntimeException;
 
 /**
  * One-time move of the old page content into Pages: the Welcome hero, the Hero sections and each Department's hero
- * content become Rich content sections of a Home Page and of one landing Page per Department, in the order the
- * old pages printed them. The roles are assigned and the old values are emptied (their tables and columns stay),
- * so the images they referenced are referenced by the Pages only.
+ * content become Blocks of the document of a Home Page and of one landing Page per Department, in the order the old
+ * pages printed them ({@see SectionDocuments}). The roles are assigned and the copied values are emptied (their tables
+ * and columns stay), so the images they referenced are referenced by the Pages only. A value that was not copied (an
+ * inactive Hero section, content that does not validate) is left where it was.
  *
  * Runs on every deploy and does its work once: a setting records that it ran. `--force` runs it again for the
  * scopes that hold no role (a Department added by a seeder afterwards). The old tables are read with the query
@@ -37,7 +40,8 @@ class PagesCutover extends Command
 
     public function handle(): int
     {
-        if (! Schema::hasTable('pages') || ! Schema::hasTable('page_sections') || ! Schema::hasColumn('departments', 'landing_page_id')) {
+        if (! Schema::hasTable('pages') || ! Schema::hasTable('page_sections') || ! Schema::hasColumn('pages', 'content')
+            || ! Schema::hasColumn('departments', 'landing_page_id')) {
             $this->error('The Pages tables are missing: run `php artisan migrate` first.');
 
             return self::FAILURE;
@@ -64,64 +68,73 @@ class PagesCutover extends Command
         });
 
         $this->info(sprintf(
-            'Pages cutover: home page %s, %d department page(s) created, %d content section(s) copied.',
+            'Pages cutover: home page %s, %d department page(s) created, %d content item(s) copied.',
             $home ? 'created' : 'kept', $landings, $copied,
         ));
         $left = $this->oldContentLeft();
         if ($left > 0) {
-            // A scope that already had its Page (made by hand before the cutover) is not touched: say so.
-            $this->warn("{$left} old content item(s) were not copied because their page already exists. Copy them by hand in the page editor.");
+            $this->warn("{$left} old content item(s) were not copied: switched off, not valid, or their page already exists. They are kept where they were; copy them by hand in the page editor.");
         }
 
         return self::SUCCESS;
     }
 
-    /** The Home Page: Carousel, Welcome hero, Main site Hero sections, Departments, Posts. Returns the sections copied. */
+    /** The Home Page: Carousel, Welcome hero, Main site Hero sections, Departments, Posts. Returns the items copied. */
     private function home(): int
     {
         $welcome = DB::table('settings')->where('key', self::WELCOME_KEY)->value('value');
-        $rich = array_values(array_filter([$this->rich($welcome, true), ...$this->heroSections(null)]));
+        $sections = [
+            $this->plain(SectionDocuments::CAROUSEL),
+            ...$this->rich($welcome, true, ['welcome']),
+            ...$this->heroSections(null),
+            $this->plain(SectionDocuments::DEPARTMENTS),
+            $this->plain(SectionDocuments::POSTS),
+        ];
 
-        $page = $this->page('Home', null, [
-            $this->plain(SectionTypes::CAROUSEL),
-            ...$rich,
-            $this->plain(SectionTypes::DEPARTMENTS),
-            $this->plain(SectionTypes::POSTS),
-        ]);
+        [$page, $document] = $this->page('Home', null, $sections);
         PageRoles::assignHome($page->id);
 
-        DB::table('settings')->where('key', self::WELCOME_KEY)->update(['value' => null]);
-        $this->emptyHeroSections(null);
+        $leftOut = $this->leftOut($sections, $document);
+        if (! in_array(['welcome'], $leftOut, true)) {
+            DB::table('settings')->where('key', self::WELCOME_KEY)->update(['value' => null]);
+        }
+        $this->emptyHeroSections(null, $leftOut);
 
-        return count($rich);
+        return $this->copied($sections, $document);
     }
 
-    /** A Department's landing Page: Carousel, Banner, hero content, its Hero sections, Org chart, Posts. Returns the sections copied. */
+    /** A Department's landing Page: Carousel, Banner, hero content, its Hero sections, Org chart, Posts. Returns the items copied. */
     private function landing(Department $department): int
     {
-        $rich = array_values(array_filter([$this->rich($department->hero_content, true), ...$this->heroSections($department->id)]));
+        $sections = [
+            $this->plain(SectionDocuments::CAROUSEL),
+            $this->plain(SectionDocuments::BANNER, ['departmentIntro' => true]),
+            ...$this->rich($department->hero_content, true, ['department']),
+            ...$this->heroSections($department->id),
+            $this->plain(SectionDocuments::ORG_CHART),
+            $this->plain(SectionDocuments::POSTS),
+        ];
 
-        $page = $this->page($department->name, $department->id, [
-            $this->plain(SectionTypes::CAROUSEL),
-            $this->plain(SectionTypes::BANNER, ['departmentIntro' => true]),
-            ...$rich,
-            $this->plain(SectionTypes::ORG_CHART),
-            $this->plain(SectionTypes::POSTS),
-        ]);
+        [$page, $document] = $this->page($department->name, $department->id, $sections);
         PageRoles::assignLanding($department->id, $page->id);
 
-        DB::table('departments')->where('id', $department->id)->update(['hero_content' => null]);
-        $this->emptyHeroSections($department->id);
+        $leftOut = $this->leftOut($sections, $document);
+        if (! in_array(['department'], $leftOut, true)) {
+            DB::table('departments')->where('id', $department->id)->update(['hero_content' => null]);
+        }
+        $this->emptyHeroSections($department->id, $leftOut);
 
-        return count($rich);
+        return $this->copied($sections, $document);
     }
 
     /**
-     * A Published Page with its sections in the order given, at the first free slug `home`, `home-1`, …
+     * A Published Page holding the document of `$sections`, at the first free slug `home`, `home-1`, … A document
+     * that does not validate stops the cutover: the transaction creates and empties nothing.
      *
-     * @param  list<array{type: string, enabled: bool, settings: array, content: ?string}>  $sections
+     * @param  list<array{type: string, enabled: bool, settings: array, content: ?string, source?: array}>  $sections
+     * @return array{0: Page, 1: SectionDocument}
      */
-    private function page(string $title, ?int $departmentId, array $sections): Page
+    private function page(string $title, ?int $departmentId, array $sections): array
     {
         $slug = Slug::uniqueSlug('home', function (string $slug) use ($departmentId): bool {
             if ($departmentId === null && ReservedSlugs::isReserved($slug)) {
@@ -133,48 +146,55 @@ class PagesCutover extends Command
             return $query->exists();
         }, 'home');
 
-        $page = Page::query()->create(['title' => $title, 'slug' => $slug, 'status' => Page::PUBLISHED, 'department_id' => $departmentId]);
-        foreach ($sections as $position => $section) {
-            // Rich content is written the one way every writer does: normalised value plus its search text. Content
-            // that does not parse (an invalid block document) would come back empty: it is kept as it was instead
-            // of being lost, since the source is emptied afterwards.
-            $content = $section['content'] === null ? null : Content::forStorage($section['content']);
-            $value = $content === null ? null : ($content->value !== '' ? $content->value : $section['content']);
-            PageSection::query()->create([
-                'page_id' => $page->id,
-                'type' => $section['type'],
-                'position' => $position,
-                'is_enabled' => $section['enabled'],
-                'settings' => $section['settings'] === [] ? null : $section['settings'],
-                'content' => $value,
-                'search_text' => $content?->searchText ?? '',
-            ]);
+        $document = SectionDocuments::convert($sections, $departmentId !== null);
+        $json = $document->content();
+        $stored = null;
+        if ($json !== null) {
+            $check = Content::checkContent($json, DocumentContext::Page);
+            if (! $check['ok']) {
+                throw new RuntimeException("The content of the page “{$title}” is not valid: {$check['message']}");
+            }
+            $stored = Content::forStorage($json, DocumentContext::Page);
         }
 
-        return $page;
+        $page = Page::query()->create([
+            'title' => $title,
+            'slug' => $slug,
+            'status' => Page::PUBLISHED,
+            'department_id' => $departmentId,
+            'content' => $stored?->value,
+            'search_text' => $stored?->searchText ?? '',
+        ]);
+
+        return [$page, $document];
     }
 
     /** @return array{type: string, enabled: bool, settings: array, content: null} */
     private function plain(string $type, array $settings = []): array
     {
-        return ['type' => $type, 'enabled' => true, 'settings' => SectionTypes::normalise($type, $settings), 'content' => null];
-    }
-
-    /** A Rich content section for `$content`, or null when there is nothing to copy. */
-    private function rich(?string $content, bool $enabled): ?array
-    {
-        if ($content === null || trim($content) === '') {
-            return null;
-        }
-
-        return ['type' => SectionTypes::RICH, 'enabled' => $enabled, 'settings' => [], 'content' => $content];
+        return ['type' => $type, 'enabled' => true, 'settings' => $settings, 'content' => null];
     }
 
     /**
-     * The Hero sections of the Main site (null) or of one Department, in display order. An inactive one becomes a
-     * section that is switched off, so its content is kept.
+     * A Rich content section for `$content` from `$source` (`['welcome']`, `['department']`, `['hero', id]`); none
+     * when there is nothing to copy.
      *
-     * @return list<?array>
+     * @return list<array{type: string, enabled: bool, settings: array, content: string, source: array}>
+     */
+    private function rich(?string $content, bool $enabled, array $source): array
+    {
+        if ($content === null || trim($content) === '') {
+            return [];
+        }
+
+        return [['type' => SectionDocuments::RICH, 'enabled' => $enabled, 'settings' => [], 'content' => $content, 'source' => $source]];
+    }
+
+    /**
+     * The Hero sections of the Main site (null) or of one Department, in display order. An inactive one is a
+     * switched-off section: it is left out of the document and its content stays in `hero_sections`.
+     *
+     * @return list<array>
      */
     private function heroSections(?int $departmentId): array
     {
@@ -184,8 +204,32 @@ class PagesCutover extends Command
         $query = DB::table('hero_sections')->orderBy('order')->orderBy('id');
         $departmentId === null ? $query->whereNull('department_id') : $query->where('department_id', $departmentId);
 
-        return $query->get(['content', 'is_active'])
-            ->map(fn (object $row): ?array => $this->rich($row->content, (bool) $row->is_active))->all();
+        return $query->get(['id', 'content', 'is_active'])
+            ->flatMap(fn (object $row): array => $this->rich($row->content, (bool) $row->is_active, ['hero', (int) $row->id]))
+            ->values()->all();
+    }
+
+    /**
+     * The sources whose content is not in the document: switched off or not valid. They are not emptied.
+     *
+     * @return list<array>
+     */
+    private function leftOut(array $sections, SectionDocument $document): array
+    {
+        $leftOut = [];
+        foreach ($sections as $index => $section) {
+            if (isset($section['source']) && (! $section['enabled'] || in_array($index, $document->unreadable, true))) {
+                $leftOut[] = $section['source'];
+            }
+        }
+
+        return $leftOut;
+    }
+
+    /** How many sources the document holds. */
+    private function copied(array $sections, SectionDocument $document): int
+    {
+        return count(array_filter($document->kept, fn (int $index): bool => isset($sections[$index]['source'])));
     }
 
     /** How many old values still hold content: the Welcome hero, Hero sections and Department hero content. */
@@ -198,13 +242,22 @@ class PagesCutover extends Command
             + (Schema::hasTable('hero_sections') ? DB::table('hero_sections')->where($filled('content'))->count() : 0);
     }
 
-    private function emptyHeroSections(?int $departmentId): void
+    /**
+     * Empties the Hero sections of the scope, except those left out of the document.
+     *
+     * @param  list<array>  $leftOut
+     */
+    private function emptyHeroSections(?int $departmentId, array $leftOut): void
     {
         if (! Schema::hasTable('hero_sections')) {
             return;
         }
+        $kept = array_map(fn (array $source): int => $source[1], array_filter($leftOut, fn (array $source): bool => $source[0] === 'hero'));
         $query = DB::table('hero_sections');
         $departmentId === null ? $query->whereNull('department_id') : $query->where('department_id', $departmentId);
+        if ($kept !== []) {
+            $query->whereNotIn('id', array_values($kept));
+        }
         $query->update(['content' => '', 'search_text' => '']);
     }
 }

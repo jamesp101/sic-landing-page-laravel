@@ -73,7 +73,7 @@ final readonly class ActionField
     }
 
     /**
-     * An array of at most `$max` items that may be empty (a Page without sections); `$nested` and `$messages` as for
+     * An array of at most `$max` items that may be empty (an optional list); `$nested` and `$messages` as for
      * `list`. The field must be sent: an absent value fails `array` like any other non-array.
      *
      * @param  array<string, array<int|string, mixed>>  $nested

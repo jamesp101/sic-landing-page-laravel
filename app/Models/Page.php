@@ -8,7 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** A public page assembled from ordered sections, of the Main site (`department_id` null) or of one Department. */
+/**
+ * A public page of the Main site (`department_id` null) or of one Department. It holds one Rich content document
+ * (`content`, with its plain text in `search_text`; written by `pages.save` in the `page` context). Its old sections
+ * (`sections()`) are kept for `sic:page-documents` and are never rendered; deleting the Page removes them.
+ */
 class Page extends Model implements OwnsFiles
 {
     public const DRAFT = 'draft';
@@ -19,7 +23,7 @@ class Page extends Model implements OwnsFiles
 
     protected $table = 'pages';
 
-    protected $fillable = ['title', 'slug', 'status', 'seo_title', 'seo_description', 'image_path', 'department_id'];
+    protected $fillable = ['title', 'slug', 'status', 'seo_title', 'seo_description', 'image_path', 'department_id', 'content', 'search_text'];
 
     public static function fileOwnership(): FileOwnership
     {
@@ -47,7 +51,7 @@ class Page extends Model implements OwnsFiles
         return $this->belongsTo(Department::class);
     }
 
-    /** The Page's sections in display order. */
+    /** The Page's old sections in display order: read only by `sic:page-documents`. */
     public function sections(): HasMany
     {
         return $this->hasMany(PageSection::class)->orderBy('position')->orderBy('id');

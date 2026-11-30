@@ -2,7 +2,6 @@
 
 namespace Tests\Unit\Site;
 
-use App\Pages\SectionTypes;
 use App\Site\Seo;
 use Carbon\CarbonImmutable;
 use Tests\TestCase;
@@ -43,62 +42,43 @@ class SeoTest extends TestCase
         ];
     }
 
-    private function rich(string $searchText): array
+    public function test_site_page_seo_prefers_seo_description_then_the_document_text_then_the_title_sentence(): void
     {
-        return ['key' => 'r', 'type' => SectionTypes::RICH, 'first' => true, 'content' => '', 'searchText' => $searchText];
+        $this->assertSame('Set by hand.', Seo::sitePageSeo($this->pageRow(['seoDescription' => ' Set by hand. ', 'searchText' => 'From the document.']), null)['description']);
+        $this->assertSame('From the document.', Seo::sitePageSeo($this->pageRow(['seoDescription' => '   ', 'searchText' => "  From the document.\n"]), null)['description']);
+        // A document without text (or a Page without a document) describes itself with its title.
+        $this->assertSame('About at San Isidro College, Malaybalay City, Bukidnon.', Seo::sitePageSeo($this->pageRow(['searchText' => '  ']), null)['description']);
+        $this->assertSame('About at San Isidro College, Malaybalay City, Bukidnon.', Seo::sitePageSeo($this->pageRow(), null)['description']);
+        $this->assertSame('About at Grade School, San Isidro College, Malaybalay City, Bukidnon.', Seo::sitePageSeo($this->pageRow(), $this->departmentRow())['description']);
     }
 
-    /** @param  list<?string>  $images */
-    private function carousel(array $images): array
+    public function test_site_page_seo_takes_the_page_image_then_the_first_slide_of_its_carousel_block(): void
     {
-        return ['key' => 'c', 'type' => SectionTypes::CAROUSEL, 'first' => true, 'slides' => array_map(fn (?string $url) => ['imageUrl' => $url], $images)];
+        $slide = ['slideImage' => '/storage/carousels/a.webp'];
+
+        $this->assertSame('/storage/pages/own.webp', Seo::sitePageSeo($this->pageRow([...$slide, 'imageUrl' => '/storage/pages/own.webp']), null)['image']);
+        $this->assertSame('/storage/carousels/a.webp', Seo::sitePageSeo($this->pageRow($slide), null)['image']);
+        $this->assertNull(Seo::sitePageSeo($this->pageRow(['slideImage' => null]), $this->departmentRow())['image']);
+        $this->assertNull(Seo::sitePageSeo($this->pageRow(), null)['image']);
     }
 
-    public function test_content_description_is_the_first_non_empty_rich_text(): void
-    {
-        $banner = ['key' => 'b', 'type' => SectionTypes::BANNER, 'first' => true, 'title' => 'Banner title'];
-
-        $this->assertSame('Second.', Seo::contentDescription([$banner, $this->rich('  '), $this->rich("  Second.\n"), $this->rich('Third.')]));
-        // An image-only Rich section has no text and is skipped; a section without searchText counts as empty.
-        $this->assertSame('', Seo::contentDescription([$banner, $this->rich(''), ['key' => 'x', 'type' => SectionTypes::RICH, 'content' => null]]));
-        $this->assertSame('', Seo::contentDescription([]));
-    }
-
-    public function test_section_image_is_the_first_slide_of_the_first_carousel_with_slides(): void
-    {
-        $this->assertSame('/storage/carousels/b.webp', Seo::sectionImage([$this->rich('x'), $this->carousel([]), $this->carousel(['/storage/carousels/b.webp', '/storage/carousels/c.webp'])]));
-        $this->assertNull(Seo::sectionImage([$this->rich('x'), $this->carousel([])]));
-        $this->assertNull(Seo::sectionImage([]));
-    }
-
-    public function test_site_page_seo_prefers_seo_description_then_content_then_the_title_sentence(): void
-    {
-        $sections = [$this->rich('From the content.'), $this->carousel(['/storage/carousels/a.webp'])];
-
-        $this->assertSame('Set by hand.', Seo::sitePageSeo($this->pageRow(['seoDescription' => ' Set by hand. ']), null, $sections)['description']);
-        $this->assertSame('From the content.', Seo::sitePageSeo($this->pageRow(['seoDescription' => '   ']), null, $sections)['description']);
-        $this->assertSame('About at San Isidro College, Malaybalay City, Bukidnon.', Seo::sitePageSeo($this->pageRow(), null, [])['description']);
-
-        $this->assertSame('/storage/pages/own.webp', Seo::sitePageSeo($this->pageRow(['imageUrl' => '/storage/pages/own.webp']), null, $sections)['image']);
-        $this->assertSame('/storage/carousels/a.webp', Seo::sitePageSeo($this->pageRow(), null, $sections)['image']);
-        $this->assertNull(Seo::sitePageSeo($this->pageRow(), $this->departmentRow(), [$this->rich('x')])['image']);
-    }
-
-    public function test_with_page_seo_prefers_the_page_then_content_then_the_role(): void
+    public function test_with_page_seo_prefers_the_page_then_its_document_then_the_role(): void
     {
         $role = ['title' => 'Role', 'description' => 'Role description.', 'canonical' => '/', 'image' => '/storage/departments/logo.webp'];
-        $sections = [$this->rich('From the content.'), $this->carousel(['/storage/carousels/a.webp'])];
+        $page = fn (array $over = []): array => $this->pageRow(['searchText' => 'From the document.', 'slideImage' => '/storage/carousels/a.webp', ...$over]);
 
-        $this->assertSame('Set by hand.', Seo::withPageSeo($role, $this->pageRow(['seoDescription' => 'Set by hand.']), $sections)['description']);
-        $this->assertSame('From the content.', Seo::withPageSeo($role, $this->pageRow(), $sections)['description']);
-        $this->assertSame('Role description.', Seo::withPageSeo($role, $this->pageRow(), [$this->rich('')])['description']);
+        $this->assertSame('Set by hand.', Seo::withPageSeo($role, $page(['seoDescription' => 'Set by hand.']))['description']);
+        $this->assertSame('From the document.', Seo::withPageSeo($role, $page())['description']);
+        $this->assertSame('Role description.', Seo::withPageSeo($role, $page(['searchText' => '']))['description']);
 
-        // Image: the Page's own, else the role's, else the first Slide.
-        $this->assertSame('/storage/pages/own.webp', Seo::withPageSeo($role, $this->pageRow(['imageUrl' => '/storage/pages/own.webp']), $sections)['image']);
-        $this->assertSame('/storage/departments/logo.webp', Seo::withPageSeo($role, $this->pageRow(), $sections)['image']);
-        $this->assertSame('/storage/carousels/a.webp', Seo::withPageSeo(['canonical' => '/'], $this->pageRow(), $sections)['image']);
-        $this->assertArrayNotHasKey('image', Seo::withPageSeo(['canonical' => '/'], $this->pageRow(), [$this->rich('x')]));
-        $this->assertSame('/', Seo::withPageSeo($role, $this->pageRow(), $sections)['canonical']);
+        // Image: the Page's own, else the role's, else the first Slide of its Carousel Block.
+        $this->assertSame('/storage/pages/own.webp', Seo::withPageSeo($role, $page(['imageUrl' => '/storage/pages/own.webp']))['image']);
+        $this->assertSame('/storage/departments/logo.webp', Seo::withPageSeo($role, $page())['image']);
+        $this->assertSame('/storage/carousels/a.webp', Seo::withPageSeo(['canonical' => '/'], $page())['image']);
+        $this->assertArrayNotHasKey('image', Seo::withPageSeo(['canonical' => '/'], $page(['slideImage' => null])));
+        $this->assertSame('/', Seo::withPageSeo($role, $page())['canonical']);
+        $this->assertSame('Role', Seo::withPageSeo($role, $page())['title']);
+        $this->assertSame('Own title', Seo::withPageSeo($role, $page(['seoTitle' => 'Own title']))['title']);
     }
 
     public function test_site_url_prefers_the_configured_site_and_falls_back_to_the_request_origin(): void
@@ -194,25 +174,21 @@ class SeoTest extends TestCase
         ], $list);
     }
 
-    public function test_sections_item_lists_follow_section_order_and_skip_empty_lists_and_other_types(): void
+    public function test_page_item_lists_come_from_the_document_list_blocks_in_page_order(): void
     {
         $file = ['fileName' => 'Handbook', 'url' => '/storage/downloads/handbook.pdf'];
         $second = $this->postRow(['slug' => 'enrolment', 'title' => 'Enrolment']);
-        $lists = Seo::sectionsItemLists([
-            ['type' => SectionTypes::BANNER, 'title' => 'About'],
-            ['type' => SectionTypes::POSTS, 'posts' => [$this->postRow()], 'heading' => 'Campus news'],
-            ['type' => SectionTypes::DOWNLOADS, 'files' => [], 'heading' => 'Downloads'],
-            ['type' => SectionTypes::RICH, 'content' => 'Text.'],
-            ['type' => SectionTypes::DOWNLOADS, 'files' => [$file], 'heading' => 'Forms'],
-            ['type' => SectionTypes::POSTS, 'posts' => [], 'heading' => 'Nothing yet'],
-            ['type' => SectionTypes::POSTS, 'posts' => [$second], 'heading' => 'More news'],
-        ], self::SITE);
+        $lists = Seo::pageItemLists(['document' => ['parts' => [], 'hasAlbum' => false, 'itemLists' => [
+            ['kind' => 'downloads', 'heading' => 'Forms', 'items' => [$file]],
+            ['kind' => 'posts', 'heading' => 'Campus news', 'items' => [$this->postRow()]],
+            ['kind' => 'posts', 'heading' => 'More news', 'items' => [$second]],
+        ]]], self::SITE);
 
-        $this->assertSame(['Campus news', 'Forms', 'More news'], array_column($lists, 'name'));
-        $this->assertSame(Seo::postsItemList([$this->postRow()], self::SITE, 'Campus news'), $lists[0]);
-        $this->assertSame(Seo::downloadsItemList([$file], self::SITE, 'Forms'), $lists[1]);
+        $this->assertSame(['Forms', 'Campus news', 'More news'], array_column($lists, 'name'));
+        $this->assertSame(Seo::downloadsItemList([$file], self::SITE, 'Forms'), $lists[0]);
+        $this->assertSame(Seo::postsItemList([$this->postRow()], self::SITE, 'Campus news'), $lists[1]);
         $this->assertSame('https://sic.example/posts/enrolment', $lists[2]['itemListElement'][0]['url']);
-        $this->assertSame([], Seo::sectionsItemLists([], self::SITE));
+        $this->assertSame([], Seo::pageItemLists(['document' => ['parts' => [], 'hasAlbum' => false, 'itemLists' => []]], self::SITE));
     }
 
     public function test_with_json_ld_appends_after_the_pages_own_json_ld(): void

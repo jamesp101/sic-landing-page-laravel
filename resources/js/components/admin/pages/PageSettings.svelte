@@ -4,7 +4,7 @@
     import Field from '../shared/Field.svelte';
     import { inputClass, secondaryButtonClass, type DepartmentField } from '../shared/form-utils';
     import ImageField from '../shared/ImageField.svelte';
-    import { cardClass, selectClass } from '../ui';
+    import { selectClass } from '../ui';
 
     let {
         fields,
@@ -37,25 +37,11 @@
         void imageKey;
         file = null;
     });
-
 </script>
 
-<div class="{cardClass} grid gap-8 p-6 lg:grid-cols-3">
-    <div class="space-y-5 lg:col-span-2">
-        <Field label="Page title" id="title" error={errors.title} required>
-            {#snippet children(props)}
-                <input
-                    {...props}
-                    type="text"
-                    required
-                    value={fields.title}
-                    oninput={(event) => onfield('title', event.currentTarget.value)}
-                    class={inputClass}
-                    placeholder="e.g. Admissions"
-                />
-            {/snippet}
-        </Field>
-
+<!-- The Page's details beside its content (the Block editor's Page tab); the title is typed above the canvas. -->
+<div class="space-y-5">
+    <div class="space-y-5">
         <Field
             label="Page slug (URL path)"
             id="slug"
@@ -76,7 +62,7 @@
             {/snippet}
         </Field>
 
-        <div class="grid gap-5 md:grid-cols-2">
+        <div class="grid gap-5">
             <Field
                 label="Status"
                 id="status"

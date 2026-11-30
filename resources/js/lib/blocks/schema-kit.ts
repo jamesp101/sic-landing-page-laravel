@@ -14,3 +14,25 @@ export const boxAlign = z.enum(['inherit', 'left', 'center', 'right']).default('
 export const color = str(LIMITS.label);
 export const strings = (max: number, item: z.ZodType<string> = z.string().max(LIMITS.cell)) =>
     z.array(item).max(max).default([]);
+
+/** A list item `ids` keeps: an integer from 1 to `LIMITS.id`. */
+const isId = (value: unknown): value is number =>
+    typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= LIMITS.id;
+
+/**
+ * A list of row ids, or null (also when absent); `Z::ids` in PHP. A list is normalised, never refused: only integers
+ * from 1 to `LIMITS.id` are kept, each once in first-seen order, at most `max` of them.
+ */
+export const ids = (max: number) =>
+    z
+        .array(z.unknown())
+        .transform((values) => {
+            const kept: number[] = [];
+            for (const value of values) {
+                if (kept.length >= max) break;
+                if (isId(value) && !kept.includes(value)) kept.push(value);
+            }
+            return kept;
+        })
+        .nullable()
+        .default(null);

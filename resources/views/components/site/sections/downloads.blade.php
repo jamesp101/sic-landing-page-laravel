@@ -1,4 +1,5 @@
-{{-- The newest Downloads of the Page's scope; left out while there are none. --}}
+{{-- Printed by the Download list Block (App\Content\Blocks\Types\DownloadListBlock, through App\Site\PageReads): the newest
+     Downloads of the Page's scope; left out while there are none. Only prints. --}}
 @props(['section'])
 @php($headingId = 'section-'.$section['key'].'-heading')
 @if (count($section['files']) > 0)

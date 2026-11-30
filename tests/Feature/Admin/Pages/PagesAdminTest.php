@@ -3,10 +3,12 @@
 namespace Tests\Feature\Admin\Pages;
 
 use App\Admin\AdminNav;
+use App\Content\Blocks\DocumentContext;
+use App\Content\Content;
 use App\Models\CarouselItem;
 use App\Models\Department;
+use App\Models\DownloadDirectory;
 use App\Models\Page;
-use App\Models\PageSection;
 use App\Models\User;
 use App\Pages\PageRoles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -49,6 +51,13 @@ class PagesAdminTest extends TestCase
     }
 
     /** A Slide: `$main` = shown on the main page. Returns its id. */
+    /** Stores these Blocks as the Page's document, as `pages.save` stores it. */
+    private function storeDocument(Page $page, array ...$blocks): void
+    {
+        $stored = Content::forStorage(json_encode(['type' => 'sic-blocks', 'version' => 1, 'blocks' => $blocks], JSON_THROW_ON_ERROR), DocumentContext::Page);
+        $page->forceFill(['content' => $stored->value, 'search_text' => $stored->searchText])->save();
+    }
+
     private function slide(int $order, ?int $department, bool $main): int
     {
         return CarouselItem::query()->forceCreate([
@@ -114,7 +123,7 @@ class PagesAdminTest extends TestCase
 
     public function test_the_create_and_edit_screens_mount_the_page_editor_with_its_values(): void
     {
-        PageSection::query()->create(['page_id' => $this->main->id, 'type' => 'rich', 'position' => 0, 'content' => 'Founded in 1949.']);
+        $this->storeDocument($this->main, ['id' => 'p1', 'type' => 'paragraph', 'props' => ['text' => 'Founded in 1949.']]);
         PageRoles::assignHome($this->main->id);
         $citOnMain = $this->slide(2, 10, true);
         $main = $this->slide(1, null, true);
@@ -134,6 +143,32 @@ class PagesAdminTest extends TestCase
         $this->assertSame([$main, $citOnMain], array_column($this->props($edit, 'admin/pages/PageEditor')['slides'], 'id'));
     }
 
+    public function test_the_page_editor_gets_every_department_and_only_its_own_scopes_directories(): void
+    {
+        $citForms = DownloadDirectory::query()->create(['name' => 'Forms', 'department_id' => 10])->id;
+        DownloadDirectory::query()->create(['name' => 'Forms', 'department_id' => 11]);
+        $mainCalendars = DownloadDirectory::query()->create(['name' => 'Calendars', 'department_id' => null])->id;
+        $departments = [['id' => 11, 'name' => 'College of Business'], ['id' => 10, 'name' => 'College of IT']];
+
+        // A Main site Page lists the Main site's directories only: another scope's never reach its screen.
+        $this->actingAs($this->admin);
+        foreach (['/admin/pages/create', "/admin/pages/{$this->main->id}/edit"] as $url) {
+            $options = $this->props($this->get($url)->assertOk(), 'admin/pages/PageEditor')['options'];
+            $this->assertSame($departments, $options['departments']);
+            $this->assertSame([['id' => $mainCalendars, 'name' => 'Calendars', 'departmentId' => null]], $options['directories']);
+            $this->assertNull($options['directoriesDepartmentId']);
+        }
+
+        // A Department's Page lists its Department's directories; every Department is still offered for the cards.
+        $this->actingAs($this->cit);
+        foreach (['/admin/pages/create', "/admin/pages/{$this->citPage->id}/edit"] as $url) {
+            $options = $this->props($this->get($url)->assertOk(), 'admin/pages/PageEditor')['options'];
+            $this->assertSame($departments, $options['departments']);
+            $this->assertSame([$citForms], array_column($options['directories'], 'id'));
+            $this->assertSame(10, $options['directoriesDepartmentId']);
+        }
+    }
+
     public function test_a_department_page_edits_only_its_departments_slides(): void
     {
         $citShown = $this->slide(2, 10, true);
@@ -149,7 +184,7 @@ class PagesAdminTest extends TestCase
 
     public function test_the_preview_shows_a_draft_to_its_editors_only_uncached_and_unindexed(): void
     {
-        PageSection::query()->create(['page_id' => $this->citPage->id, 'type' => 'banner', 'position' => 0, 'settings' => ['lead' => 'Three laboratories.']]);
+        $this->storeDocument($this->citPage, ['id' => 'b1', 'type' => 'banner', 'props' => ['lead' => 'Three laboratories.']]);
 
         $response = $this->actingAs($this->cit)->get("/admin/pages/{$this->citPage->id}/preview")->assertOk()
             ->assertSee('CIT laboratories')->assertSee('Three laboratories.')

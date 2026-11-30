@@ -1,4 +1,6 @@
-{{-- A Department's Org chart; left out while it has no People. `#org-chart` is linked from outside. --}}
+{{-- Printed by the Org chart Block (App\Content\Blocks\Types\OrgChartBlock, through App\Site\PageReads): a Department's Org
+     chart; left out while it has no People. `#org-chart` is linked from outside. `styles` (default true): false leaves
+     the chart's rules to the first Org chart of the page. Only prints. --}}
 @props(['section'])
 @php($headingId = 'section-'.$section['key'].'-heading')
 @if (count($section['members']) > 0)
@@ -11,7 +13,7 @@
                 </h2>
             </div>
             <div class="mt-12">
-                <x-site.org-chart :nodes="$section['members']" />
+                <x-site.org-chart :nodes="$section['members']" :styles="$section['styles'] ?? true" />
             </div>
         </div>
     </section>

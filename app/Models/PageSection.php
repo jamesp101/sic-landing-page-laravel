@@ -7,7 +7,11 @@ use App\Storage\OwnsFiles;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** One section of a Page: its type, its place, whether it is shown, the type's settings and (for `rich`) Rich content. */
+/**
+ * One section of a Page from before Pages held one document: its type, its place, whether it was shown, the type's
+ * settings and (for `rich`) Rich content. The rows are kept for `sic:page-documents` (and for switched-off sections,
+ * which it leaves out) and are never rendered or edited.
+ */
 class PageSection extends Model implements OwnsFiles
 {
     protected $table = 'page_sections';

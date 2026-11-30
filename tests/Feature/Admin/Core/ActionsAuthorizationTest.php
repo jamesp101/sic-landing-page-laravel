@@ -224,7 +224,8 @@ class ActionsAuthorizationTest extends TestCase
         $department = Department::query()->findOrFail($id);
         $landing = Page::query()->findOrFail($department->landing_page_id);
         $this->assertSame(['Nursing', 'home', Page::PUBLISHED, $department->id], [$landing->title, $landing->slug, $landing->status, $landing->department_id]);
-        $this->assertSame(['carousel', 'banner', 'org-chart', 'posts'], $landing->sections()->pluck('type')->all());
+        $this->assertSame(['carousel', 'banner', 'org-chart', 'post-list'], array_column(json_decode((string) $landing->content, true)['blocks'], 'type'));
+        $this->assertSame(0, $landing->sections()->count());
         $this->assertSame(PageRoles::LANDING, PageRoles::roleOf($landing));
         $this->get('/departments/nursing')->assertOk()->assertSee('Care.');
     }

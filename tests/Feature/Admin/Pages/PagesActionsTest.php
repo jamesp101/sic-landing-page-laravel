@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Admin\Pages;
 
+use App\Content\Blocks\DocumentContext;
+use App\Content\Blocks\Registry;
+use App\Content\Content;
 use App\Models\Department;
 use App\Models\Page;
 use App\Models\PageSection;
@@ -11,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
+use Tests\Unit\Content\Fakes\PageOnlyProbeBlock;
 
 /** Authorization, input rules and results of `pages.*`. */
 class PagesActionsTest extends TestCase
@@ -37,7 +41,7 @@ class PagesActionsTest extends TestCase
 
     private function form(array $over = []): array
     {
-        return ['title' => 'About us', 'status' => 'published', 'departmentId' => null, 'sections' => [], ...$over];
+        return ['title' => 'About us', 'status' => 'published', 'departmentId' => null, ...$over];
     }
 
     private function page(string $slug, ?int $departmentId = null, string $status = Page::PUBLISHED): Page
@@ -45,97 +49,126 @@ class PagesActionsTest extends TestCase
         return Page::query()->create(['title' => $slug, 'slug' => $slug, 'status' => $status, 'department_id' => $departmentId]);
     }
 
+    /** An old section row (kept beside the document, never written by `pages.save`). */
     private function section(Page $page, string $type, int $position, array $over = []): PageSection
     {
         return PageSection::query()->create(['page_id' => $page->id, 'type' => $type, 'position' => $position, ...$over]);
     }
 
+    /** A Block document as `pages.save` receives it. */
+    private static function document(array $blocks): string
+    {
+        return (string) json_encode(['type' => 'sic-blocks', 'version' => 1, 'blocks' => $blocks]);
+    }
+
     public function test_signed_out_calls_are_unauthorized(): void
     {
-        foreach (['save', 'delete', 'assignRole'] as $name) {
+        foreach (['save', 'delete', 'assignRole', 'preview'] as $name) {
             $this->action(null, $name)->assertStatus(401)->assertJsonPath('error.code', 'UNAUTHORIZED');
         }
     }
 
-    public function test_a_superadmin_creates_a_main_site_page_with_its_sections_in_order(): void
+    public function test_a_superadmin_creates_a_main_site_page_and_the_result_has_no_sections(): void
     {
-        $response = $this->action($this->admin, 'save', $this->form([
-            'seoTitle' => 'About San Isidro', 'seoDescription' => 'Who we are.',
-            'sections' => [
-                ['type' => 'banner', 'enabled' => true, 'settings' => ['eyebrow' => ' About ', 'title' => '', 'unknown' => 1]],
-                ['type' => 'rich', 'enabled' => false, 'content' => 'Founded in 1949.'],
-                ['type' => 'posts', 'enabled' => true, 'settings' => ['limit' => 99]],
-                ['type' => 'departments', 'enabled' => true],
-            ],
-        ]))->assertOk();
+        $json = self::document([['id' => 'a1', 'type' => 'paragraph', 'props' => ['text' => 'Founded in 1949.']]]);
+
+        $response = $this->action($this->admin, 'save', $this->form(['content' => $json]))->assertOk();
+
+        $this->assertSame(['id', 'slug', 'imageUrl'], array_keys($response->json('data')));
+        $page = Page::query()->findOrFail($response->json('data.id'));
+        $this->assertSame(['About us', 'about-us', Page::PUBLISHED, null], [$page->title, $page->slug, $page->status, $page->department_id]);
+        $this->assertStringContainsString('Founded in 1949', $page->search_text);
+        $this->assertSame(0, PageSection::query()->count());
+    }
+
+    public function test_a_page_stores_its_content_document_normalised_with_its_search_text(): void
+    {
+        $json = self::document([['id' => 'a1', 'type' => 'paragraph', 'props' => ['text' => 'Founded in **1949**.', 'junk' => 1]]]);
+
+        $response = $this->action($this->admin, 'save', $this->form(['content' => $json]))->assertOk();
 
         $page = Page::query()->findOrFail($response->json('data.id'));
-        $this->assertSame(['About us', 'about-us', 'published', null, 'About San Isidro', 'Who we are.'], [
-            $page->title, $page->slug, $page->status, $page->department_id, $page->seo_title, $page->seo_description,
-        ]);
-        $sections = $page->sections()->get();
-        $this->assertSame(['banner', 'rich', 'posts', 'departments'], $sections->pluck('type')->all());
-        $this->assertSame([0, 1, 2, 3], $sections->pluck('position')->all());
-        $this->assertSame([true, false, true, true], $sections->pluck('is_enabled')->all());
-        $this->assertSame(['eyebrow' => 'About', 'title' => null, 'lead' => null, 'departmentIntro' => false], $sections[0]->settings);
-        $this->assertSame('Founded in 1949.', $sections[1]->content);
-        $this->assertStringContainsString('Founded in 1949', $sections[1]->search_text);
-        $this->assertSame(['limit' => 12, 'heading' => null], $sections[2]->settings);
-        $this->assertSame(['heading' => null], $sections[3]->settings);
-        $this->assertNull($sections[3]->content);
+        $stored = Content::forStorage($json, DocumentContext::Page);
+        $this->assertSame($stored->value, $page->content);
+        $this->assertSame($stored->searchText, $page->search_text);
+        $this->assertStringContainsString('Founded in 1949', $page->search_text);
+        $this->assertStringNotContainsString('junk', (string) $page->content);
+
+        // Emptied (`''` or null): no document and no search text.
+        foreach (['', null] as $empty) {
+            Page::query()->whereKey($page->id)->update(['content' => $json, 'search_text' => 'Founded']);
+            $this->action($this->admin, 'save', $this->form(['id' => $page->id, 'slug' => $page->slug, 'content' => $empty]))->assertOk();
+            $fresh = $page->fresh();
+            $this->assertNull($fresh->content);
+            $this->assertSame('', $fresh->search_text);
+        }
     }
 
-    public function test_a_page_may_have_no_sections_but_the_list_must_be_sent(): void
-    {
-        $this->action($this->admin, 'save', $this->form())->assertOk();
-        $this->assertSame(0, PageSection::query()->count());
-
-        $form = $this->form(['title' => 'Other']);
-        unset($form['sections']);
-        $this->action($this->admin, 'save', $form)->assertStatus(400)->assertJsonStructure(['error' => ['fields' => ['sections']]]);
-        $this->assertSame(1, Page::query()->count());
-    }
-
-    public function test_saving_updates_adds_reorders_and_deletes_sections_in_one_go(): void
+    public function test_an_invalid_content_document_is_a_field_error_and_changes_nothing(): void
     {
         $page = $this->page('about');
-        $banner = $this->section($page, 'banner', 0);
-        $rich = $this->section($page, 'rich', 1, ['content' => 'Old text', 'search_text' => 'Old text']);
-        $gone = $this->section($page, 'departments', 2);
+        $kept = $this->section($page, 'banner', 0);
+        $nested = ['id' => 's1', 'type' => 'section', 'props' => (object) [], 'children' => [
+            ['id' => 's2', 'type' => 'section', 'props' => (object) [], 'children' => [['id' => 'a1', 'type' => 'paragraph', 'props' => ['text' => 'Hi']]]],
+        ]];
 
-        $response = $this->action($this->admin, 'save', $this->form(['id' => $page->id, 'slug' => 'about', 'sections' => [
-            ['id' => $rich->id, 'type' => 'rich', 'enabled' => true, 'content' => 'New text'],
-            ['type' => 'downloads', 'enabled' => true, 'settings' => ['heading' => 'Forms']],
-            ['id' => $banner->id, 'type' => 'banner', 'enabled' => false],
-        ]]))->assertOk()->assertJsonPath('data.id', $page->id)->assertJsonPath('data.slug', 'about')->assertJsonPath('data.imageUrl', null);
+        foreach ([self::document([['id' => 'x1', 'type' => 'nope', 'props' => (object) []]]), self::document([$nested])] as $content) {
+            $this->action($this->admin, 'save', $this->form(['id' => $page->id, 'title' => 'Changed', 'slug' => 'about', 'content' => $content]))
+                ->assertStatus(400)->assertJsonStructure(['error' => ['fields' => ['content']]]);
+        }
 
-        $sections = $page->sections()->get();
-        $this->assertSame($sections->pluck('id')->all(), $response->json('data.sections'));
-        $this->assertSame(['rich', 'downloads', 'banner'], $sections->pluck('type')->all());
-        $this->assertSame([$rich->id, $banner->id], [$sections[0]->id, $sections[2]->id]);
-        $this->assertSame('New text', $sections[0]->content);
-        $this->assertSame(['limit' => 6, 'heading' => 'Forms'], $sections[1]->settings);
-        $this->assertFalse($sections[2]->is_enabled);
-        $this->assertFalse(PageSection::query()->whereKey($gone->id)->exists());
+        $fresh = $page->fresh();
+        $this->assertSame(['about', null, ''], [$fresh->title, $fresh->content, $fresh->search_text]);
+        $this->assertSame([$kept->id], $page->sections()->pluck('id')->all());
     }
 
-    public function test_a_section_of_another_page_or_a_repeated_section_rejects_the_whole_save(): void
+    public function test_a_page_only_block_is_accepted_on_a_page_and_refused_in_a_post(): void
+    {
+        Registry::fake([PageOnlyProbeBlock::TYPE => PageOnlyProbeBlock::class]);
+        try {
+            $json = self::document([['id' => 'p1', 'type' => PageOnlyProbeBlock::TYPE, 'props' => ['heading' => 'Only here']]]);
+
+            $response = $this->action($this->admin, 'save', $this->form(['content' => $json]))->assertOk();
+            $this->assertStringContainsString('"type":"probe"', (string) Page::query()->findOrFail($response->json('data.id'))->content);
+
+            $this->actingAs($this->admin)->postJson('/_actions/posts.create', [
+                'title' => 'Probe post', 'content' => $json, 'type' => 'article', 'isFeatured' => false, 'hideAuthor' => false, 'isHidden' => false,
+            ])->assertStatus(400)->assertJsonStructure(['error' => ['fields' => ['content']]]);
+        } finally {
+            Registry::restore();
+        }
+    }
+
+    public function test_an_absent_content_keeps_the_stored_document(): void
+    {
+        $json = self::document([['id' => 'a1', 'type' => 'paragraph', 'props' => ['text' => 'Kept words']]]);
+        $page = $this->page('about');
+        Page::query()->whereKey($page->id)->update(['content' => $json, 'search_text' => 'Kept words']);
+
+        $this->action($this->admin, 'save', $this->form(['id' => $page->id, 'title' => 'Changed', 'slug' => 'about']))->assertOk();
+
+        $fresh = $page->fresh();
+        $this->assertSame(['Changed', $json, 'Kept words'], [$fresh->title, $fresh->content, $fresh->search_text]);
+    }
+
+    public function test_a_sent_sections_key_is_ignored_and_the_stored_rows_are_kept(): void
     {
         $page = $this->page('about');
-        $own = $this->section($page, 'banner', 0);
-        $foreign = $this->section($this->page('other'), 'banner', 0);
+        $kept = $this->section($page, 'rich', 0, ['content' => 'Old words', 'search_text' => 'Old words']);
+        $json = self::document([['id' => 'a1', 'type' => 'paragraph', 'props' => ['text' => 'New words']]]);
 
-        $this->action($this->admin, 'save', $this->form(['id' => $page->id, 'title' => 'Changed', 'slug' => 'about', 'sections' => [
-            ['id' => $foreign->id, 'type' => 'rich', 'enabled' => true],
-        ]]))->assertStatus(400)->assertJsonPath('error.code', 'BAD_REQUEST');
-        $this->action($this->admin, 'save', $this->form(['id' => $page->id, 'title' => 'Changed', 'slug' => 'about', 'sections' => [
-            ['id' => $own->id, 'type' => 'banner', 'enabled' => true],
-            ['id' => $own->id, 'type' => 'banner', 'enabled' => true],
-        ]]))->assertStatus(400);
+        // An old editor's list: neither refused nor read.
+        $response = $this->action($this->admin, 'save', $this->form(['id' => $page->id, 'slug' => 'about', 'content' => $json, 'sections' => [
+            ['id' => $kept->id, 'type' => 'rich', 'enabled' => false, 'content' => 'Changed'],
+            ['type' => 'banner', 'enabled' => true],
+        ]]))->assertOk();
 
-        $this->assertSame('about', $page->fresh()->title);
-        $this->assertSame('banner', $foreign->fresh()->type);
-        $this->assertSame(1, $page->sections()->count());
+        $response->assertJsonMissingPath('data.sections');
+        $this->assertSame([$kept->id], $page->sections()->pluck('id')->all());
+        $this->assertSame(['Old words', true], [$kept->fresh()->content, $kept->fresh()->is_enabled]);
+        $this->assertSame(Content::forStorage($json, DocumentContext::Page)->value, $page->fresh()->content);
+        // A list that is not even a list is ignored as well.
+        $this->action($this->admin, 'save', $this->form(['id' => $page->id, 'slug' => 'about', 'sections' => 'nope']))->assertOk();
     }
 
     public function test_a_department_user_writes_only_their_departments_pages(): void
@@ -183,69 +216,56 @@ class PagesActionsTest extends TestCase
         $this->assertSame('about-1', Page::query()->findOrFail($response->json('data.id'))->slug);
     }
 
-    public function test_an_org_chart_section_is_a_field_error_on_a_main_site_page(): void
+    public function test_an_org_chart_block_is_a_content_error_on_a_main_site_page_and_saves_on_a_department_page(): void
     {
-        $sections = [['type' => 'banner', 'enabled' => true], ['type' => 'org-chart', 'enabled' => true]];
+        $content = self::document([
+            ['id' => 'p1', 'type' => 'paragraph', 'props' => ['text' => 'Our people.']],
+            ['id' => 'o1', 'type' => 'org-chart', 'props' => ['heading' => 'Leadership']],
+            ['id' => 'd1', 'type' => 'department-cards', 'props' => (object) []],
+        ]);
+        $form = $this->form(['content' => $content]);
 
-        $this->action($this->admin, 'save', $this->form(['sections' => $sections]))
-            ->assertStatus(400)->assertJsonStructure(['error' => ['fields' => ['sections.1.type']]]);
-        $this->action($this->admin, 'save', $this->form(['departmentId' => 10, 'sections' => $sections]))->assertOk();
+        $this->action($this->admin, 'save', $form)
+            ->assertStatus(400)->assertJsonPath('error.fields.content', ["Org chart 2: This element can only be used on a Department's Page."]);
+        $this->assertSame(0, Page::query()->count());
+
+        $saved = $this->action($this->admin, 'save', [...$form, 'departmentId' => 10])->assertOk();
+        $this->assertStringContainsString('"type":"org-chart"', (string) Page::query()->findOrFail($saved->json('data.id'))->content);
+
+        // Department cards belong anywhere.
+        $cards = [...$form, 'title' => 'Schools', 'content' => self::document([['id' => 'd1', 'type' => 'department-cards', 'props' => (object) []]])];
+        $this->action($this->admin, 'save', $cards)->assertOk();
     }
 
-    public function test_section_input_is_validated_per_field(): void
+    public function test_the_page_fields_are_validated(): void
     {
-        $bad = fn (array $section): TestResponse => $this->action($this->admin, 'save', $this->form(['sections' => [$section]]))->assertStatus(400);
-
-        $bad(['type' => 'hero', 'enabled' => true])->assertJsonPath('error.fields', ['sections.0.type' => ['Choose a section type.']]);
-        $bad(['type' => 'banner'])->assertJsonStructure(['error' => ['fields' => ['sections.0.enabled']]]);
-        $bad(['type' => 'banner', 'enabled' => true, 'settings' => ['title' => str_repeat('x', 161)]])->assertJsonStructure(['error' => ['fields' => ['sections.0.settings.title']]]);
-        $bad(['id' => 'one', 'type' => 'banner', 'enabled' => true])->assertJsonStructure(['error' => ['fields' => ['sections.0.id']]]);
-        $this->action($this->admin, 'save', $this->form(['sections' => 'nope']))->assertStatus(400)->assertJsonStructure(['error' => ['fields' => ['sections']]]);
         $this->action($this->admin, 'save', $this->form(['status' => 'scheduled']))->assertStatus(400)->assertJsonPath('error.fields.status.0', 'Choose Draft or Published.');
         $this->action($this->admin, 'save', $this->form(['title' => '']))->assertStatus(400)->assertJsonPath('error.fields.title.0', 'The title is required.');
         $this->assertSame(0, Page::query()->count());
     }
 
-    public function test_org_chart_and_departments_headings_are_validated_and_trimmed(): void
-    {
-        foreach (['org-chart', 'departments'] as $type) {
-            $this->action($this->admin, 'save', $this->form([
-                'departmentId' => 10,
-                'sections' => [['type' => 'banner', 'enabled' => true], ['type' => $type, 'enabled' => true, 'settings' => ['heading' => str_repeat('x', 121)]]],
-            ]))->assertStatus(400)->assertJsonStructure(['error' => ['fields' => ['sections.1.settings.heading']]]);
-        }
-        $this->assertSame(0, Page::query()->count());
-
-        $response = $this->action($this->admin, 'save', $this->form([
-            'departmentId' => 10,
-            'sections' => [
-                ['type' => 'org-chart', 'enabled' => true, 'settings' => ['heading' => '  Our people ', 'limit' => 5]],
-                ['type' => 'departments', 'enabled' => true, 'settings' => ['heading' => 'Our schools']],
-            ],
-        ]))->assertOk();
-
-        $sections = Page::query()->findOrFail($response->json('data.id'))->sections()->get();
-        $this->assertSame(['heading' => 'Our people'], $sections[0]->settings);
-        $this->assertSame(['heading' => 'Our schools'], $sections[1]->settings);
-    }
-
-    public function test_legacy_markdown_in_a_section_keeps_its_indentation_and_trailing_newlines(): void
+    public function test_legacy_markdown_content_keeps_its_indentation_and_trailing_newlines(): void
     {
         $markdown = "    indented code\n\nA paragraph.\n\n";
 
-        $response = $this->action($this->admin, 'save', $this->form(['sections' => [['type' => 'rich', 'enabled' => true, 'content' => $markdown]]]))->assertOk();
+        $response = $this->action($this->admin, 'save', $this->form(['content' => $markdown]))->assertOk();
 
-        $this->assertSame($markdown, PageSection::query()->where('page_id', $response->json('data.id'))->value('content'));
+        $this->assertSame($markdown, Page::query()->whereKey($response->json('data.id'))->value('content'));
     }
 
-    public function test_a_multipart_form_sends_the_sections_as_json_and_stores_the_page_image(): void
+    public function test_a_multipart_form_sends_the_content_as_a_string_field_with_the_page_image(): void
     {
-        $form = ['title' => 'With image', 'status' => 'draft', 'sections' => json_encode([['type' => 'rich', 'enabled' => true, 'content' => '  kept as typed']])];
+        $json = self::document([['id' => 'a1', 'type' => 'paragraph', 'props' => ['text' => 'With a picture']]]);
+        $form = ['title' => 'Multipart', 'status' => 'draft', 'content' => "  kept as typed\n"];
 
-        $this->actingAs($this->admin)->post('/_actions/pages.save', $form + ['image' => UploadedFile::fake()->image('a.png', 40, 30)], ['Accept' => 'application/json'])->assertOk();
-        $page = Page::query()->where('title', 'With image')->firstOrFail();
+        $this->actingAs($this->admin)->post('/_actions/pages.save', $form + ['image' => UploadedFile::fake()->image('a.png', 40, 30)], ['Accept' => 'application/json'])
+            ->assertOk()->assertJsonMissingPath('data.sections');
+        $page = Page::query()->where('title', 'Multipart')->firstOrFail();
         $this->assertStringStartsWith('pages/', (string) $page->image_path);
-        $this->assertSame('  kept as typed', $page->sections()->firstOrFail()->content);
+        $this->assertSame("  kept as typed\n", $page->content);
+
+        $this->actingAs($this->admin)->post('/_actions/pages.save', ['id' => (string) $page->id, 'slug' => $page->slug, 'content' => $json] + $form, ['Accept' => 'application/json'])->assertOk();
+        $this->assertSame(Content::forStorage($json, DocumentContext::Page)->value, $page->fresh()->content);
 
         $this->actingAs($this->admin)->post('/_actions/pages.save', ['id' => (string) $page->id, 'slug' => $page->slug, 'removeImage' => 'true'] + $form, ['Accept' => 'application/json'])->assertOk();
         $this->assertNull($page->fresh()->image_path);
@@ -254,7 +274,7 @@ class PagesActionsTest extends TestCase
             ->assertStatus(400)->assertJsonStructure(['error' => ['fields' => ['image']]]);
     }
 
-    public function test_deleting_a_page_removes_its_sections_and_gives_up_its_role(): void
+    public function test_deleting_a_page_removes_its_old_sections_and_gives_up_its_role(): void
     {
         $home = $this->page('home');
         $this->section($home, 'banner', 0);
@@ -302,12 +322,13 @@ class PagesActionsTest extends TestCase
         $this->assertNull(Department::query()->findOrFail(11)->landing_page_id);
     }
 
-    public function test_a_save_that_only_changes_sections_moves_the_pages_updated_at(): void
+    public function test_a_save_that_only_changes_the_content_moves_the_pages_updated_at(): void
     {
         $page = $this->page('about');
         Page::query()->whereKey($page->id)->update(['updated_at' => '2026-01-01 00:00:00']);
 
-        $this->action($this->admin, 'save', $this->form(['id' => $page->id, 'title' => 'about', 'slug' => 'about', 'sections' => [['type' => 'departments', 'enabled' => true]]]))->assertOk();
+        $content = self::document([['id' => 'd1', 'type' => 'department-cards', 'props' => (object) []]]);
+        $this->action($this->admin, 'save', $this->form(['id' => $page->id, 'title' => 'about', 'slug' => 'about', 'content' => $content]))->assertOk();
 
         $this->assertTrue($page->fresh()->updated_at->isAfter('2026-01-02'));
     }

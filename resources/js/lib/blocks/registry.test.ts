@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBlock, createDocument, defaultProps, serializeDocument } from './document';
 import { blocksToPlainText } from './plain-text';
-import { BLOCK_REGISTRY, BLOCK_TYPES, blockModule } from './registry';
+import { BLOCK_REGISTRY, BLOCK_TYPES, blockModule, PAGE_ONLY_TYPES, SERVER_PREVIEW_TYPES } from './registry';
 import { renderBlocks } from './render';
 import { blockFieldErrors, validateDocument } from './schema';
 import type { Block, BlockType, PropsByType } from './types';
@@ -83,6 +83,15 @@ const FIXTURES: { [T in BlockType]: { props: PropsByType[T] | 'defaults'; text: 
         props: { title: 'Open day', start: '2026-03-05T09:00', end: '', location: 'Main hall', note: 'Bring ID' },
         text: ['Open day', 'Main hall', 'Bring ID'],
     },
+    banner: {
+        props: { eyebrow: 'Admissions', title: 'Apply now', lead: 'Open all year.', departmentIntro: true },
+        text: [],
+    },
+    carousel: { props: 'defaults', text: [] },
+    'post-list': { props: { heading: 'Campus news', limit: 3 }, text: [] },
+    'download-list': { props: { heading: 'Forms', limit: 12, directoryId: 4 }, text: [] },
+    'org-chart': { props: { heading: 'Our people' }, text: [] },
+    'department-cards': { props: { heading: 'Our schools', departmentIds: [3, 1] }, text: [] },
     markdown: { props: { source: '**Bold** md text' }, text: ['Bold md text'] },
 };
 
@@ -122,7 +131,7 @@ function hostile(type: BlockType): { block: Block; replaced: number } {
     let replaced = 0;
     for (const path of stringPaths(current)) {
         const candidate = withValueAt(current, path, HOSTILE);
-        if (validateDocument(createDocument([block(type, candidate)])).ok) {
+        if (validateDocument(createDocument([block(type, candidate)]), 'page').ok) {
             current = candidate;
             replaced++;
         }
@@ -139,7 +148,8 @@ describe.each(BLOCK_TYPES)('Block type %s', (type) => {
     });
 
     it('validates its example props and keeps them as stored', () => {
-        const result = validateDocument(createDocument([sample(type)]));
+        // Page context allows every type; post context refuses the Page-only ones.
+        const result = validateDocument(createDocument([sample(type)]), 'page');
         expect(result.ok).toBe(true);
         if (result.ok) expect(result.document.blocks[0].props).toEqual(sample(type).props);
         expect(blockFieldErrors(type, sample(type).props as never)).toEqual({});
@@ -149,17 +159,19 @@ describe.each(BLOCK_TYPES)('Block type %s', (type) => {
         expect('container' in BLOCK_REGISTRY[type]).toBe(createBlock(type).children !== undefined);
     });
 
-    it('renders its example in the editor, and publicly unless it is an empty container', () => {
+    it('renders its example in the editor, and publicly unless it is an empty container or Page-only', () => {
         const example = sample(type);
-        const editor = renderBlocks([example], { editor: true });
+        const editor = renderBlocks([example], { editor: true, context: 'page' });
         expect(editor).toContain(`data-block-type="${type}"`);
-        if (!('container' in BLOCK_REGISTRY[type])) expect(renderBlocks([example])).not.toBe('');
+        // Page-only types are data Blocks: without the Page's data they print nothing publicly.
+        if (!('container' in BLOCK_REGISTRY[type]) && !PAGE_ONLY_TYPES.includes(type))
+            expect(renderBlocks([example], { context: 'page' })).not.toBe('');
     });
 
     it('escapes hostile strings in both renderings', () => {
         const { block: hostileBlock, replaced } = hostile(type);
         for (const editor of [false, true]) {
-            const html = renderBlocks([hostileBlock], { editor });
+            const html = renderBlocks([hostileBlock], { editor, context: 'page' });
             expect(html).not.toContain('<script');
             expect(html).not.toContain('<img src=x');
             expect(html).not.toContain('"<');
@@ -184,6 +196,22 @@ describe('registry', () => {
     it('ignores a type it does not know in stored content', () => {
         const json = JSON.stringify({ type: 'sic-blocks', version: 1, blocks: [{ id: 'a', type: 'nope', props: {} }] });
         expect(blocksToPlainText(json)).toBe('');
+    });
+});
+
+describe('Carousel Block', () => {
+    it('is root-only and Page-only, and the canvas shows it as the server prints it', () => {
+        expect(BLOCK_REGISTRY.carousel.rootOnly).toBe(true);
+        expect(PAGE_ONLY_TYPES).toContain('carousel');
+        expect(SERVER_PREVIEW_TYPES).toContain('carousel');
+    });
+
+    it('stores no props: whatever arrives normalises to {}', () => {
+        const result = validateDocument(createDocument([block('carousel', { tall: true, slides: [1] })]), 'page');
+        expect(result.ok).toBe(true);
+        if (!result.ok) return;
+        expect(result.document.blocks[0].props).toEqual({});
+        expect(serializeDocument(result.document)).toContain('"type":"carousel","props":{}');
     });
 });
 

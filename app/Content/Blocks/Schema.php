@@ -11,7 +11,8 @@ use stdClass;
  * Validation of block documents: known Block types and props, size limits, safe URLs.
  * {@see validateDocument()} returns a normalised document: unknown props are dropped and defaults are
  * filled, so only sanitised JSON is ever stored. Issues are phrased for editors ("Image 2: Describe the
- * image …") and carry the offending block id.
+ * image …") and carry the offending block id. A page-only Block type is refused in a post document at any depth
+ * ({@see DocumentContext}).
  *
  * Result shape: `['ok' => true, 'document' => array]` or `['ok' => false, 'issues' => list<array{message: string, blockId?: string}>]`.
  */
@@ -20,7 +21,7 @@ final class Schema
     /** Decoded JSON nests at most this deep (JSON.parse has no practical limit). */
     private const JSON_DEPTH = 4096;
 
-    public static function validateDocument(mixed $input): array
+    public static function validateDocument(mixed $input, DocumentContext $context = DocumentContext::Post): array
     {
         $issues = [];
         $seen = [];
@@ -34,7 +35,7 @@ final class Schema
             return ['ok' => false, 'issues' => [['message' => 'This content is not a valid block document.']]];
         }
 
-        $walk = function (array $raw, int $depth, bool $rootLevel) use (&$walk, &$issues, &$seen, &$total, &$ordinal): array {
+        $walk = function (array $raw, int $depth, bool $rootLevel) use (&$walk, &$issues, &$seen, &$total, &$ordinal, $context): array {
             $out = [];
             foreach ($raw as $item) {
                 $shell = self::shell($item);
@@ -65,7 +66,10 @@ final class Schema
                     $fail('Elements can be nested at most '.Limits::DEPTH.' levels deep.');
                 }
                 if ($kind->rootOnly() && ! $rootLevel) {
-                    $fail('Sections can only be placed at the top level.');
+                    $fail('This element can only be placed at the top level.');
+                }
+                if (! $context->allows($kind)) {
+                    $fail('This element can only be used on Pages.');
                 }
 
                 $propIssues = [];
@@ -111,7 +115,7 @@ final class Schema
      *
      * @return array{raw: mixed, result: array}
      */
-    public static function parseBlockJson(string $json): array
+    public static function parseBlockJson(string $json, DocumentContext $context = DocumentContext::Post): array
     {
         if (Js::length($json) > Limits::DOCUMENT_CHARS) {
             return ['raw' => null, 'result' => ['ok' => false, 'issues' => [['message' => 'This content is too large. Remove some elements.']]]];
@@ -121,19 +125,78 @@ final class Schema
             return ['raw' => null, 'result' => ['ok' => false, 'issues' => [['message' => 'This content is not valid JSON.']]]];
         }
 
-        return ['raw' => $raw, 'result' => self::validateDocument($raw)];
+        return ['raw' => $raw, 'result' => self::validateDocument($raw, $context)];
     }
 
     /** Parses a stored JSON string and validates it. */
-    public static function parseBlockDocument(string $json): array
+    public static function parseBlockDocument(string $json, DocumentContext $context = DocumentContext::Post): array
     {
-        return self::parseBlockJson($json)['result'];
+        return self::parseBlockJson($json, $context)['result'];
     }
 
-    /** Stored form of a validated document, like `JSON.stringify`. */
+    /**
+     * The Department-only Blocks ({@see BlockType::departmentOnly()}) of a validated document whose Page is on the
+     * Main site (`$onDepartment` false), at any depth, in document order; `[]` on a Department's Page. Named and
+     * counted as {@see validateDocument()} names them ("Org chart 4: …"), so the ordinals match its messages.
+     *
+     * @param  array{blocks: list<array<string, mixed>>}  $document
+     * @return list<array{blockId: string, message: string}>
+     */
+    public static function scopeIssues(array $document, bool $onDepartment): array
+    {
+        if ($onDepartment) {
+            return [];
+        }
+        $issues = [];
+        $ordinal = 0;
+        $walk = static function (array $blocks) use (&$walk, &$issues, &$ordinal): void {
+            foreach ($blocks as $block) {
+                if (! Registry::isBlockType($block['type'] ?? null)) {
+                    continue;
+                }
+                $kind = Registry::get($block['type']);
+                $ordinal++;
+                if ($kind->departmentOnly()) {
+                    $issues[] = ['blockId' => $block['id'], 'message' => $kind->meta()['label'].' '.$ordinal.": This element can only be used on a Department's Page."];
+                }
+                $walk($block['children'] ?? []);
+            }
+        };
+        $walk($document['blocks']);
+
+        return $issues;
+    }
+
+    /**
+     * Stored form of a validated document, like `JSON.stringify`. A Block type without props (`Z::object([])`, the
+     * Carousel) normalises to an empty PHP array, which `json_encode` writes as `[]`; it is written as `{}`, as the TS
+     * side writes it and as {@see validateDocument()} reads it back.
+     */
     public static function serialize(array $document): string
     {
+        $document['blocks'] = self::objectProps($document['blocks']);
+
         return json_encode($document, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_LINE_TERMINATORS | JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * The Blocks with every empty `props` as an object, at every depth.
+     *
+     * @param  list<array<string, mixed>>  $blocks
+     * @return list<array<string, mixed>>
+     */
+    private static function objectProps(array $blocks): array
+    {
+        foreach ($blocks as $i => $block) {
+            if (($block['props'] ?? null) === []) {
+                $blocks[$i]['props'] = new stdClass;
+            }
+            if (is_array($block['children'] ?? null)) {
+                $blocks[$i]['children'] = self::objectProps($block['children']);
+            }
+        }
+
+        return $blocks;
     }
 
     /**

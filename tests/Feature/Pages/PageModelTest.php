@@ -7,7 +7,6 @@ use App\Models\NavigationLink;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Pages\PageRoles;
-use App\Pages\SectionTypes;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -26,11 +25,11 @@ class PageModelTest extends TestCase
         return Page::query()->create(['title' => $slug, 'slug' => $slug, 'department_id' => $departmentId, ...$over]);
     }
 
-    public function test_a_new_page_is_a_draft_and_its_sections_come_back_in_position_order(): void
+    public function test_a_new_page_is_a_draft_and_its_old_sections_come_back_in_position_order(): void
     {
         $page = $this->page('about');
-        PageSection::query()->create(['page_id' => $page->id, 'type' => SectionTypes::POSTS, 'position' => 1, 'settings' => ['limit' => 3, 'heading' => null]]);
-        PageSection::query()->create(['page_id' => $page->id, 'type' => SectionTypes::BANNER, 'position' => 0, 'is_enabled' => false]);
+        PageSection::query()->create(['page_id' => $page->id, 'type' => 'posts', 'position' => 1, 'settings' => ['limit' => 3, 'heading' => null]]);
+        PageSection::query()->create(['page_id' => $page->id, 'type' => 'banner', 'position' => 0, 'is_enabled' => false]);
 
         $page = Page::query()->findOrFail($page->id);
         $this->assertSame(Page::DRAFT, $page->status);
@@ -38,7 +37,7 @@ class PageModelTest extends TestCase
         $this->assertNull($page->department_id);
 
         $sections = $page->sections()->get();
-        $this->assertSame([SectionTypes::BANNER, SectionTypes::POSTS], $sections->pluck('type')->all());
+        $this->assertSame(['banner', 'posts'], $sections->pluck('type')->all());
         $this->assertFalse($sections[0]->is_enabled);
         $this->assertNull($sections[0]->settings);
         $this->assertSame(['limit' => 3, 'heading' => null], $sections[1]->settings);
@@ -61,7 +60,7 @@ class PageModelTest extends TestCase
     {
         $cit = $this->department('cit');
         $page = $this->page('labs', $cit->id);
-        PageSection::query()->create(['page_id' => $page->id, 'type' => SectionTypes::RICH, 'content' => 'Hello', 'search_text' => 'Hello']);
+        PageSection::query()->create(['page_id' => $page->id, 'type' => 'rich', 'content' => 'Hello', 'search_text' => 'Hello']);
         $main = $this->page('about');
 
         $cit->delete();

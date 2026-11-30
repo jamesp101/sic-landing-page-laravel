@@ -29,8 +29,8 @@ class PageController extends Controller
 
         $site = Seo::siteUrl(Seo::context(request()));
         $seo = Seo::withJsonLd(
-            Seo::sitePageSeo($page['page'], $page['department'], $page['sections']),
-            Seo::sectionsItemLists($page['sections'], $site),
+            Seo::sitePageSeo($page['page'], $page['department']),
+            Seo::pageItemLists($page, $site),
         );
 
         return view('site.pages.show', [...$page, 'seo' => $seo]);

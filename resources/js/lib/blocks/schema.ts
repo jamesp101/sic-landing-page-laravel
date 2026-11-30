@@ -1,10 +1,12 @@
 /**
  * Server-side (and editor-side) validation of block documents with zod. Whitelisted block types
  * and props, size limits, safe URLs. `validateDocument` returns a normalised document: unknown
- * props are dropped and defaults are filled, so only sanitised JSON is ever stored.
+ * props are dropped and defaults are filled, so only sanitised JSON is ever stored. A page-only Block type is
+ * refused in a post document at any depth (`DocumentContext`).
  */
 import { z } from 'zod';
-import { BLOCK_REGISTRY, BLOCK_TYPES, blockModule, isContainerType } from './registry';
+import { allowedIn, type DocumentContext } from './block-type';
+import { BLOCK_REGISTRY, BLOCK_TYPES, blockModule, isBlockType, isContainerType } from './registry';
 import { DOCUMENT_TYPE, DOCUMENT_VERSION, LIMITS } from './types';
 import type { Block, BlockDocument, BlockType, PropsByType } from './types';
 
@@ -31,7 +33,7 @@ function describe(type: BlockType, index: number): string {
  * Validates and normalises an untrusted value. Issues are phrased for editors
  * ("Image 2: Describe the image …") and carry the offending block id.
  */
-export function validateDocument(input: unknown): ValidationResult {
+export function validateDocument(input: unknown, context: DocumentContext = 'post'): ValidationResult {
     const issues: ValidationIssue[] = [];
     const seen: Record<string, true> = {};
     let total = 0;
@@ -62,7 +64,8 @@ export function validateDocument(input: unknown): ValidationResult {
             if (seen[id]) fail('Duplicate element id.');
             seen[id] = true;
             if (depth > LIMITS.depth) fail(`Elements can be nested at most ${LIMITS.depth} levels deep.`);
-            if (kind.rootOnly && !rootLevel) fail('Sections can only be placed at the top level.');
+            if (kind.rootOnly && !rootLevel) fail('This element can only be placed at the top level.');
+            if (!allowedIn(kind, context)) fail('This element can only be used on Pages.');
 
             const result = kind.schema.safeParse(props);
             if (!result.success) {
@@ -92,7 +95,10 @@ export function validateDocument(input: unknown): ValidationResult {
 }
 
 /** A stored JSON string, parsed once: the raw value (when it parses and fits) plus its validation. */
-export function parseBlockJson(json: string): { raw: unknown; result: ValidationResult } {
+export function parseBlockJson(
+    json: string,
+    context: DocumentContext = 'post',
+): { raw: unknown; result: ValidationResult } {
     if (json.length > LIMITS.documentChars) {
         return {
             raw: undefined,
@@ -101,15 +107,42 @@ export function parseBlockJson(json: string): { raw: unknown; result: Validation
     }
     try {
         const raw: unknown = JSON.parse(json);
-        return { raw, result: validateDocument(raw) };
+        return { raw, result: validateDocument(raw, context) };
     } catch {
         return { raw: undefined, result: { ok: false, issues: [{ message: 'This content is not valid JSON.' }] } };
     }
 }
 
 /** Parses a stored JSON string and validates it. */
-export function parseBlockDocument(json: string): ValidationResult {
-    return parseBlockJson(json).result;
+export function parseBlockDocument(json: string, context: DocumentContext = 'post'): ValidationResult {
+    return parseBlockJson(json, context).result;
+}
+
+/**
+ * The Department-only Blocks (`departmentOnly`) of a validated document whose Page is on the Main site
+ * (`onDepartment` false), at any depth, in document order; none on a Department's Page. Named and counted as
+ * `validateDocument` names them ("Org chart 4: …"), so the ordinals match its messages. Twin of
+ * `Schema::scopeIssues` in PHP.
+ */
+export function scopeIssues(document: BlockDocument, onDepartment: boolean): { blockId: string; message: string }[] {
+    const issues: { blockId: string; message: string }[] = [];
+    if (onDepartment) return issues;
+    let ordinal = 0;
+    const walk = (blocks: Block[]) => {
+        for (const block of blocks) {
+            if (!isBlockType(block.type)) continue;
+            ordinal++;
+            if (blockModule(block.type).departmentOnly) {
+                issues.push({
+                    blockId: block.id,
+                    message: `${describe(block.type, ordinal)}: This element can only be used on a Department's Page.`,
+                });
+            }
+            walk(block.children ?? []);
+        }
+    };
+    walk(document.blocks);
+    return issues;
 }
 
 /**

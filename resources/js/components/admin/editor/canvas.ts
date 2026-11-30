@@ -30,6 +30,8 @@ export interface CanvasHost {
     canDrop(source: CanvasSource, parentId: string | null): boolean;
     /** Whether a drag is in progress (to suppress hover chrome in the host). */
     dragging(active: boolean): void;
+    /** Double-click on block `id` where it has no text to type: the host may open the block's own editor. */
+    activate(id: string): void;
 }
 
 const EDITOR_CSS = `
@@ -57,14 +59,19 @@ const DRAG_THRESHOLD = 5;
 
 /**
  * Builds the iframe document: the page's own styles plus the editor chrome. The root uses the public page frame
- * (`app.css`): `reading` is the Post body, `page` a content section, so the preview has the site's width and measure.
+ * (`app.css`): `reading` is the Post body, so the preview has the site's width and measure.
+ * `document` is a bare root for a Page document, whose canvas HTML frames itself as the public page does
+ * (`lib/blocks/page-canvas.ts`).
  */
-export function buildSrcdoc(options: { frame: 'reading' | 'page'; dark: boolean }): string {
+export function buildSrcdoc(options: { frame: 'reading' | 'document'; dark: boolean }): string {
     const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
         .map((node) => node.outerHTML)
         .join('\n');
-    const frame = options.frame === 'reading' ? 'reading-frame' : 'page-frame';
-    return `<!doctype html><html lang="en" class="${options.dark ? 'dark' : ''}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}<style>${EDITOR_CSS}</style></head><body class="bg-background font-sans text-foreground antialiased"><div id="sic-root" class="${frame} py-8 text-base leading-relaxed text-foreground"></div></body></html>`;
+    const root =
+        options.frame === 'document'
+            ? 'text-base leading-relaxed text-foreground'
+            : 'reading-frame py-8 text-base leading-relaxed text-foreground';
+    return `<!doctype html><html lang="en" class="${options.dark ? 'dark' : ''}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}<style>${EDITOR_CSS}</style></head><body class="bg-background font-sans text-foreground antialiased"><div id="sic-root" class="${root}"></div></body></html>`;
 }
 
 function blockOf(element: Element | null): HTMLElement | null {
@@ -581,8 +588,14 @@ export class CanvasController {
         const target = event.target as Element | null;
         const block = blockOf(target);
         if (!block?.dataset.blockId) return;
-        this.#host.select(block.dataset.blockId);
-        this.#editAt(block.dataset.blockId, this.#fieldAt(target, block), event);
+        const id = block.dataset.blockId;
+        this.#host.select(id);
+        // A block with no text of its own (a Carousel) is opened by its host instead of typed into.
+        if (fieldsOf(block).length === 0) {
+            this.#host.activate(id);
+            return;
+        }
+        this.#editAt(id, this.#fieldAt(target, block), event);
     }
 
     /** The text of `block` under `target`, if any. */

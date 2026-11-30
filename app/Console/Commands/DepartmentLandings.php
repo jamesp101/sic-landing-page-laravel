@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * One-time backfill: every Department without a landing Page gets one ({@see LandingPages}), so each Department
- * page is an editable Page. Runs on every deploy after `sic:pages-cutover` and does its work once: a setting records
- * that it ran. It waits for the cutover, which copies each Department's old hero content into its landing Page and
+ * One-time backfill: every Department without a landing Page gets one holding the default Department document
+ * ({@see LandingPages}), so each Department page is an editable Page. Runs on every deploy after `sic:pages-cutover`
+ * and does its work once: a setting records that it ran. It waits for the cutover, which copies each Department's old hero content into its landing Page and
  * skips a Department that already has one.
  */
 class DepartmentLandings extends Command
@@ -26,7 +26,7 @@ class DepartmentLandings extends Command
 
     public function handle(): int
     {
-        if (! Schema::hasTable('pages') || ! Schema::hasTable('page_sections') || ! Schema::hasColumn('departments', 'landing_page_id')) {
+        if (! Schema::hasTable('pages') || ! Schema::hasColumn('pages', 'content') || ! Schema::hasColumn('departments', 'landing_page_id')) {
             $this->error('The Pages tables are missing: run `php artisan migrate` first.');
 
             return self::FAILURE;

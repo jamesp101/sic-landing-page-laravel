@@ -37,6 +37,18 @@ export const clickUntilVisible = (trigger: Locator, expected: Locator) =>
         await expect(expected).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 15_000 });
 
+/**
+ * The details tab of a Page or Post editor (`name` is "Page" or "Post"): opened, so its fields (slug, status,
+ * Department, image…) can be read and filled. A selected Block switches the panel back to its settings.
+ */
+export async function openDetails(page: Page, name: 'Page' | 'Post'): Promise<Locator> {
+    const tab = page.locator('[data-block-editor]').getByRole('tab', { name, exact: true });
+    if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
+    const panel = page.locator('[data-editor-details]');
+    await expect(panel).toBeVisible();
+    return panel;
+}
+
 /** The Home Page's edit URL, found on the Pages list by its "Home page" role pill. */
 export async function homePageEditUrl(page: Page): Promise<string> {
     // Search narrows the list (other specs add pages in parallel); the role pill picks the Home Page among the
@@ -52,15 +64,24 @@ export async function homePageEditUrl(page: Page): Promise<string> {
     return href!;
 }
 
-/** Opens a Page's editor and expands its first carousel row, so its Slide designer (heading "Slides") shows. */
-export async function openPageSlides(page: Page, editUrl: string) {
+/**
+ * Opens a Page's editor, selects its Carousel Block in Layers and presses "Edit slides" in the Inspector, so the Slide
+ * designer (heading "Slides") shows in the Page editor's slides dialog.
+ */
+export async function openBlockSlides(page: Page, editUrl: string) {
     await page.goto(editUrl);
-    const toggle = page.locator('[data-section-expand]').first();
+    const editor = page.locator('[data-block-editor]');
+    const layersTab = editor.getByRole('tab', { name: 'Layers' });
+    const carouselLayer = editor.locator('[data-editor-layers]').getByRole('button', { name: 'Carousel', exact: true });
     const heading = page.getByRole('heading', { level: 3, name: 'Slides' });
-    // Like clickUntilVisible, but a retry never clicks an expanded row: that would collapse it again.
+    // A click is ignored while the island mounts; a retry never reopens a designer that already shows.
     await expect(async () => {
-        if ((await toggle.getAttribute('aria-expanded', { timeout: 2000 })) !== 'true')
-            await toggle.click({ timeout: 2000 });
+        if (!(await heading.isVisible())) {
+            if ((await layersTab.getAttribute('aria-selected', { timeout: 2000 })) !== 'true')
+                await layersTab.click({ timeout: 2000 });
+            await carouselLayer.first().click({ timeout: 2000 });
+            await editor.locator('[data-carousel-edit]').click({ timeout: 2000 });
+        }
         await expect(heading).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 15_000 });
 }

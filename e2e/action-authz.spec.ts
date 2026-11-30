@@ -230,7 +230,7 @@ interface Case {
 const postForm = (id: number) => ({
     multipart: { id, title: HIJACK, content: 'Hijacked', type: 'article', isFeatured: false, hideAuthor: false },
 });
-const pageJson = (id: number) => ({ json: { id, title: HIJACK, status: 'published', sections: [] } });
+const pageJson = (id: number) => ({ json: { id, title: HIJACK, status: 'published', content: '' } });
 const slideForm = (id: number) => ({ multipart: { id, overlay: overlay(HIJACK) } });
 const member = (departmentId: number, id: number) => ({
     multipart: { id, departmentId, name: HIJACK, role: HIJACK, order: 77 },
@@ -268,6 +268,16 @@ const FOREIGN_ROWS: Case[] = [
                 name: `pages.delete on a ${owner} page`,
                 action: 'pages.delete',
                 input: (i) => ({ json: { id: id(i, 'Page') } }),
+                watch: edit('/admin/pages', 'Page'),
+                status: 403,
+            },
+            {
+                // Stores nothing: the watched edit screen stays the same either way, the status is the check.
+                name: `pages.preview on a ${owner} page`,
+                action: 'pages.preview',
+                input: (i) => ({
+                    json: { id: id(i, 'Page'), content: '{"type":"sic-blocks","version":1,"blocks":[]}' },
+                }),
                 watch: edit('/admin/pages', 'Page'),
                 status: 403,
             },

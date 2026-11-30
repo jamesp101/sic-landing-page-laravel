@@ -4,7 +4,6 @@ namespace Tests\Unit\Admin\Core;
 
 use App\Admin\FormValues;
 use App\Models\Page;
-use App\Models\PageSection;
 use App\Models\Post;
 use Tests\TestCase;
 
@@ -37,22 +36,27 @@ class FormValuesTest extends TestCase
 
     public function test_page_values_have_the_keys_of_the_page_editor_island(): void
     {
-        $section = (new PageSection)->forceFill(['id' => 7, 'type' => 'rich', 'position' => 0, 'is_enabled' => true]);
-        $page = (new Page)->forceFill(['id' => 3, 'title' => 'T', 'slug' => 't', 'status' => 'draft'])->setRelation('sections', collect([$section]));
+        $page = (new Page)->forceFill(['id' => 3, 'title' => 'T', 'slug' => 't', 'status' => 'draft']);
 
         $values = FormValues::page($page, null);
         $this->assertSameKeys($this->interfaceKeys('pages/PageEditor', 'PageFormValues'), array_keys($values));
-        $this->assertSameKeys($this->interfaceKeys('pages/PageEditor', 'SectionFormValues'), array_keys($values['sections'][0]));
+        $this->assertArrayNotHasKey('sections', $values);
     }
 
     public function test_page_values_use_empty_text_for_missing_seo_fields_and_content(): void
     {
-        $section = (new PageSection)->forceFill(['id' => 7, 'type' => 'banner', 'position' => 0, 'is_enabled' => false, 'settings' => ['title' => 'Hi']]);
-        $page = (new Page)->forceFill(['id' => 3, 'title' => 'T', 'slug' => 't', 'status' => 'published'])->setRelation('sections', collect([$section]));
+        $page = (new Page)->forceFill(['id' => 3, 'title' => 'T', 'slug' => 't', 'status' => 'published']);
 
         $values = FormValues::page($page, 'home');
-        $this->assertSame(['', '', null, 'home'], [$values['seoTitle'], $values['seoDescription'], $values['imageUrl'], $values['role']]);
-        $this->assertSame(['id' => 7, 'type' => 'banner', 'enabled' => false, 'settings' => ['title' => 'Hi'], 'content' => ''], $values['sections'][0]);
+        $this->assertSame(['', '', null, 'home', ''], [$values['seoTitle'], $values['seoDescription'], $values['imageUrl'], $values['role'], $values['content']]);
+    }
+
+    public function test_page_values_return_the_stored_content_as_stored(): void
+    {
+        $content = '{"type":"sic-blocks","version":1,"blocks":[]}';
+        $page = (new Page)->forceFill(['id' => 3, 'title' => 'T', 'slug' => 't', 'status' => 'draft', 'content' => $content]);
+
+        $this->assertSame($content, FormValues::page($page, null)['content']);
     }
 
     public function test_post_values_format_instants_as_iso_strings(): void

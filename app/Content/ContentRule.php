@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Content;
 
+use App\Content\Blocks\DocumentContext;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -16,7 +17,10 @@ final class ContentRule implements ValidationRule
 {
     public bool $implicit = true;
 
-    public function __construct(private readonly bool $required) {}
+    public function __construct(
+        private readonly bool $required,
+        private readonly DocumentContext $context = DocumentContext::Post,
+    ) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
@@ -28,7 +32,7 @@ final class ContentRule implements ValidationRule
 
             return;
         }
-        $checked = Content::checkContent($value ?? '');
+        $checked = Content::checkContent($value ?? '', $this->context);
         if (! $checked['ok']) {
             $fail($checked['message']);
         } elseif ($this->required && Js::blank($checked['value'])) {

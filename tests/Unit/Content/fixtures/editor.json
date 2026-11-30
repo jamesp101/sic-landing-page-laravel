@@ -1118,5 +1118,89 @@
      "name": "image inline width",
      "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b900\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"width\":1200,\"height\":800}}]}",
      "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure data-block-id=\"b900\" data-block-type=\"image\" data-block-label=\"Image\"><img src=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\" alt=\"Campus\" width=\"1200\" height=\"800\" srcset=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.w640.webp 640w, /storage/posts/inline/0123456789abcdef0123456789abcdef.w960.webp 960w, /storage/posts/inline/0123456789abcdef0123456789abcdef.webp 1200w\" sizes=\"(min-width: 1200px) 1200px, 100vw\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl\"></figure></div>"
+ },
+ {
+  "name": "banner placeholder",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"banner\",\"props\":{\"eyebrow\":\"News & <b>\",\"title\":\"Apply \\\"now\\\"\",\"lead\":\"Open all year.\"}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-2xl border border-dashed border-border-strong bg-surface-alt p-6\" data-block-id=\"b1\" data-block-type=\"banner\" data-block-label=\"Banner\"><p class=\"text-xs font-semibold uppercase tracking-widest text-link\">News &amp; &lt;b&gt;</p><p class=\"mt-2 text-2xl font-bold text-foreground\">Apply &quot;now&quot;</p><p class=\"mt-2 text-sm text-muted-foreground\">Open all year.</p></div></div>"
+ },
+ {
+  "name": "banner placeholder defaults",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"banner\",\"props\":{}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-2xl border border-dashed border-border-strong bg-surface-alt p-6\" data-block-id=\"b1\" data-block-type=\"banner\" data-block-label=\"Banner\"><p class=\"text-xs font-semibold uppercase tracking-widest text-link\">Banner</p><p class=\"mt-2 text-2xl font-bold text-foreground\">Page title</p></div></div>"
+ },
+ {
+  "name": "banner placeholder department intro",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"banner\",\"props\":{\"eyebrow\":\" \",\"title\":\" \",\"lead\":\" \",\"departmentIntro\":true}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-2xl border border-dashed border-border-strong bg-surface-alt p-6\" data-block-id=\"b1\" data-block-type=\"banner\" data-block-label=\"Banner\"><p class=\"text-xs font-semibold uppercase tracking-widest text-link\">Banner</p><p class=\"mt-2 text-2xl font-bold text-foreground\">Page title</p><p class=\"mt-3 text-xs font-semibold text-muted-foreground\">Department intro: shows the Department name and description.</p></div></div>"
+ },
+ {
+  "name": "post list placeholder",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"post-list\",\"props\":{\"heading\":\"Campus <news> & \\\"events\\\"\",\"limit\":3}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-xl border border-dashed border-border bg-surface-alt p-6 text-center text-sm text-muted-foreground\" data-block-id=\"b1\" data-block-type=\"post-list\" data-block-label=\"Post list\"><p class=\"font-semibold\">Post list · 3 newest</p><p class=\"mt-1\">Campus &lt;news&gt; &amp; &quot;events&quot;</p></div></div>"
+ },
+ {
+  "name": "post list placeholder defaults",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"post-list\",\"props\":{}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-xl border border-dashed border-border bg-surface-alt p-6 text-center text-sm text-muted-foreground\" data-block-id=\"b1\" data-block-type=\"post-list\" data-block-label=\"Post list\"><p class=\"font-semibold\">Post list · 6 newest</p></div></div>"
+ },
+ {
+  "name": "download list placeholder",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"download-list\",\"props\":{\"heading\":\"Forms\",\"limit\":12}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-xl border border-dashed border-border bg-surface-alt p-6 text-center text-sm text-muted-foreground\" data-block-id=\"b1\" data-block-type=\"download-list\" data-block-label=\"Download list\"><p class=\"font-semibold\">Download list · 12 newest</p><p class=\"mt-1\">Forms</p></div></div>"
+ },
+ {
+  "name": "download list placeholder with a directory",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"download-list\",\"props\":{\"heading\":\"Forms\",\"limit\":12,\"directoryId\":7}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-xl border border-dashed border-border bg-surface-alt p-6 text-center text-sm text-muted-foreground\" data-block-id=\"b1\" data-block-type=\"download-list\" data-block-label=\"Download list\"><p class=\"font-semibold\">Download list · 12 newest</p><p class=\"mt-1\">Forms</p></div></div>"
+ },
+ {
+  "name": "download list placeholder blank heading",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"download-list\",\"props\":{\"heading\":\"   \"}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-xl border border-dashed border-border bg-surface-alt p-6 text-center text-sm text-muted-foreground\" data-block-id=\"b1\" data-block-type=\"download-list\" data-block-label=\"Download list\"><p class=\"font-semibold\">Download list · 6 newest</p></div></div>"
+ },
+ {
+  "name": "org chart placeholder",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"org-chart\",\"props\":{}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-xl border border-dashed border-border bg-surface-alt p-6 text-center text-sm text-muted-foreground\" data-block-id=\"b1\" data-block-type=\"org-chart\" data-block-label=\"Org chart\"><p class=\"font-semibold\">Org chart</p><p class=\"mt-1\">Leadership &amp; faculty</p></div></div>"
+ },
+ {
+  "name": "org chart placeholder with a heading",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"Our people\"}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-xl border border-dashed border-border bg-surface-alt p-6 text-center text-sm text-muted-foreground\" data-block-id=\"b1\" data-block-type=\"org-chart\" data-block-label=\"Org chart\"><p class=\"font-semibold\">Org chart</p><p class=\"mt-1\">Our people</p></div></div>"
+ },
+ {
+  "name": "department cards placeholder hostile heading",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"department-cards\",\"props\":{\"heading\":\"Our <b>schools</b> & \\\"more\\\"\"}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-xl border border-dashed border-border bg-surface-alt p-6 text-center text-sm text-muted-foreground\" data-block-id=\"b1\" data-block-type=\"department-cards\" data-block-label=\"Department cards\"><p class=\"font-semibold\">Department cards</p><p class=\"mt-1\">Our &lt;b&gt;schools&lt;/b&gt; &amp; &quot;more&quot;</p></div></div>"
+ },
+ {
+  "name": "department cards placeholder blank heading",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"department-cards\",\"props\":{\"heading\":\"   \"}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-xl border border-dashed border-border bg-surface-alt p-6 text-center text-sm text-muted-foreground\" data-block-id=\"b1\" data-block-type=\"department-cards\" data-block-label=\"Department cards\"><p class=\"font-semibold\">Department cards</p><p class=\"mt-1\">Our departments</p></div></div>"
+ },
+ {
+  "name": "department cards placeholder with chosen departments",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"department-cards\",\"props\":{\"heading\":\"\",\"departmentIds\":[2,1]}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-xl border border-dashed border-border bg-surface-alt p-6 text-center text-sm text-muted-foreground\" data-block-id=\"b1\" data-block-type=\"department-cards\" data-block-label=\"Department cards\"><p class=\"font-semibold\">Department cards</p><p class=\"mt-1\">Our departments</p></div></div>"
+ },
+ {
+  "name": "carousel placeholder",
+  "context": "page",
+  "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"c1\",\"type\":\"carousel\",\"props\":{}}]}",
+  "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div class=\"rounded-xl border border-dashed border-border bg-surface-alt p-6 text-center text-sm text-muted-foreground\" data-block-id=\"c1\" data-block-type=\"carousel\" data-block-label=\"Carousel\"><p class=\"font-semibold\">Carousel</p><p class=\"mt-1\">The slides of this page show here.</p></div></div>"
  }
 ]

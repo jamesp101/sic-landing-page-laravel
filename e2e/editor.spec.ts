@@ -396,14 +396,13 @@ test.describe('visual block editor (superadmin)', () => {
         // Leave without saving: the seeded post stays Markdown for the other tests.
     });
 
-    test('a Rich content section built from blocks renders on its page', async ({ page, browser }) => {
+    test('a Page document built from blocks renders on its page', async ({ page, browser }) => {
         const stamp = Date.now();
         const headline = `Section ${stamp}`;
         await page.goto('/admin/pages/create');
         await page.getByLabel('Page title').fill(`E2E blocks page ${stamp}`);
         await page.getByLabel('Status', { exact: true }).selectOption('published');
-        // Adding a Rich content section mounts its Block editor in its row at once.
-        await page.getByRole('button', { name: 'Rich content', exact: true }).click();
+        // The Page's one Block editor mounts on load.
         await editorReady(page);
         await page.getByRole('button', { name: /Hero intro/ }).click();
         await canvas(page).locator('[data-block-type="heading"]').click();
@@ -418,71 +417,15 @@ test.describe('visual block editor (superadmin)', () => {
         expect(await visitor.content()).not.toContain('sic-blocks"');
         await visitor.context().close();
 
-        // The edit screen shows the section's saved blocks on its canvas with no click, not a Markdown block.
+        // The edit screen shows the Page's saved blocks on its canvas with no click, not a Markdown block.
         await editorReady(page);
         await expect(canvas(page).getByRole('heading', { name: headline })).toBeVisible();
         await expect(canvas(page).locator('[data-block-type="markdown"]')).toHaveCount(0);
     });
 
-    test('two Rich content sections each keep their own Block editor', async ({ page }) => {
-        // Tall enough that both editors' Layers lists are on screen for the pointer drag.
-        await page.setViewportSize({ width: 1600, height: 2400 });
-        await page.goto('/admin/pages/create');
-        await page.getByRole('button', { name: 'Rich content', exact: true }).click();
-        await page.getByRole('button', { name: 'Rich content', exact: true }).click();
-
-        const editors = page.locator('[data-block-editor]');
-        const editor = (n: number) => page.getByRole('group', { name: `Content of section ${n}`, exact: true });
-        const layers = (n: number) => editor(n).locator('[data-layer-id]');
-        await expect(editors).toHaveCount(2);
-        for (const n of [1, 2]) await expect(editor(n).frameLocator('iframe').locator('#sic-root')).toBeAttached();
-
-        // Every id in the page editor is unique (palette headings, tabs and panels carry their editor's id).
-        const duplicates = await page.locator('form[data-unsaved-own]').evaluate((form) => {
-            const ids = [...form.querySelectorAll('[id]')].map((element) => element.id);
-            return ids.filter((id, index) => ids.indexOf(id) !== index);
-        });
-        expect(duplicates).toEqual([]);
-
-        await editor(1).getByRole('button', { name: 'Add Text', exact: true }).click();
-        await editor(2).getByRole('button', { name: 'Add Heading', exact: true }).click();
-        await editor(2).getByRole('button', { name: 'Add Text', exact: true }).click();
-        for (const n of [1, 2]) await editor(n).getByRole('tab', { name: 'Layers' }).click();
-        await expect(layers(1)).toHaveCount(1);
-        await expect(layers(2)).toHaveCount(2);
-
-        // A Layer dragged from one editor cannot drop into the other editor's Layers list.
-        const from = await layers(2).first().boundingBox();
-        const to = await editor(1).locator('[data-editor-layers]').boundingBox();
-        expect(from && to).toBeTruthy();
-        await page.mouse.move(from!.x + from!.width / 2, from!.y + from!.height / 2);
-        await page.mouse.down();
-        await page.mouse.move(from!.x + from!.width / 2, from!.y + from!.height / 2 + 8, { steps: 4 });
-        await page.mouse.move(to!.x + to!.width / 2, to!.y + to!.height / 2, { steps: 16 });
-        await page.mouse.up();
-        await expect(layers(1)).toHaveCount(1);
-        await expect(layers(2)).toHaveCount(2);
-
-        // Removing one section leaves the other editor's keyboard drag as it was: Enter selects, Space drags.
-        await page.getByRole('button', { name: 'Remove section 1 (Rich content)' }).click();
-        await expect(editors).toHaveCount(1);
-        const rows = layers(1);
-        await expect(rows.first()).toHaveAttribute('aria-label', /^Heading/);
-        await rows.first().focus();
-        await page.keyboard.press('Enter');
-        await expect(rows.first()).toHaveAttribute('aria-label', /, selected$/);
-        await rows.first().focus();
-        await page.keyboard.press('Space');
-        await page.keyboard.press('ArrowDown');
-        await page.keyboard.press('Space');
-        await expect(rows.first()).toHaveAttribute('aria-label', /^Text/);
-        await expect(rows.nth(1)).toHaveAttribute('aria-label', /^Heading/);
-        // Leave without saving.
-    });
-
     test('the editor spans the whole admin content area on a wide screen', async ({ page }) => {
         await page.setViewportSize({ width: 1920, height: 1000 });
-        // The one screen that mounts the editor on load (the page editor mounts it per section).
+        // The Post editor's full-width layout; the Page editor's one Block editor sits in its form (pages.spec.ts).
         for (const route of ['/admin/posts/create']) {
             await page.goto(route);
             await editorReady(page);
@@ -490,7 +433,8 @@ test.describe('visual block editor (superadmin)', () => {
                 .getByRole('toolbar', { name: 'Editor toolbar' })
                 .evaluate((bar) => {
                     const main = document.querySelector('main')!;
-                    const container = bar.closest('.p-6')!;
+                    // The editor screen's container (`Ui::EDITOR_SCREEN`).
+                    const container = bar.closest('.p-4')!;
                     const style = getComputedStyle(container);
                     return {
                         editor: bar.parentElement!.getBoundingClientRect().width,
@@ -520,11 +464,12 @@ test.describe('visual block editor (superadmin)', () => {
         await page.goto('/admin/posts/create');
         await editorReady(page);
         expect(await canvas(page).locator('#sic-root').evaluate(frameOf)).toEqual(postBody);
-        // A section's canvas is the one in its row of the page editor.
+        // A Page's canvas frames a run of flow Blocks as the public page frames it.
         await page.goto('/admin/pages/create');
-        await page.getByRole('button', { name: 'Rich content', exact: true }).click();
         await editorReady(page);
-        expect(await canvas(page).locator('#sic-root').evaluate(frameOf)).toEqual(section);
+        await add(page, 'Text').click();
+        const flow = canvas(page).locator('#sic-root section[data-content-section] > div').first();
+        expect(await flow.evaluate(frameOf)).toEqual(section);
     });
 
     test('rejects an invalid block document on the server', async ({ page }) => {

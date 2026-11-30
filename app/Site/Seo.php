@@ -2,7 +2,6 @@
 
 namespace App\Site;
 
-use App\Pages\SectionTypes;
 use App\Support\Site;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
@@ -195,21 +194,19 @@ final class Seo
     }
 
     /**
-     * One ItemList per Posts or Downloads section that lists something, in section order (`PageSections` section
-     * views, whose posts and downloads `heading` is always a string). Other types and empty lists add nothing.
+     * One ItemList per Post list or Download list Block that lists something, in page order: what the page's document
+     * noted while it rendered (`document.itemLists`, {@see PageDocument}).
      *
-     * @param  list<array<string, mixed>>  $sections
+     * @param  array{document: array{itemLists: list<array{kind: string, heading: string, items: list<array>}>}}  $view  a page view (`Pages::present`, `HomePage::read`, `DepartmentPages::read`)
      * @return list<array<string, mixed>>
      */
-    public static function sectionsItemLists(array $sections, string $site): array
+    public static function pageItemLists(array $view, string $site): array
     {
         $lists = [];
-        foreach ($sections as $section) {
-            if ($section['type'] === SectionTypes::POSTS && $section['posts'] !== []) {
-                $lists[] = self::postsItemList($section['posts'], $site, $section['heading']);
-            } elseif ($section['type'] === SectionTypes::DOWNLOADS && $section['files'] !== []) {
-                $lists[] = self::downloadsItemList($section['files'], $site, $section['heading']);
-            }
+        foreach ($view['document']['itemLists'] ?? [] as $list) {
+            $lists[] = $list['kind'] === 'posts'
+                ? self::postsItemList($list['items'], $site, $list['heading'])
+                : self::downloadsItemList($list['items'], $site, $list['heading']);
         }
 
         return $lists;
@@ -340,55 +337,13 @@ final class Seo
     }
 
     /**
-     * The plain text of the first Rich section that has any (its `searchText`), trimmed; `''` when none does. Not
-     * clamped: the page head clamps every description once (`metaDescription`).
-     *
-     * @param  list<array>  $sections  section views of `PageSections`
+     * SEO of a Page (`Pages` page view; `$department` is its Department summary, null on the Main site). Description:
+     * the Page's SEO description, else the plain text of its document, else a sentence from its title. Image: the
+     * Page's image, else the first Slide of its Carousel Block. A Draft (the admin preview) is noindex.
      */
-    public static function contentDescription(array $sections): string
+    public static function sitePageSeo(array $page, ?array $department): array
     {
-        foreach ($sections as $section) {
-            if ($section['type'] !== SectionTypes::RICH) {
-                continue;
-            }
-            $text = trim((string) ($section['searchText'] ?? ''));
-            if ($text !== '') {
-                return $text;
-            }
-        }
-
-        return '';
-    }
-
-    /**
-     * The first Slide image of the first Carousel that shows Slides; null when none does.
-     *
-     * @param  list<array>  $sections  section views of `PageSections`
-     */
-    public static function sectionImage(array $sections): ?string
-    {
-        foreach ($sections as $section) {
-            if ($section['type'] !== SectionTypes::CAROUSEL) {
-                continue;
-            }
-            $image = $section['slides'][0]['imageUrl'] ?? null;
-            if ($image !== null) {
-                return $image;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * SEO of a Page (`Pages` page view; `$department` is its Department summary, null on the Main site; `$sections`
-     * its section views). Description: the Page's SEO description, else the text of its first Rich section, else a
-     * sentence from its title. Image: the Page's image, else its first Carousel Slide. A Draft (the admin preview)
-     * is noindex.
-     */
-    public static function sitePageSeo(array $page, ?array $department, array $sections): array
-    {
-        $description = self::pageDescription($page, $sections);
+        $description = self::pageDescription($page);
         $owner = $department === null ? Site::SITE['name'] : $department['name'].', '.Site::SITE['name'];
         $crumbs = [['label' => 'Home', 'href' => '/']];
         if ($department !== null) {
@@ -400,7 +355,7 @@ final class Seo
             'title' => ($page['seoTitle'] ?? '') !== '' ? $page['seoTitle'] : $page['title'],
             'description' => $description !== '' ? $description : $page['title'].' at '.$owner.', Malaybalay City, Bukidnon.',
             'canonical' => $page['href'],
-            'image' => $page['imageUrl'] ?? self::sectionImage($sections),
+            'image' => $page['imageUrl'] ?? $page['slideImage'] ?? null,
             'imageAlt' => $page['title'],
             'noindex' => ! $page['isPublished'],
             'modifiedTime' => $page['updatedAt'],
@@ -409,15 +364,15 @@ final class Seo
     }
 
     /**
-     * The SEO of the home page or of a Department page (`$seo`) when a Page holds that role (`$sections` are its
-     * section views). The Page's SEO title replaces the default title. Description: the Page's SEO description, else
-     * the text of its first Rich section, else the role's. Image: the Page's image, else the role's, else its first
-     * Carousel Slide. The address, breadcrumbs and JSON-LD stay those of the role.
+     * The SEO of the home page or of a Department page (`$seo`) when a Page holds that role. The Page's SEO title
+     * replaces the default title. Description: the Page's SEO description, else the plain text of its document, else
+     * the role's. Image: the Page's image, else the role's, else the first Slide of its Carousel Block. The address,
+     * breadcrumbs and JSON-LD stay those of the role.
      */
-    public static function withPageSeo(array $seo, array $page, array $sections): array
+    public static function withPageSeo(array $seo, array $page): array
     {
-        $description = self::pageDescription($page, $sections);
-        $image = $page['imageUrl'] ?? $seo['image'] ?? self::sectionImage($sections);
+        $description = self::pageDescription($page);
+        $image = $page['imageUrl'] ?? $seo['image'] ?? $page['slideImage'] ?? null;
 
         return [
             ...$seo,
@@ -455,12 +410,15 @@ final class Seo
         return str_replace('<', '\\u003c', json_encode($item, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
     }
 
-    /** The Page's own SEO description, else the text of its first Rich section; `''` when neither has any. */
-    private static function pageDescription(array $page, array $sections): string
+    /**
+     * The Page's own SEO description, else the plain text of its document (`searchText`), trimmed; `''` when neither
+     * has any. Not clamped: the page head clamps every description once (`metaDescription`).
+     */
+    private static function pageDescription(array $page): string
     {
         $description = trim((string) $page['seoDescription']);
 
-        return $description !== '' ? $description : self::contentDescription($sections);
+        return $description !== '' ? $description : trim((string) ($page['searchText'] ?? ''));
     }
 
     private static function orgId(string $site): string

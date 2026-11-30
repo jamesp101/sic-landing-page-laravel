@@ -16,9 +16,9 @@ class HomeController extends Controller
         $site = Seo::siteUrl(Seo::context($request));
         $seo = Seo::homePageSeo($site);
         if ($data['page'] !== null) {
-            $seo = Seo::withPageSeo($seo, $data['page'], $data['sections']);
+            $seo = Seo::withPageSeo($seo, $data['page']);
         }
-        $seo = Seo::withJsonLd($seo, Seo::sectionsItemLists($data['sections'], $site));
+        $seo = Seo::withJsonLd($seo, Seo::pageItemLists($data, $site));
 
         return view('site.pages.show', [...$data, 'seo' => $seo]);
     }

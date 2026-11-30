@@ -1,10 +1,11 @@
-{{-- `nodes`: list of member nodes (id, name, role, imageUrl, imageSmallUrl?, children). `root`: internal, true only for the outermost list. --}}
-@props(['nodes', 'root' => true])
+{{-- `nodes`: list of member nodes (id, name, role, imageUrl, imageSmallUrl?, children). `root`: internal, true only for the outermost list.
+     `styles`: false leaves the chart's rules out, for a chart rendered on its own after the one that printed them (App\Content\Blocks\Types\OrgChartBlock). --}}
+@props(['nodes', 'root' => true, 'styles' => true])
 @php
     $thumb = \App\Storage\Variants::THUMB_WIDTH;
     $portraitMax = 480; // IMAGE_TARGETS.portrait.maxWidth
 @endphp
-@if ($root)
+@if ($root && $styles)
     {{-- Once per render: a Page with several Org charts prints the rules once. --}}
     @once
     <style nonce="{{ Vite::cspNonce() }}">

@@ -5,7 +5,7 @@ namespace App\Site;
 use App\Models\Department;
 use App\Models\Member;
 use App\OrgChart\OrgTree;
-use App\Pages\SectionTypes;
+use App\Pages\DefaultLayouts;
 use App\Storage\Storage;
 use App\Storage\Variants;
 
@@ -23,11 +23,12 @@ final class DepartmentPages
 
     /**
      * A Department's page at `/departments/{slug}`: its landing Page while that is Published, else the default
-     * sections. `page` is null for the default layout. `members` (the Org chart) and `image` (the first Slide) feed
-     * the page SEO whichever sections the page shows. The Department is looked up first, so an unknown slug costs
-     * one query.
+     * Department document ({@see DefaultLayouts::department()}). `page` is null for the default layout. `members` (the
+     * Org chart: as the page's first Org chart Block printed it, else read here) and `image` (the first Slide its
+     * Carousel Block shows) feed the page SEO whatever the page shows. The Department is looked up first, so an
+     * unknown slug costs one query.
      *
-     * @return array{page: ?array, department: array, sections: list<array>, needsHeading: bool, heading: string, layout: array, members: array, image: ?string}|null
+     * @return array{page: ?array, department: array, document: array, needsHeading: bool, heading: string, layout: array, members: array, image: ?string}|null
      */
     public static function read(string $slug): ?array
     {
@@ -39,30 +40,31 @@ final class DepartmentPages
             ? null
             : Pages::published()->where('department_id', $row->id)->find($row->landing_page_id);
         if ($landing) {
-            $view = Pages::present($landing, PageSections::defaultTitle(self::summary($row)));
+            $view = Pages::present($landing, Pages::defaultTitle(self::summary($row)));
+            $image = $view['page']['slideImage'];
         } else {
             $layout = SiteLayout::read();
             $department = self::summary($row);
-            $view = ['page' => null, 'department' => $department, ...PageSections::defaults($department, $layout), 'heading' => $department['name'], 'layout' => $layout];
+            $heading = Pages::defaultTitle($department);
+            $default = PageDocument::fromContent(DefaultLayouts::department(), $heading, $department, $layout);
+            $view = [
+                'page' => null,
+                'department' => $department,
+                'document' => $default['document'],
+                'needsHeading' => $default['needsHeading'],
+                'heading' => $heading,
+                'layout' => $layout,
+                'members' => $default['members'],
+            ];
+            $image = $default['slideImage'];
         }
 
-        $members = null;
-        $image = null;
-        foreach ($view['sections'] as $section) {
-            if ($section['type'] === SectionTypes::ORG_CHART) {
-                $members ??= $section['members'];
-            }
-            if ($section['type'] === SectionTypes::CAROUSEL) {
-                $image ??= $section['slides'][0]['imageUrl'] ?? null;
-            }
-        }
-
-        return [...$view, 'members' => $members ?? self::orgChart($row->id), 'image' => $image];
+        return [...$view, 'members' => $view['members'] ?? self::orgChart($row->id), 'image' => $image];
     }
 
     /**
      * A Department's Org chart: Member nodes nested under their Manager, with image URLs resolved. Public: the
-     * Department page and a Page's Org chart section both read it.
+     * Department page and a Page's Org chart Block (through `PageReads`) both read it.
      */
     public static function orgChart(int $departmentId): array
     {

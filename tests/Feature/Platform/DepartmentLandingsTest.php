@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Setting;
 use App\Pages\LandingPages;
 use App\Pages\PageRoles;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Site\SeedsSite;
@@ -73,10 +74,31 @@ class DepartmentLandingsTest extends TestCase
         $this->assertNull($this->cba->fresh()->landing_page_id);
     }
 
-    public function test_it_fails_without_the_pages_tables(): void
+    public function test_it_no_longer_needs_the_page_sections_table(): void
     {
+        $this->cutoverDone();
         Schema::drop('page_sections');
 
+        $this->artisan('sic:department-landings')->expectsOutputToContain('3 created')->assertSuccessful();
+    }
+
+    public function test_it_fails_without_the_page_document_column(): void
+    {
+        $this->cutoverDone();
+        Schema::table('pages', fn (Blueprint $table) => $table->dropColumn('content'));
+
         $this->artisan('sic:department-landings')->expectsOutputToContain('run `php artisan migrate` first')->assertFailed();
+        $this->assertSame(0, Page::query()->count());
+    }
+
+    public function test_the_landing_pages_it_seeds_hold_the_default_document(): void
+    {
+        $this->cutoverDone();
+
+        $this->artisan('sic:department-landings')->assertSuccessful();
+
+        $landing = Page::query()->findOrFail($this->nursing->fresh()->landing_page_id);
+        $this->assertSame(['carousel', 'banner', 'org-chart', 'post-list'], array_column(json_decode((string) $landing->content, true)['blocks'], 'type'));
+        $this->assertSame(0, $landing->sections()->count());
     }
 }

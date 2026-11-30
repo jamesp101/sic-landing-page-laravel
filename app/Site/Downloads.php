@@ -76,23 +76,41 @@ final class Downloads
     }
 
     /**
-     * The newest Downloads, of one Department or (null) of the whole site: a Page's Downloads list section.
+     * The newest Downloads, of one Department or (null) of the whole site, optionally only those in the Directory
+     * named `$directory` (as the `/downloads` page's `directory` filter matches it): a Page's Download list Block.
      *
      * @return list<array>
      */
-    public static function newest(int $limit, ?int $departmentId = null): array
+    public static function newest(int $limit, ?int $departmentId = null, ?string $directory = null): array
     {
-        return self::listDownloads(null, $departmentId, $limit);
+        return self::listDownloads(null, $departmentId, $limit, $directory);
+    }
+
+    /**
+     * The Download Directories stored for exactly one scope (`$departmentId` null: the Main site's own), by id.
+     *
+     * @return array<int, string>
+     */
+    public static function scopeDirectories(?int $departmentId): array
+    {
+        return DownloadDirectory::query()
+            ->when($departmentId === null, fn (Builder $q) => $q->whereNull('department_id'), fn (Builder $q) => $q->where('department_id', $departmentId))
+            ->orderBy('id')
+            ->pluck('name', 'id')
+            ->all();
     }
 
     /** @return list<array> */
-    private static function listDownloads(?string $search, ?int $departmentId, ?int $limit = null): array
+    private static function listDownloads(?string $search, ?int $departmentId, ?int $limit = null, ?string $directory = null): array
     {
         $query = Download::query()
             ->select(['id', 'file_name', 'file_path', 'file_size', 'tags', 'directory', 'created_at', 'department_id'])
             ->with('department:id,name,slug');
         if ($departmentId) {
             $query->where('department_id', $departmentId);
+        }
+        if ($directory !== null) {
+            $query->where(DownloadRules::directoryWhere($directory));
         }
         $search = trim((string) $search);
         if ($search !== '') {

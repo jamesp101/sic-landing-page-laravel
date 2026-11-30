@@ -1,4 +1,5 @@
-{{-- The newest Posts. Main site: always shown, with an empty state. Department: left out while it has no Posts. --}}
+{{-- Printed by the Post list Block (App\Content\Blocks\Types\PostListBlock, through App\Site\PageReads): the newest Posts.
+     Main site: always shown, with an empty state. Department: left out while it has no Posts. Only prints. --}}
 @props(['section'])
 @php
     $headingId = 'section-'.$section['key'].'-heading';

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Platform;
 
+use App\Content\Blocks\DocumentContext;
 use App\Content\Content;
 use App\Models\Department;
 use App\Models\HeroSection;
@@ -41,10 +42,16 @@ class SeedTest extends TestCase
         $this->assertNull(Setting::where('key', 'welcome_hero_content')->value('value'));
         $home = Page::findOrFail(PageRoles::homePageId());
         $mainHeroes = count(array_filter(DemoData::HERO_SECTIONS, fn (array $hero): bool => $hero['department'] === null));
-        $this->assertSame(1 + $mainHeroes, $home->sections()->where('type', 'rich')->count());
-        $this->assertSame(DemoData::WELCOME_HERO, $home->sections()->where('type', 'rich')->firstOrFail()->content);
+        // Each Page holds a Block document: the Welcome hero and the Hero sections are its Markdown Blocks.
+        $blocks = json_decode((string) $home->content, true, 512, JSON_THROW_ON_ERROR)['blocks'];
+        $markdown = array_values(array_filter($blocks, fn (array $block): bool => $block['type'] === 'markdown'));
+        $this->assertSame(1 + $mainHeroes, count($markdown));
+        $this->assertSame(DemoData::WELCOME_HERO, $markdown[0]['props']['source']);
+        $this->assertSame(['carousel', 'markdown'], array_column(array_slice($blocks, 0, 2), 'type'));
         $this->assertSame(count(DemoData::DEPARTMENTS), Department::whereNotNull('landing_page_id')->count());
-        $this->assertSame(1 + count(DemoData::DEPARTMENTS), Page::where('status', Page::PUBLISHED)->count());
+        $this->assertSame(1 + count(DemoData::DEPARTMENTS), Page::where('status', Page::PUBLISHED)->whereNotNull('content')->count());
+        $this->assertSame(0, PageSection::count());
+        $this->assertTrue(Setting::where('key', 'page_documents_done')->exists());
     }
 
     public function test_users_get_their_role_department_and_a_working_password(): void
@@ -138,15 +145,27 @@ class SeedTest extends TestCase
         $post = Post::firstOrFail();
         $updatedAt = '2020-01-02 03:04:05';
         DB::table('posts')->where('id', $post->id)->update(['search_text' => 'stale', 'updated_at' => $updatedAt]);
-        DB::table('page_sections')->update(['search_text' => '']);
+        $page = Page::firstOrFail();
+        DB::table('pages')->where('id', $page->id)->update(['search_text' => 'stale', 'updated_at' => $updatedAt]);
 
-        $this->artisan('sic:backfill-search')->expectsOutputToContain('posts: 1 of '.Post::count().' updated.')->assertSuccessful();
+        // Posts and Pages only: the old `page_sections` rows are no longer read.
+        $this->artisan('sic:backfill-search')
+            ->expectsOutputToContain('posts: 1 of '.Post::count().' updated.')
+            ->expectsOutputToContain('pages: 1 of '.Page::count().' updated.')
+            ->doesntExpectOutputToContain('page sections')
+            ->assertSuccessful();
 
         $fresh = DB::table('posts')->where('id', $post->id)->first();
         $this->assertSame(Content::forStorage($post->content)->searchText, $fresh->search_text);
         $this->assertSame($updatedAt, $fresh->updated_at);
-        $this->assertNotSame('', PageSection::where('type', 'rich')->firstOrFail()->search_text);
+        // A Page's document is read in the `page` context.
+        $freshPage = DB::table('pages')->where('id', $page->id)->first();
+        $this->assertSame(Content::forStorage((string) $page->content, DocumentContext::Page)->searchText, $freshPage->search_text);
+        $this->assertSame($updatedAt, $freshPage->updated_at);
 
-        $this->artisan('sic:backfill-search')->expectsOutputToContain('posts: 0 of')->assertSuccessful();
+        $this->artisan('sic:backfill-search')
+            ->expectsOutputToContain('posts: 0 of')
+            ->expectsOutputToContain('pages: 0 of')
+            ->assertSuccessful();
     }
 }

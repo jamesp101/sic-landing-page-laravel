@@ -23,6 +23,9 @@ final class Ui
     /** Page container: pages that host the block editor. No width cap, so the canvas gets the whole content area. */
     public const EDITOR_PAGE = 'w-full space-y-6 p-6';
 
+    /** A screen that is one editor (`x-admin.editor-page bare`): its island fills the height left below the header. */
+    public const EDITOR_SCREEN = 'w-full p-4';
+
     public const ICON_LINK = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 ease-out hover:bg-accent hover:text-accent-foreground';
 
     public const TH = 'px-4 py-3 text-xs font-bold tracking-wide whitespace-nowrap text-muted-foreground uppercase';
