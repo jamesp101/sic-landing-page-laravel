@@ -57,6 +57,9 @@
     import { ariaKeys, displayKeys, resolveKey, SHORTCUTS } from './keymap';
     import { claimKeyboardDragTrigger } from '../shared/keyboard-drag-trigger';
     import { SLIDE_DESIGNER_SELECTOR, SLIDES_OVERLAY_SELECTOR } from '../shared/undo-keys';
+    import { motion } from '../shared/motion';
+    import { fade, fly, scale as grow, slide } from 'svelte/transition';
+    import { cubicOut } from 'svelte/easing';
 
     let {
         value = $bindable(''),
@@ -774,6 +777,7 @@
         {#if showIssues && issues.length > 0}
             <div
                 id={`${id}-issues`}
+                transition:slide={{ duration: motion(160), easing: cubicOut }}
                 class="max-h-36 overflow-y-auto border-b border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
             >
                 <ul class="space-y-1">
@@ -799,6 +803,7 @@
 
         {#if hasLegacy}
             <div
+                transition:slide={{ duration: motion(160), easing: cubicOut }}
                 class="flex flex-wrap items-center gap-2 border-b border-gold-500/30 bg-gold-500/10 px-3 py-2 text-xs text-foreground"
             >
                 <p class="min-w-0 flex-1">
@@ -820,6 +825,7 @@
             {#if leftOpen && !previewing}
                 <div
                     role="group"
+                    transition:fly={{ x: -16, duration: motion(180), easing: cubicOut }}
                     class="flex max-h-56 shrink-0 flex-col border-b border-border bg-surface lg:max-h-none lg:w-56 lg:border-r lg:border-b-0"
                     aria-label="Elements and layers"
                 >
@@ -888,7 +894,11 @@
             <!-- Center: the document's header (its title), then the canvas -->
             <div class="flex min-h-72 min-w-0 flex-1 flex-col">
                 {#if header && !previewing}
-                    <div class="shrink-0 border-b border-border bg-surface px-4 py-3" data-editor-header>
+                    <div
+                        class="shrink-0 border-b border-border bg-surface px-4 py-3"
+                        transition:slide={{ duration: motion(160), easing: cubicOut }}
+                        data-editor-header
+                    >
                         {@render header()}
                     </div>
                 {/if}
@@ -916,8 +926,12 @@
                     </div>
 
                     {#if blocks.length === 0 && !previewing}
-                        <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
+                        <div
+                            class="pointer-events-none absolute inset-0 flex items-center justify-center p-4"
+                            transition:fade={{ duration: motion(150) }}
+                        >
                             <div
+                                in:grow={{ start: 0.96, duration: motion(200), easing: cubicOut }}
                                 class="pointer-events-auto w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-brand-lg"
                                 data-editor-empty
                             >
@@ -1004,7 +1018,7 @@
                         role="tabpanel"
                         aria-labelledby={`${id}-tab-details`}
                         hidden={rightTab !== 'details'}
-                        class="min-h-0 flex-1 overflow-y-auto p-3"
+                        class="min-h-0 flex-1 overflow-y-auto p-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-right-2 motion-safe:animation-duration-200"
                         data-editor-details
                     >
                         {@render details()}
@@ -1015,15 +1029,20 @@
                     role={details ? 'tabpanel' : undefined}
                     aria-labelledby={details ? `${id}-tab-element` : undefined}
                     hidden={rightTab !== 'element'}
-                    class="min-h-0 flex-1 overflow-y-auto p-3"
+                    class="min-h-0 flex-1 overflow-y-auto p-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-right-2 motion-safe:animation-duration-200"
                     data-inspector-element
                 >
-                    <Inspector
-                        block={selected?.block ?? null}
-                        onupdate={(blockId, patch) => session.setProps(blockId, patch)}
-                        onconvert={convertMarkdownBlocks}
-                        idPrefix={id}
-                    />
+                    <!-- A new selection fades its settings in. -->
+                    {#key selectedId}
+                        <div in:fly={{ y: 4, duration: motion(150), easing: cubicOut }}>
+                            <Inspector
+                                block={selected?.block ?? null}
+                                onupdate={(blockId, patch) => session.setProps(blockId, patch)}
+                                onconvert={convertMarkdownBlocks}
+                                idPrefix={id}
+                            />
+                        </div>
+                    {/key}
                 </div>
             </div>
         </div>

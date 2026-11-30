@@ -18,7 +18,9 @@
         X,
     } from '@lucide/svelte';
     import { onMount, tick, untrack } from 'svelte';
-    import { fade } from 'svelte/transition';
+    import { fade, scale } from 'svelte/transition';
+    import { cubicOut } from 'svelte/easing';
+    import { motion } from '../shared/motion';
     import { focusScope } from '@/components/ui/dialog/focus-scope';
     import { toast } from 'svelte-sonner';
     import ConfirmDialog from '../ConfirmDialog.svelte';
@@ -440,8 +442,9 @@
     <!-- The Slide designer of the Page's Carousel Blocks, over the editor. Escape stays the designer's (it deselects
          a Layer), so only Close leaves; focus moves in and goes back to what opened it. -->
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="fixed inset-0 bg-black/50" aria-hidden="true"></div>
+        <div class="fixed inset-0 bg-black/50" aria-hidden="true" transition:fade={{ duration: motion(150) }}></div>
         <div
+            transition:scale={{ start: 0.97, duration: motion(180), easing: cubicOut }}
             role="dialog"
             aria-modal="true"
             aria-labelledby="slides-title"
@@ -501,7 +504,7 @@
         tabindex="-1"
         data-page-view
         class="fixed inset-0 z-50 flex flex-col bg-surface-alt"
-        transition:fade={{ duration: 150 }}
+        transition:fade={{ duration: motion(150) }}
         use:focusScope
         onkeydown={(event) => {
             if (event.key === 'Escape') viewing = false;
@@ -553,7 +556,7 @@
             {#if viewLoading}
                 <div
                     class="pointer-events-none absolute inset-0 flex items-center justify-center bg-surface-alt/60"
-                    transition:fade={{ duration: 120 }}
+                    transition:fade={{ duration: motion(120) }}
                 >
                     <Loader2 class="h-6 w-6 text-muted-foreground motion-safe:animate-spin" aria-hidden="true" />
                     <span class="sr-only">Loading the page…</span>

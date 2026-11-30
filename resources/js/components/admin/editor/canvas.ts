@@ -37,9 +37,12 @@ export interface CanvasHost {
 const EDITOR_CSS = `
 html{scroll-behavior:auto}
 body{min-height:100vh;margin:0}
-[data-block-id]{position:relative}
+[data-block-id]{position:relative;outline:2px solid transparent;outline-offset:6px;transition:outline-color .15s ease-out,outline-offset .15s ease-out,opacity .15s ease-out}
 [data-block-id][data-hover]:not([data-selected]){outline:1px dashed var(--ring);outline-offset:2px}
 [data-block-id][data-selected]{outline:2px solid var(--ring);outline-offset:2px}
+[data-entered]{animation:sic-enter .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sic-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){[data-block-id]{transition:none}[data-entered]{animation:none}}
 [data-block-id][data-drop-target]{outline:2px dashed var(--gold-500);outline-offset:2px;background-image:linear-gradient(color-mix(in srgb,var(--gold-500) 8%,transparent),color-mix(in srgb,var(--gold-500) 8%,transparent))}
 [data-block-id][data-dragging]{opacity:.35}
 [data-empty]{min-height:4.5rem;border:1px dashed var(--border-strong);border-radius:.75rem;align-items:center;justify-content:center}
@@ -307,7 +310,23 @@ export class CanvasController {
         const top = scroller?.scrollTop ?? 0;
         this.#root.innerHTML = html;
         if (scroller) scroller.scrollTop = top;
+        this.#markEntered();
         this.#applySelection();
+    }
+
+    /** Block ids the canvas has shown; null until the first render, whose blocks are not "new". */
+    #shown: Set<string> | null = null;
+
+    /** Blocks that were not on the canvas before (added, pasted, duplicated) fade in once (`data-entered`). */
+    #markEntered(): void {
+        const blocks = this.#root?.querySelectorAll<HTMLElement>('[data-block-id]') ?? [];
+        const ids = new Set<string>();
+        for (const block of blocks) {
+            const id = block.dataset.blockId ?? '';
+            ids.add(id);
+            if (this.#shown && !this.#shown.has(id)) block.setAttribute('data-entered', '');
+        }
+        this.#shown = ids;
     }
 
     setSelected(id: string | null): void {
