@@ -7,7 +7,11 @@ use App\Content\Blocks\DocumentContext;
 use App\Content\Content;
 use App\Models\Department;
 use App\Models\Page;
+use App\Models\Setting;
 use App\Support\RequestError;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -64,6 +68,51 @@ final class RootPages
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
+    }
+
+    /** Settings key the Pages cutover (`sic:pages-cutover`) records once it ran. */
+    private const CUTOVER_KEY = 'pages_cutover_done';
+
+    /**
+     * Whether a scope has no root page: no Page holds the Home role, or a Department has no landing Page. Two cheap
+     * queries; false while the Pages tables are missing.
+     */
+    public static function missing(): bool
+    {
+        if (! Schema::hasTable('pages') || ! Schema::hasColumn('departments', 'landing_page_id')) {
+            return false;
+        }
+        $home = PageRoles::homePageId();
+
+        return $home === null
+            || ! Page::query()->whereKey($home)->whereNull('department_id')->exists()
+            || Department::query()->whereNull('landing_page_id')->exists();
+    }
+
+    /**
+     * Gives every scope its root page, wherever one is missing: the Main site a Home Page, every Department its
+     * landing Page. Before the first one is made, the Pages cutover runs if it never did, so old hero content is
+     * copied into the new Pages instead of being left behind. Called on deploy (`sic:root-pages`), when a
+     * Department is created, and when the admin Pages screen opens; it does nothing while every root page exists.
+     *
+     * @return array{home: bool, landings: int, cutover: bool}
+     */
+    public static function ensure(): array
+    {
+        if (! self::missing()) {
+            return ['home' => false, 'landings' => 0, 'cutover' => false];
+        }
+        $cutover = false;
+        if (Schema::hasTable('page_sections') && ! Setting::query()->where('key', self::CUTOVER_KEY)->exists()) {
+            Artisan::call('sic:pages-cutover');
+            $cutover = true;
+        }
+
+        return DB::transaction(fn (): array => [
+            'home' => self::ensureHome() !== null,
+            'landings' => LandingPages::backfill(),
+            'cutover' => $cutover,
+        ]);
     }
 
     /**

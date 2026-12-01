@@ -2,25 +2,20 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Setting;
-use App\Pages\LandingPages;
 use App\Pages\RootPages;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Gives every scope its root page ({@see RootPages}): the Main site a Home Page and every Department a landing Page,
- * where one is missing. Runs on every deploy after `sic:pages-cutover`, which fills them from the old hero content
- * first; once every scope has one it changes nothing.
+ * Gives every scope its root page ({@see RootPages::ensure()}): the Main site a Home Page and every Department a
+ * landing Page, where one is missing, running the Pages cutover first if it never ran. Runs on every deploy; once every
+ * scope has one it changes nothing.
  */
 class RootPagesCommand extends Command
 {
     protected $signature = 'sic:root-pages';
 
     protected $description = 'Give the Main site and every Department its root page where one is missing';
-
-    private const CUTOVER_KEY = 'pages_cutover_done';
 
     public function handle(): int
     {
@@ -29,14 +24,14 @@ class RootPagesCommand extends Command
 
             return self::FAILURE;
         }
-        if (! Setting::query()->where('key', self::CUTOVER_KEY)->exists()) {
-            $this->info('Root pages: waiting for the Pages cutover (`php artisan sic:pages-cutover`).');
 
-            return self::SUCCESS;
-        }
-
-        [$home, $landings] = DB::transaction(fn (): array => [RootPages::ensureHome() !== null, LandingPages::backfill()]);
-        $this->info(sprintf('Root pages: home page %s, %d department page(s) created.', $home ? 'created' : 'kept', $landings));
+        $made = RootPages::ensure();
+        $this->info(sprintf(
+            'Root pages: home page %s, %d department page(s) created%s.',
+            $made['home'] ? 'created' : 'kept',
+            $made['landings'],
+            $made['cutover'] ? ' (after the Pages cutover)' : '',
+        ));
 
         return self::SUCCESS;
     }

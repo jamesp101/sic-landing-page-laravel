@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Models\Setting;
 use App\Pages\DefaultLayouts;
 use App\Pages\PageRoles;
+use App\Pages\RootPages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Site\SeedsSite;
 use Tests\TestCase;
@@ -23,11 +24,33 @@ class RootPagesTest extends TestCase
         Setting::query()->create(['key' => 'pages_cutover_done', 'value' => now()->toISOString()]);
     }
 
-    public function test_it_waits_for_the_pages_cutover(): void
+    public function test_it_runs_the_pages_cutover_first_when_it_never_ran(): void
     {
-        $this->artisan('sic:root-pages')->expectsOutputToContain('waiting for the Pages cutover')->assertSuccessful();
+        $cit = $this->makeDepartment('College of IT', 'cit');
 
-        $this->assertSame(0, Page::query()->count());
+        $this->artisan('sic:root-pages')->expectsOutputToContain('(after the Pages cutover)')->assertSuccessful();
+
+        $this->assertTrue(Setting::query()->where('key', 'pages_cutover_done')->exists());
+        $this->assertNotNull(PageRoles::homePageId());
+        $this->assertNotNull($cit->fresh()->landing_page_id);
+    }
+
+    public function test_opening_the_pages_screen_creates_missing_root_pages(): void
+    {
+        $cit = $this->makeDepartment('College of IT', 'cit');
+        $this->cutoverDone();
+        $this->assertTrue(RootPages::missing());
+
+        $this->actingAsSuperadmin();
+        $this->get('/admin/pages')->assertOk()->assertSee('data-root-pages', false);
+
+        $this->assertFalse(RootPages::missing());
+        $this->assertNotNull(PageRoles::homePageId());
+        $this->assertNotNull($cit->fresh()->landing_page_id);
+        // Nothing more is made on the next visit.
+        $count = Page::query()->count();
+        $this->get('/admin/pages')->assertOk();
+        $this->assertSame($count, Page::query()->count());
     }
 
     public function test_it_creates_a_missing_home_page_and_department_pages_once(): void
