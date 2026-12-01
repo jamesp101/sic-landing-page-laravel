@@ -26,18 +26,4 @@ class MailMessagesTest extends TestCase
         $this->assertSame('old@example.com', $mail['to']);
         $this->assertStringContainsString('new@example.com', $mail['text']);
     }
-
-    public function test_it_builds_the_contact_mail_with_a_reply_to_that_cannot_break_out_of_the_display_name(): void
-    {
-        $mail = MailMessages::contactMessage('office@sic.test', [
-            'name' => 'A"<na>',
-            'email' => 'ana@example.com',
-            'subject' => 'Hello',
-            'message' => 'A message.',
-        ]);
-        $this->assertSame('office@sic.test', $mail['to']);
-        $this->assertSame('Ana <ana@example.com>', $mail['replyTo']);
-        $this->assertSame('[Website contact] Hello', $mail['subject']);
-        $this->assertSame("From: A\"<na> <ana@example.com>\nSubject: Hello\n\nA message.\n", $mail['text']);
-    }
 }

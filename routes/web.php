@@ -2,7 +2,6 @@
 
 // Public site. Controllers: App\Http\Controllers\Site\*.
 use App\Http\Controllers\CsrfTokenController;
-use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\DepartmentController;
 use App\Http\Controllers\Site\DownloadsController;
 use App\Http\Controllers\Site\FeedController;
@@ -16,10 +15,6 @@ Route::get('/departments/{slug}', [DepartmentController::class, '__invoke'])->na
 Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
 Route::get('/posts/{slug}', [PostController::class, 'show'])->name('posts.show');
 Route::get('/downloads', [DownloadsController::class, '__invoke'])->name('downloads');
-Route::get('/contact', [ContactController::class, '__invoke'])->name('contact');
-// No-JS path of the contact form: a plain form POST. Cached public HTML carries no CSRF token, so the request
-// passes the forgery check only as a same-origin browser submit (`Sec-Fetch-Site: same-origin`).
-Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
 // 404 outside the local environment.
 Route::get('/styleguide', [StyleguideController::class, '__invoke'])->name('styleguide');
 // Public pages are cached without a token; forms on them fetch one here (resources/js/lib/csrf.ts).

@@ -21,7 +21,7 @@
         { "path": "/api/auth/session", "publicPage": false, "private": true, "asset": false },
         { "path": "/api", "publicPage": true, "private": false, "asset": false },
         { "path": "/_actions", "publicPage": false, "private": true, "asset": false },
-        { "path": "/_actions/contact.send", "publicPage": false, "private": true, "asset": false },
+        { "path": "/_actions/auth.login", "publicPage": false, "private": true, "asset": false },
         { "path": "/_actions/pages.preview", "publicPage": false, "private": true, "asset": false },
         { "path": "/login", "publicPage": false, "private": true, "asset": false },
         { "path": "/login/x", "publicPage": true, "private": false, "asset": false },

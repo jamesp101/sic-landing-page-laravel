@@ -271,7 +271,6 @@ export const PAGE_SUGGESTIONS: LinkSuggestion[] = [
     { group: 'Pages', label: 'Events', url: '/posts?type=event' },
     { group: 'Pages', label: 'Announcements', url: '/posts?type=announcement' },
     { group: 'Pages', label: 'Downloads', url: '/downloads' },
-    { group: 'Pages', label: 'Contact', url: '/contact' },
 ];
 
 /** Path of an internal URL without query or hash and without a trailing slash (except the root). */

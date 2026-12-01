@@ -105,7 +105,6 @@ final class NavTree
         ['group' => 'Pages', 'label' => 'Events', 'url' => '/posts?type=event'],
         ['group' => 'Pages', 'label' => 'Announcements', 'url' => '/posts?type=announcement'],
         ['group' => 'Pages', 'label' => 'Downloads', 'url' => '/downloads'],
-        ['group' => 'Pages', 'label' => 'Contact', 'url' => '/contact'],
     ];
 
     public const KIND_LABEL = [

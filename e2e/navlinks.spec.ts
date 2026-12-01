@@ -196,7 +196,12 @@ test.describe('as superadmin', () => {
         for (const group of ['Pages', 'Departments'])
             await expect(list.getByRole('group', { name: group, exact: true })).toBeVisible();
         await expect(list.getByRole('option', { name: /Departments menu \(auto\)/ })).toBeVisible();
-        await expect(list.getByRole('option', { name: /Contact\s+\/contact/ })).toBeVisible();
+        // The Contact page is an ordinary Page (`sic:contact-page`): offered under "Site pages".
+        await expect(
+            list
+                .getByRole('group', { name: 'Site pages', exact: true })
+                .getByRole('option', { name: /Contact & Admissions\s+\/contact/ }),
+        ).toBeVisible();
 
         // Typing filters by label and by URL. Other specs create Department Pages while this one runs, so the
         // Department addresses are counted in their own group instead of across the whole list.

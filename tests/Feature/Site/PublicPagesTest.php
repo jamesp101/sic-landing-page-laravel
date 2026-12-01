@@ -36,7 +36,7 @@ class PublicPagesTest extends TestCase
 
     public function test_every_public_url_answers_200_with_seeded_rows(): void
     {
-        foreach (['/', '/posts', '/posts/post-1', '/posts/post-2', '/departments/cit', '/downloads', '/contact'] as $url) {
+        foreach (['/', '/posts', '/posts/post-1', '/posts/post-2', '/departments/cit', '/downloads'] as $url) {
             $this->get($url)->assertOk();
         }
     }
@@ -112,7 +112,7 @@ class PublicPagesTest extends TestCase
         $response = $this->get('/sitemap.xml')->assertOk();
         $this->assertSame('application/xml; charset=utf-8', $response->headers->get('Content-Type'));
         $body = $response->getContent();
-        foreach (['/', '/posts', '/downloads', '/contact', '/departments/cit', '/departments/cba', '/posts/post-14'] as $path) {
+        foreach (['/', '/posts', '/downloads', '/departments/cit', '/departments/cba', '/posts/post-14'] as $path) {
             $this->assertStringContainsString('<loc>'.rtrim((string) config('sic.site_url'), '/').$path.'</loc>', $body);
         }
         $this->assertStringContainsString('<lastmod>2026-01-14T00:00:00.000Z</lastmod>', $body);

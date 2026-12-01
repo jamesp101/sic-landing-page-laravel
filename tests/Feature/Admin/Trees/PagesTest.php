@@ -78,7 +78,7 @@ class PagesTest extends TestCase
         $this->assertSame([['name' => 'College of Business', 'slug' => 'cba'], ['name' => 'College of IT', 'slug' => 'cit']], $props['departments']);
 
         $suggestions = array_map(fn (array $s) => "{$s['group']}:{$s['url']}", $props['suggestions']);
-        foreach (['Pages:/', 'Pages:/contact', 'Pages:#departments', 'Departments:/departments/cit', 'Posts:/posts/hello', 'Posts:/posts/newer'] as $expected) {
+        foreach (['Pages:/', 'Pages:#departments', 'Departments:/departments/cit', 'Posts:/posts/hello', 'Posts:/posts/newer'] as $expected) {
             $this->assertContains($expected, $suggestions);
         }
         foreach (['/posts', '/departments/cit', '/departments/cba', '/posts/hello'] as $path) {

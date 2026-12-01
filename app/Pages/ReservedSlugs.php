@@ -10,7 +10,7 @@ final class ReservedSlugs
 {
     public const SLUGS = [
         // Public routes (routes/web.php).
-        'posts', 'downloads', 'contact', 'styleguide', 'csrf-token', 'departments',
+        'posts', 'downloads', 'styleguide', 'csrf-token', 'departments',
         // Sign-in and account routes (routes/auth.php).
         'login', 'logout', 'forgot-password', 'reset-password', 'confirm-password', 'verify-email', 'settings',
         // Admin, actions, uploads and the health check.

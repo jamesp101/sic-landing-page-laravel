@@ -25,7 +25,7 @@ class ActionAccessTest extends TestCase
     public function test_the_public_actions_are_exactly_the_declared_ones(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['auth.forgotPassword', 'auth.login', 'auth.resetPassword', 'contact.send'],
+            ['auth.forgotPassword', 'auth.login', 'auth.resetPassword'],
             ActionRegistry::publicNames(),
         );
     }

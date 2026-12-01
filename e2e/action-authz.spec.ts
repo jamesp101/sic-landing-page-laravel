@@ -561,8 +561,8 @@ test.describe('signed-out visitor', () => {
         });
     }
 
-    test('contact.send is public: it reads the body (400 for an empty one)', async () => {
-        const response = await postAction(anon, 'contact.send', { multipart: {} });
+    test('auth.login is public: it reads the body (400 for an empty one)', async () => {
+        const response = await postAction(anon, 'auth.login');
         expect(response.status).toBe(400);
     });
 });

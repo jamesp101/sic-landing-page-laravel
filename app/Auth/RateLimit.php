@@ -16,8 +16,6 @@ final class RateLimit
     public const RATE_LIMITS = [
         /** Current-password checks (confirm, change password, delete account, email change), per user. */
         'password' => ['max' => 10, 'window' => 15 * 60],
-        /** Anonymous contact form, per client IP. */
-        'contact' => ['max' => 5, 'window' => 60 * 60],
         /** Uploads that are not yet attached to a record (inline images, layer images, presigned URLs), per user. */
         'upload' => ['max' => 60, 'window' => 10 * 60],
         /** Password sign-in attempts that stay failed, per normalised email and client IP: the hard block. */

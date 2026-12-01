@@ -29,7 +29,7 @@ export const DEFAULT_NAV_LINKS: { label: string; url: string }[] = [
 ];
 
 /** Pages that belong in the sitemap. */
-export const SITEMAP_PAGES = ['/', '/posts', '/downloads', '/contact'];
+export const SITEMAP_PAGES = ['/', '/posts', '/downloads'];
 
 /** Internal paths that exist besides Departments and Posts (valid link targets). */
 export const STATIC_PATHS = [...SITEMAP_PAGES, '/login', '/rss.xml', '/sitemap.xml'];

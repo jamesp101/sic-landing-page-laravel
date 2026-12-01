@@ -196,8 +196,8 @@ class PagesActionsTest extends TestCase
         $this->assertSame(['downloads'], Page::query()->where('department_id', 10)->pluck('slug')->all());
 
         // A title that slugifies to a reserved name gets the next free slug instead of an error.
-        $response = $this->action($this->admin, 'save', $this->form(['title' => 'Contact']))->assertOk();
-        $this->assertSame('contact-1', Page::query()->findOrFail($response->json('data.id'))->slug);
+        $response = $this->action($this->admin, 'save', $this->form(['title' => 'Downloads']))->assertOk();
+        $this->assertSame('downloads-1', Page::query()->findOrFail($response->json('data.id'))->slug);
     }
 
     public function test_a_slug_is_unique_within_its_scope(): void

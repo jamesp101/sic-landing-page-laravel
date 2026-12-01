@@ -165,7 +165,7 @@ class RequestPolicyRulesTest extends TestCase
 
     public function test_rejects_signed_out_rpc_calls_to_every_action_but_the_public_ones(): void
     {
-        $public = ['contact.send', 'auth.login', 'auth.forgotPassword', 'auth.resetPassword'];
+        $public = ['auth.login', 'auth.forgotPassword', 'auth.resetPassword'];
         $rejects = fn (string $method, string $path, bool $signedIn = false) => Rules::rejectsAnonymousAction($method, 'http://localhost'.$path, $signedIn, fn (string $name): bool => in_array($name, $public, true));
 
         $this->assertTrue($rejects('POST', '/_actions/posts.create'));
@@ -173,14 +173,13 @@ class RequestPolicyRulesTest extends TestCase
         $this->assertTrue($rejects('GET', '/_actions/users.list'));
         $this->assertTrue($rejects('POST', '/_actions/'));
         $this->assertTrue($rejects('POST', '/_actions'));
-        $this->assertFalse($rejects('POST', '/_actions/contact.send'));
-        $this->assertFalse($rejects('POST', '/_actions/contact.send/'));
         $this->assertFalse($rejects('POST', '/_actions/auth.login'));
+        $this->assertFalse($rejects('POST', '/_actions/auth.login/'));
         $this->assertFalse($rejects('POST', '/_actions/auth.forgotPassword'));
         $this->assertFalse($rejects('POST', '/_actions/auth.resetPassword'));
         $this->assertTrue($rejects('POST', '/_actions/auth.logout'));
-        $this->assertTrue($rejects('POST', '/_actions/contact.sendAll'));
-        $this->assertTrue($rejects('POST', '/_actions/contact.send/../posts.create'));
+        $this->assertTrue($rejects('POST', '/_actions/auth.loginAll'));
+        $this->assertTrue($rejects('POST', '/_actions/auth.login/../posts.create'));
         $this->assertFalse($rejects('POST', '/contact'));
     }
 

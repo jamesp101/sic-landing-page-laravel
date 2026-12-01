@@ -51,6 +51,8 @@ class DatabaseSeeder extends Seeder
         Artisan::call('sic:pages-cutover');
         // The cutover already writes documents: this finds nothing to convert and records that it ran, as a deploy does.
         Artisan::call('sic:page-documents');
+        // The Contact Page at /contact, as a deploy creates it.
+        Artisan::call('sic:contact-page');
         // Synthetic visitor telemetry for the Analytics screen (rolled up and pruned as the daily command does).
         $views = AnalyticsDemo::seed();
         $this->command?->info("Seeded {$views} synthetic page views.");

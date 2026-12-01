@@ -49,7 +49,9 @@ class SeedTest extends TestCase
         $this->assertSame(DemoData::WELCOME_HERO, $markdown[0]['props']['source']);
         $this->assertSame(['carousel', 'markdown'], array_column(array_slice($blocks, 0, 2), 'type'));
         $this->assertSame(count(DemoData::DEPARTMENTS), Department::whereNotNull('landing_page_id')->count());
-        $this->assertSame(1 + count(DemoData::DEPARTMENTS), Page::where('status', Page::PUBLISHED)->whereNotNull('content')->count());
+        // The Home Page, one per Department, and the Contact Page (`sic:contact-page`).
+        $this->assertSame(1 + count(DemoData::DEPARTMENTS) + 1, Page::where('status', Page::PUBLISHED)->whereNotNull('content')->count());
+        $this->assertTrue(Page::whereNull('department_id')->where('slug', 'contact')->exists());
         $this->assertSame(0, PageSection::count());
         $this->assertTrue(Setting::where('key', 'page_documents_done')->exists());
     }

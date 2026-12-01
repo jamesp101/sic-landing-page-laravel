@@ -61,7 +61,7 @@ final class RequestPolicyRules
         "form-action 'self'",
     ];
 
-    /** Largest body a signed-out visitor may send: the contact form, the login form and the auth actions are far below it. */
+    /** Largest body a signed-out visitor may send: the login form and the auth actions are far below it. */
     public const ANONYMOUS_BODY_LIMIT = 64 * 1024;
 
     /** Cacheable public pages: browsers and shared caches keep them 60 s, caches may serve a stale copy for 10 minutes while revalidating. */

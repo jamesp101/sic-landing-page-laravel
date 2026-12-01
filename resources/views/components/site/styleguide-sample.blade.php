@@ -151,11 +151,6 @@
     <h3 class="{{ $h }}">Pagination</h3>
     <x-site.pagination :page="6" :pageCount="10" :href="fn (int $page) => '#page-'.$page" label="Sample pages" />
 
-    <h3 class="{{ $h }}">Contact info</h3>
-    <div class="max-w-xl">
-        <x-site.contact-info-card />
-    </div>
-
     <h3 class="{{ $h }}">Downloads</h3>
     <x-site.download-browser
         :downloads="$downloads"
@@ -169,10 +164,6 @@
     @if ($interactive)
         <h3 class="{{ $h }}">Filter bar</h3>
         <x-site.filter-bar action="/styleguide" search="" :departments="[$dept]" sort="newest" clearHref="/styleguide" />
-        <h3 class="{{ $h }}">Contact form</h3>
-        <div class="max-w-xl">
-            <x-island name="site/ContactForm" :props="['action' => '/contact']" />
-        </div>
     @endif
 </div>
 
