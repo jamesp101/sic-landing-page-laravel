@@ -107,24 +107,32 @@ test('page sections line up with the header container on wide screens', async ({
     }
 });
 
-test('a Legacy Markdown Post caps its paragraphs at the reading measure', async ({ page }) => {
+test('a Post spans the width of the header: its paragraphs fill the column', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
     await page.goto('/posts');
     await page.locator('main a[href^="/posts/"]', { hasText: DEMO_POSTS.enrolment.title }).first().click();
     const paragraph = page.locator('article [data-sic-markdown] > p').first();
     await expect(paragraph).toBeVisible();
-    const { width, measure, column } = await paragraph.evaluate((el) => {
-        const probe = document.createElement('div');
-        probe.style.width = 'var(--measure)';
-        probe.style.height = '0';
-        el.parentElement!.appendChild(probe);
-        const measure = probe.getBoundingClientRect().width;
-        probe.remove();
-        return {
-            width: el.getBoundingClientRect().width,
-            measure,
-            column: el.parentElement!.getBoundingClientRect().width,
-        };
+    const edges = async (selector: string) =>
+        page
+            .locator(selector)
+            .first()
+            .evaluate((el) => {
+                const style = getComputedStyle(el);
+                const rect = el.getBoundingClientRect();
+                return {
+                    left: rect.left + parseFloat(style.paddingLeft),
+                    right: rect.right - parseFloat(style.paddingRight),
+                };
+            });
+    const header = await edges('[data-site-header] .page-frame');
+    const column = await edges('article .reading-frame');
+    expect(Math.abs(column.left - header.left)).toBeLessThan(1);
+    expect(Math.abs(column.right - header.right)).toBeLessThan(1);
+    const text = await paragraph.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        const parent = el.parentElement!.getBoundingClientRect();
+        return { width: rect.width, column: parent.width };
     });
-    expect(width).toBeLessThanOrEqual(measure + 1);
-    expect(measure).toBeLessThan(column);
+    expect(Math.abs(text.width - text.column)).toBeLessThan(1);
 });

@@ -149,14 +149,15 @@
 /*
  * Page frame: the one definition of the public page widths. Every public container (header, breadcrumbs, banner,
  * sections, footer, Post body) and the Block editor canvas use these classes, so their edges line up and the editor
- * preview matches the site. `--measure` is the reading width of text (65-75 characters per line).
+ * preview matches the site. `--measure` caps the width of running text: `none`, so text spans the same width as the
+ * header, as the site asks.
  */
 :root {
     --frame-page: 90rem;
-    /* The Post column lines up with the header and the rest of the page; its text keeps `--measure`. */
+    /* The Post column lines up with the header and the rest of the page. */
     --frame-reading: var(--frame-page);
     --frame-gutter: 1.5rem;
-    --measure: 70ch;
+    --measure: none;
 }
 /* Full page width: header, breadcrumbs, banners, sections, footer. */
 @utility page-frame {
@@ -188,7 +189,7 @@
     [data-sic-blocks] > :is(h2, h3, h4):first-child {
         margin-top: 0;
     }
-    /* Reading measure; centred or right-aligned text keeps its side. */
+    /* Text width cap (`--measure`); centred or right-aligned text keeps its side. */
     [data-sic-blocks] > :is(p, ul, ol, blockquote),
     [data-sic-markdown] > :is(p, ul, ol, blockquote) {
         max-width: var(--measure);
