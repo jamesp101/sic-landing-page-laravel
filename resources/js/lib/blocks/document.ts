@@ -196,11 +196,30 @@ export function updateBlock<T extends BlockType>(blocks: Block[], id: string, pr
     });
 }
 
-/** Deep clone with fresh ids. */
+/**
+ * Sets the anchor of block `id` (`anchors.ts`): the typed value is kept as typed (validation normalises it on save);
+ * `''` removes it. The same tree when nothing changes.
+ */
+export function setAnchor(blocks: Block[], id: string, anchor: string): Block[] {
+    const location = findBlock(blocks, id);
+    if (!location || (location.block.anchor ?? '') === anchor) return blocks;
+    const update = (list: Block[]): Block[] =>
+        list.map((block) => {
+            if (block.id === id) {
+                const { anchor: _old, ...rest } = block;
+                return (anchor === '' ? rest : { ...rest, anchor }) as Block;
+            }
+            return block.children ? ({ ...block, children: update(block.children) } as Block) : block;
+        });
+    return update(blocks);
+}
+
+/** Deep clone with fresh ids and no anchors (an anchor must stay unique in its document). */
 export function cloneWithNewIds(block: Block): Block {
     const copy = structuredClone(block) as Block;
     const reId = (node: Block) => {
         node.id = newId();
+        delete node.anchor;
         node.children?.forEach(reId);
     };
     reId(copy);

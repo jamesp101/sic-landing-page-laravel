@@ -1,0 +1,1 @@
+import"./disclose-version-xihTtKlq.js";import{At as e,a as t,jt as n}from"./preload-helper-Drt0Tkod.js";import{t as r}from"./on-mount-effect.svelte-BBlqU3vl.js";import{l as i}from"./floating-utils.svelte-BKUMSOj6.js";function a(a,o){n(o,!0);let s=t(o,`mounted`,15,!1),c=t(o,`onMountedChange`,3,i);r(()=>(s(!0),c()(!0),()=>{s(!1),c()(!1)})),e()}export{a as t};

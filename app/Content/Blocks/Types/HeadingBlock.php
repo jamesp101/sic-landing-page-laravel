@@ -63,7 +63,7 @@ final class HeadingBlock extends BlockType
             RenderKit::pick(RenderKit::TEXT_ALIGN, $p['align'], 'inherit'),
         );
 
-        return "<h{$level} class=\"{$classes}\"".Colors::styleAttr($text).$ctx->hooks($block).$ctx->field('text', 'plain').'>'.RenderKit::esc($p['text'])."</h{$level}>";
+        return "<h{$level} class=\"{$classes}\"".Colors::styleAttr($text).$ctx->hooks($block).$ctx->field('text', 'line').'>'.RenderKit::lines($p['text'])."</h{$level}>";
     }
 
     public function text(stdClass $props): array

@@ -23,21 +23,25 @@ export interface RenderContext {
     editor: boolean;
     /** The document's context: a post document drops page-only Blocks at every depth. */
     documentContext: DocumentContext;
-    /** The `data-block-*` attributes of the canvas (leading space included), `''` on the public site. */
+    /**
+     * The attributes of a Block's root element (leading space included): its anchor as `id` (`anchors.ts`), then on
+     * the canvas the `data-block-*` hooks. Every Block type prints it on its root.
+     */
     hooks(block: Block, empty?: boolean): string;
     /** Renders child blocks in this context. */
     children(children: Block[] | undefined): string;
     /**
      * Marks the element holding a text prop as typeable on the canvas (leading space included), `''` on the public
      * site. `path` is the prop's path (`'title'`, `'items.2.body'`); `rich` keeps bold, italic, links and line breaks;
-     * `item` is rich text that is one entry of a string list (`items.<index>`): Enter and pasted lines make new entries.
+     * `item` is rich text that is one entry of a string list (`items.<index>`): Enter and pasted lines make new entries;
+     * `line` is plain text that keeps line breaks (Shift+Enter; printed by `lines` in `render-kit.ts`).
      */
     field(path: string, kind: EditKind): string;
     /** Wraps escaped text that shares its element with other markup in a marked `<span>`; the text itself publicly. */
     editable(path: string, kind: EditKind, html: string): string;
 }
 
-export type EditKind = 'plain' | 'rich' | 'item';
+export type EditKind = 'plain' | 'rich' | 'item' | 'line';
 
 /** Stored JSON of unknown shape, as seen by plain-text extraction. */
 export type Json = Record<string, unknown>;

@@ -62,7 +62,7 @@ interface EventDateCase {
 interface ImageSourcesFixture {
     widths: number[];
     cases: { name: string; input: string; originalWidth: number; srcset: string | null }[];
-    imageSizes: { width: number; sizes: string }[];
+    imageSizes: { width: number; displayWidth?: number; sizes: string }[];
     albumSizes: { columns: number; sizes: string }[];
     cardSizes: string;
 }
@@ -155,7 +155,7 @@ describe('image-sources.json', () => {
     });
     test('widths and sizes', () => {
         expect([...CONTENT_IMAGE_WIDTHS]).toEqual(sources.widths);
-        for (const c of sources.imageSizes) expect(imageSizes(c.width)).toBe(c.sizes);
+        for (const c of sources.imageSizes) expect(imageSizes(c.width, c.displayWidth ?? null)).toBe(c.sizes);
         for (const c of sources.albumSizes) expect(albumSizes(c.columns)).toBe(c.sizes);
         expect(CARD_SIZES).toBe(sources.cardSizes);
     });

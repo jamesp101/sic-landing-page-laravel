@@ -1562,7 +1562,7 @@
         "excerpt": "One Two b <script>alert(\"x\")</script> & ' \" </p><img src=x onerror=1>",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b211\",\"type\":\"list\",\"props\":{\"ordered\":false,\"items\":[\"One\",\"Two **b**\",\"\",\"  \",\"<script>alert(\\\"x\\\")</script> & ' \\\" </p><img src=x onerror=1>\"]}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b211\",\"type\":\"list\",\"props\":{\"ordered\":false,\"items\":[\"One\",\"Two **b**\",\"\",\"  \",\"<script>alert(\\\"x\\\")</script> & ' \\\" </p><img src=x onerror=1>\"],\"gap\":\"sm\",\"size\":\"base\",\"weight\":\"normal\",\"font\":\"sans\",\"align\":\"inherit\"}}]}"
         },
         "searchText": "One Two b <script>alert(\"x\")</script> & ' \" </p><img src=x onerror=1>",
         "hasAlbum": false
@@ -1576,7 +1576,7 @@
         "excerpt": "One l",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b212\",\"type\":\"list\",\"props\":{\"ordered\":true,\"items\":[\"One\",\"[l](/x)\"]}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b212\",\"type\":\"list\",\"props\":{\"ordered\":true,\"items\":[\"One\",\"[l](/x)\"],\"gap\":\"sm\",\"size\":\"base\",\"weight\":\"normal\",\"font\":\"sans\",\"align\":\"inherit\"}}]}"
         },
         "searchText": "One l",
         "hasAlbum": false
@@ -1590,7 +1590,7 @@
         "excerpt": "",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b213\",\"type\":\"list\",\"props\":{\"ordered\":false,\"items\":[]}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b213\",\"type\":\"list\",\"props\":{\"ordered\":false,\"items\":[],\"gap\":\"sm\",\"size\":\"base\",\"weight\":\"normal\",\"font\":\"sans\",\"align\":\"inherit\"}}]}"
         },
         "searchText": "",
         "hasAlbum": false
@@ -1604,7 +1604,7 @@
         "excerpt": "",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b214\",\"type\":\"list\",\"props\":{\"ordered\":false,\"items\":[\"\",\" \"]}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b214\",\"type\":\"list\",\"props\":{\"ordered\":false,\"items\":[\"\",\" \"],\"gap\":\"sm\",\"size\":\"base\",\"weight\":\"normal\",\"font\":\"sans\",\"align\":\"inherit\"}}]}"
         },
         "searchText": "",
         "hasAlbum": false
@@ -2136,7 +2136,7 @@
         "excerpt": "",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b254\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"An \\\"image\\\"\",\"decorative\":false,\"caption\":\"Cap <x>\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\"}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b254\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"An \\\"image\\\"\",\"decorative\":false,\"caption\":\"Cap <x>\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
         },
         "searchText": "",
         "hasAlbum": false
@@ -2150,7 +2150,7 @@
         "excerpt": "",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"i1\",\"type\":\"image\",\"props\":{\"src\":\"/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\"}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"i1\",\"type\":\"image\",\"props\":{\"src\":\"/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
         },
         "searchText": "",
         "hasAlbum": false
@@ -2164,7 +2164,7 @@
         "excerpt": "",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b255\",\"type\":\"image\",\"props\":{\"src\":\"/storage/a.png\",\"alt\":\"ignored\",\"decorative\":true,\"caption\":\"\",\"width\":null,\"height\":null,\"link\":\"\",\"color\":\"\",\"background\":\"\"}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b255\",\"type\":\"image\",\"props\":{\"src\":\"/storage/a.png\",\"alt\":\"ignored\",\"decorative\":true,\"caption\":\"\",\"width\":null,\"height\":null,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
         },
         "searchText": "",
         "hasAlbum": false
@@ -2178,7 +2178,7 @@
         "excerpt": "",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b256\",\"type\":\"image\",\"props\":{\"src\":\"/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":null,\"height\":null,\"link\":\"https://example.com/x\",\"color\":\"\",\"background\":\"\"}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b256\",\"type\":\"image\",\"props\":{\"src\":\"/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":null,\"height\":null,\"link\":\"https://example.com/x\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
         },
         "searchText": "",
         "hasAlbum": false
@@ -2192,7 +2192,7 @@
         "excerpt": "",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b257\",\"type\":\"image\",\"props\":{\"src\":\"/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":null,\"height\":null,\"link\":\"/posts\",\"color\":\"\",\"background\":\"\"}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b257\",\"type\":\"image\",\"props\":{\"src\":\"/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":null,\"height\":null,\"link\":\"/posts\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
         },
         "searchText": "",
         "hasAlbum": false
@@ -2318,7 +2318,7 @@
         "excerpt": "",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b266\",\"type\":\"image\",\"props\":{\"src\":\"/a.png\",\"alt\":\"x\",\"decorative\":false,\"caption\":\"\",\"width\":10,\"height\":null,\"link\":\"\",\"color\":\"\",\"background\":\"\"}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b266\",\"type\":\"image\",\"props\":{\"src\":\"/a.png\",\"alt\":\"x\",\"decorative\":false,\"caption\":\"\",\"width\":10,\"height\":null,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
         },
         "searchText": "",
         "hasAlbum": false
@@ -4497,12 +4497,12 @@
         "name": "list item long",
         "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b398\",\"type\":\"list\",\"props\":{\"items\":[\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"]}}]}",
         "format": "blocks",
-        "html": "",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><ul class=\"list-disc space-y-1 pl-6 text-foreground marker:text-gold-600\"><li class=\"leading-relaxed\">xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</li></ul></div>",
         "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
         "excerpt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
         "check": {
-            "ok": false,
-            "message": "List 1: items › 0: Too big: expected string to have <=300 characters"
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b398\",\"type\":\"list\",\"props\":{\"ordered\":false,\"items\":[\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"],\"gap\":\"sm\",\"size\":\"base\",\"weight\":\"normal\",\"font\":\"sans\",\"align\":\"inherit\"}}]}"
         },
         "searchText": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
         "hasAlbum": false
@@ -4656,7 +4656,7 @@
         "excerpt": "Title Hello world Quote a, b Card a b c d Q A T x 1 l Fest August 15, 2026 8:00 AM Legacy g c end",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b426\",\"type\":\"section\",\"props\":{\"background\":\"alt\",\"padding\":\"md\",\"align\":\"inherit\",\"backgroundColor\":\"\"},\"children\":[{\"id\":\"b425\",\"type\":\"row\",\"props\":{\"direction\":\"responsive\",\"gap\":\"md\",\"align\":\"stretch\",\"justify\":\"start\",\"wrap\":false},\"children\":[{\"id\":\"b408\",\"type\":\"heading\",\"props\":{\"text\":\"Title\",\"level\":3,\"align\":\"inherit\",\"color\":\"\"}},{\"id\":\"b409\",\"type\":\"paragraph\",\"props\":{\"text\":\"Hello **world**\",\"size\":\"base\",\"tone\":\"default\",\"align\":\"inherit\",\"color\":\"\",\"background\":\"\"}},{\"id\":\"b410\",\"type\":\"list\",\"props\":{\"ordered\":false,\"items\":[]}},{\"id\":\"b411\",\"type\":\"quote\",\"props\":{\"text\":\"Quote\",\"cite\":\"Someone\"}},{\"id\":\"b412\",\"type\":\"button\",\"props\":{\"label\":\"Learn\",\"href\":\"/\",\"variant\":\"primary\",\"align\":\"inherit\"}},{\"id\":\"b413\",\"type\":\"badges\",\"props\":{\"items\":[\"a\",\"b\"]}},{\"id\":\"b414\",\"type\":\"card\",\"props\":{\"title\":\"Card\",\"body\":\"\",\"imageUrl\":\"\",\"imageAlt\":\"\",\"linkLabel\":\"Go\",\"linkHref\":\"/go\",\"color\":\"\",\"background\":\"\"},\"children\":[]},{\"id\":\"b415\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"An image\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\"}},{\"id\":\"b416\",\"type\":\"table\",\"props\":{\"header\":true,\"caption\":\"\",\"rows\":[[\"a\",\"b\"],[\"c\",\"d\"]]}},{\"id\":\"b417\",\"type\":\"accordion\",\"props\":{\"items\":[{\"title\":\"Q\",\"body\":\"A\"}]}},{\"id\":\"b418\",\"type\":\"callout\",\"props\":{\"tone\":\"warning\",\"title\":\"T\",\"text\":\"x\"}},{\"id\":\"b419\",\"type\":\"stats\",\"props\":{\"items\":[{\"value\":\"1\",\"label\":\"l\",\"hint\":\"\"}]}},{\"id\":\"b420\",\"type\":\"video\",\"props\":{\"url\":\"https://youtu.be/dQw4w9WgXcQ\",\"title\":\"Tour\",\"caption\":\"\"}},{\"id\":\"b421\",\"type\":\"event\",\"props\":{\"title\":\"Fest\",\"start\":\"2026-08-15T08:00\",\"end\":\"2026-08-15T10:00\",\"location\":\"\",\"note\":\"\"}},{\"id\":\"b422\",\"type\":\"markdown\",\"props\":{\"source\":\"# Legacy\"}},{\"id\":\"b423\",\"type\":\"spacer\",\"props\":{\"size\":\"md\"}},{\"id\":\"b424\",\"type\":\"divider\",\"props\":{\"tone\":\"default\"}}]}]},{\"id\":\"b428\",\"type\":\"grid\",\"props\":{\"columns\":3,\"gap\":\"md\"},\"children\":[{\"id\":\"b427\",\"type\":\"paragraph\",\"props\":{\"text\":\"g\",\"size\":\"base\",\"tone\":\"default\",\"align\":\"inherit\",\"color\":\"\",\"background\":\"\"}}]},{\"id\":\"b431\",\"type\":\"columns\",\"props\":{\"count\":2,\"ratio\":\"equal\",\"gap\":\"lg\"},\"children\":[{\"id\":\"b430\",\"type\":\"row\",\"props\":{\"direction\":\"responsive\",\"gap\":\"md\",\"align\":\"stretch\",\"justify\":\"start\",\"wrap\":false},\"children\":[{\"id\":\"b429\",\"type\":\"paragraph\",\"props\":{\"text\":\"c\",\"size\":\"base\",\"tone\":\"default\",\"align\":\"inherit\",\"color\":\"\",\"background\":\"\"}}]}]},{\"id\":\"b432\",\"type\":\"paragraph\",\"props\":{\"text\":\"end\",\"size\":\"base\",\"tone\":\"default\",\"align\":\"inherit\",\"color\":\"\",\"background\":\"\"}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b426\",\"type\":\"section\",\"props\":{\"background\":\"alt\",\"padding\":\"md\",\"align\":\"inherit\",\"backgroundColor\":\"\"},\"children\":[{\"id\":\"b425\",\"type\":\"row\",\"props\":{\"direction\":\"responsive\",\"gap\":\"md\",\"align\":\"stretch\",\"justify\":\"start\",\"wrap\":false},\"children\":[{\"id\":\"b408\",\"type\":\"heading\",\"props\":{\"text\":\"Title\",\"level\":3,\"align\":\"inherit\",\"color\":\"\"}},{\"id\":\"b409\",\"type\":\"paragraph\",\"props\":{\"text\":\"Hello **world**\",\"size\":\"base\",\"tone\":\"default\",\"align\":\"inherit\",\"color\":\"\",\"background\":\"\"}},{\"id\":\"b410\",\"type\":\"list\",\"props\":{\"ordered\":false,\"items\":[],\"gap\":\"sm\",\"size\":\"base\",\"weight\":\"normal\",\"font\":\"sans\",\"align\":\"inherit\"}},{\"id\":\"b411\",\"type\":\"quote\",\"props\":{\"text\":\"Quote\",\"cite\":\"Someone\"}},{\"id\":\"b412\",\"type\":\"button\",\"props\":{\"label\":\"Learn\",\"href\":\"/\",\"variant\":\"primary\",\"align\":\"inherit\"}},{\"id\":\"b413\",\"type\":\"badges\",\"props\":{\"items\":[\"a\",\"b\"]}},{\"id\":\"b414\",\"type\":\"card\",\"props\":{\"title\":\"Card\",\"body\":\"\",\"imageUrl\":\"\",\"imageAlt\":\"\",\"linkLabel\":\"Go\",\"linkHref\":\"/go\",\"color\":\"\",\"background\":\"\"},\"children\":[]},{\"id\":\"b415\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"An image\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}},{\"id\":\"b416\",\"type\":\"table\",\"props\":{\"header\":true,\"caption\":\"\",\"rows\":[[\"a\",\"b\"],[\"c\",\"d\"]]}},{\"id\":\"b417\",\"type\":\"accordion\",\"props\":{\"items\":[{\"title\":\"Q\",\"body\":\"A\"}]}},{\"id\":\"b418\",\"type\":\"callout\",\"props\":{\"tone\":\"warning\",\"title\":\"T\",\"text\":\"x\"}},{\"id\":\"b419\",\"type\":\"stats\",\"props\":{\"items\":[{\"value\":\"1\",\"label\":\"l\",\"hint\":\"\"}]}},{\"id\":\"b420\",\"type\":\"video\",\"props\":{\"url\":\"https://youtu.be/dQw4w9WgXcQ\",\"title\":\"Tour\",\"caption\":\"\"}},{\"id\":\"b421\",\"type\":\"event\",\"props\":{\"title\":\"Fest\",\"start\":\"2026-08-15T08:00\",\"end\":\"2026-08-15T10:00\",\"location\":\"\",\"note\":\"\"}},{\"id\":\"b422\",\"type\":\"markdown\",\"props\":{\"source\":\"# Legacy\"}},{\"id\":\"b423\",\"type\":\"spacer\",\"props\":{\"size\":\"md\"}},{\"id\":\"b424\",\"type\":\"divider\",\"props\":{\"tone\":\"default\"}}]}]},{\"id\":\"b428\",\"type\":\"grid\",\"props\":{\"columns\":3,\"gap\":\"md\"},\"children\":[{\"id\":\"b427\",\"type\":\"paragraph\",\"props\":{\"text\":\"g\",\"size\":\"base\",\"tone\":\"default\",\"align\":\"inherit\",\"color\":\"\",\"background\":\"\"}}]},{\"id\":\"b431\",\"type\":\"columns\",\"props\":{\"count\":2,\"ratio\":\"equal\",\"gap\":\"lg\"},\"children\":[{\"id\":\"b430\",\"type\":\"row\",\"props\":{\"direction\":\"responsive\",\"gap\":\"md\",\"align\":\"stretch\",\"justify\":\"start\",\"wrap\":false},\"children\":[{\"id\":\"b429\",\"type\":\"paragraph\",\"props\":{\"text\":\"c\",\"size\":\"base\",\"tone\":\"default\",\"align\":\"inherit\",\"color\":\"\",\"background\":\"\"}}]}]},{\"id\":\"b432\",\"type\":\"paragraph\",\"props\":{\"text\":\"end\",\"size\":\"base\",\"tone\":\"default\",\"align\":\"inherit\",\"color\":\"\",\"background\":\"\"}}]}"
         },
         "searchText": "Title Hello world Quote a, b Card a b c d Q A T x 1 l Fest August 15, 2026 8:00 AM Legacy g c end",
         "hasAlbum": false
@@ -5860,7 +5860,7 @@
         "excerpt": "",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"c15\",\"type\":\"image\",\"props\":{\"src\":\"/storage/a.webp\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"Cap\",\"width\":null,\"height\":null,\"link\":\"\",\"color\":\"gold\",\"background\":\"navy-deep\"}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"c15\",\"type\":\"image\",\"props\":{\"src\":\"/storage/a.webp\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"Cap\",\"width\":null,\"height\":null,\"link\":\"\",\"color\":\"gold\",\"background\":\"navy-deep\",\"displayWidth\":null,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
         },
         "searchText": "",
         "hasAlbum": false
@@ -5874,7 +5874,7 @@
         "excerpt": "",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"c16\",\"type\":\"image\",\"props\":{\"src\":\"/storage/a.webp\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":null,\"height\":null,\"link\":\"\",\"color\":\"#010203\",\"background\":\"#FFEEDD\"}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"c16\",\"type\":\"image\",\"props\":{\"src\":\"/storage/a.webp\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":null,\"height\":null,\"link\":\"\",\"color\":\"#010203\",\"background\":\"#FFEEDD\",\"displayWidth\":null,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
         },
         "searchText": "",
         "hasAlbum": false
@@ -5972,7 +5972,7 @@
         "excerpt": "",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b900\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"decorative\":false,\"caption\":\"\",\"width\":1200,\"height\":800,\"link\":\"\",\"color\":\"\",\"background\":\"\"}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b900\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"decorative\":false,\"caption\":\"\",\"width\":1200,\"height\":800,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
         },
         "searchText": "",
         "hasAlbum": false
@@ -5986,7 +5986,7 @@
         "excerpt": "",
         "check": {
             "ok": true,
-            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b901\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"decorative\":false,\"caption\":\"\",\"width\":null,\"height\":null,\"link\":\"\",\"color\":\"\",\"background\":\"\"}}]}"
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b901\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"decorative\":false,\"caption\":\"\",\"width\":null,\"height\":null,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
         },
         "searchText": "",
         "hasAlbum": false
@@ -6520,6 +6520,524 @@
         "check": {
             "ok": false,
             "message": "Org chart 1: source: Invalid option: expected one of \"page\"|\"department\"|\"custom\""
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image display width align left",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9100\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"displayWidth\":40,\"align\":\"left\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure class=\"mr-auto\" style=\"width:40%\"><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl w-full\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9100\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":40,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"left\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image display width align center",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9101\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"displayWidth\":50}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure class=\"mx-auto\" style=\"width:50%\"><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl w-full\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9101\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":50,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image display width align right",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9102\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"displayWidth\":75,\"align\":\"right\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure class=\"ml-auto\" style=\"width:75%\"><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl w-full\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9102\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":75,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"right\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image display width full",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9103\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"displayWidth\":100}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure class=\"mx-auto\" style=\"width:100%\"><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl w-full\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9103\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":100,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image display width null",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9104\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"displayWidth\":null,\"align\":\"right\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9104\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"right\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image display width frame",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9105\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"displayWidth\":60,\"background\":\"#123abc\",\"align\":\"left\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure class=\"rounded-2xl p-4 mr-auto\" style=\"background-color:#123abc;width:60%\"><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl w-full\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9105\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"#123abc\",\"displayWidth\":60,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"left\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image display width link",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9106\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"displayWidth\":60,\"link\":\"/about\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure class=\"mx-auto\" style=\"width:60%\"><a href=\"/about\" class=\"block rounded-xl\"><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl w-full\"></a></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9106\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"/about\",\"color\":\"\",\"background\":\"\",\"displayWidth\":60,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image display width external link",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9107\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"displayWidth\":60,\"link\":\"https://example.org/\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure class=\"mx-auto\" style=\"width:60%\"><a href=\"https://example.org/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"block rounded-xl\"><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl w-full\"><span class=\"sr-only\"> (opens in a new tab)</span></a></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9107\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"https://example.org/\",\"color\":\"\",\"background\":\"\",\"displayWidth\":60,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image aspect 1:1",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9108\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"1:1\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-cover\" style=\"aspect-ratio:1/1\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9108\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"1:1\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image aspect 4:3",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9109\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"4:3\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-cover\" style=\"aspect-ratio:4/3\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9109\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"4:3\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image aspect 3:2",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9110\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"3:2\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-cover\" style=\"aspect-ratio:3/2\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9110\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"3:2\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image aspect 16:9",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9111\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"16:9\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-cover\" style=\"aspect-ratio:16/9\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9111\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"16:9\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image aspect 21:9",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9112\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"21:9\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-cover\" style=\"aspect-ratio:21/9\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9112\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"21:9\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image aspect 3:4",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9113\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"3:4\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-cover\" style=\"aspect-ratio:3/4\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9113\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"3:4\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image aspect 2:3",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9114\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"2:3\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-cover\" style=\"aspect-ratio:2/3\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9114\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"2:3\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image fit cover",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9115\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"16:9\",\"fit\":\"cover\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-cover\" style=\"aspect-ratio:16/9\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9115\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"16:9\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image fit contain",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9116\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"16:9\",\"fit\":\"contain\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-contain\" style=\"aspect-ratio:16/9\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9116\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"16:9\",\"fit\":\"contain\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image fit fill",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9117\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"16:9\",\"fit\":\"fill\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-fill\" style=\"aspect-ratio:16/9\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9117\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"16:9\",\"fit\":\"fill\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image fit without aspect",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9118\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"fit\":\"contain\",\"focusX\":10}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9118\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"auto\",\"fit\":\"contain\",\"focusX\":10,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image focus point",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9119\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"16:9\",\"focusX\":20,\"focusY\":80}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-cover\" style=\"aspect-ratio:16/9;object-position:20% 80%\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9119\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"16:9\",\"fit\":\"cover\",\"focusX\":20,\"focusY\":80,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image focus edge",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9120\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"1:1\",\"focusX\":0,\"focusY\":100}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-cover\" style=\"aspect-ratio:1/1;object-position:0% 100%\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9120\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"1:1\",\"fit\":\"cover\",\"focusX\":0,\"focusY\":100,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image focus contain",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9121\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"16:9\",\"fit\":\"contain\",\"focusX\":20,\"focusY\":80}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-contain\" style=\"aspect-ratio:16/9\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9121\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"16:9\",\"fit\":\"contain\",\"focusX\":20,\"focusY\":80,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image focus default",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9122\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"16:9\",\"focusX\":50,\"focusY\":50}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl object-cover\" style=\"aspect-ratio:16/9\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9122\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":null,\"aspect\":\"16:9\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image width aspect focus",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9123\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"displayWidth\":50,\"align\":\"right\",\"aspect\":\"4:3\",\"focusX\":30,\"focusY\":70}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure class=\"ml-auto\" style=\"width:50%\"><img src=\"https://example.com/a.png\" alt=\"A\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl w-full object-cover\" style=\"aspect-ratio:4/3;object-position:30% 70%\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9123\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"decorative\":false,\"caption\":\"\",\"width\":640,\"height\":480,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":50,\"aspect\":\"4:3\",\"fit\":\"cover\",\"focusX\":30,\"focusY\":70,\"align\":\"right\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image inline display width sizes",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9124\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"width\":1200,\"height\":800,\"displayWidth\":50}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure class=\"mx-auto\" style=\"width:50%\"><img src=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\" alt=\"Campus\" width=\"1200\" height=\"800\" srcset=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.w640.webp 640w, /storage/posts/inline/0123456789abcdef0123456789abcdef.w960.webp 960w, /storage/posts/inline/0123456789abcdef0123456789abcdef.webp 1200w\" sizes=\"(min-width: 2400px) 1200px, 50vw\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl w-full\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9124\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"decorative\":false,\"caption\":\"\",\"width\":1200,\"height\":800,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":50,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"center\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image inline display width sizes 30",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9125\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"width\":1200,\"height\":800,\"displayWidth\":30,\"align\":\"left\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure class=\"mr-auto\" style=\"width:30%\"><img src=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\" alt=\"Campus\" width=\"1200\" height=\"800\" srcset=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.w640.webp 640w, /storage/posts/inline/0123456789abcdef0123456789abcdef.w960.webp 960w, /storage/posts/inline/0123456789abcdef0123456789abcdef.webp 1200w\" sizes=\"(min-width: 4000px) 1200px, 30vw\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl w-full\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9125\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"decorative\":false,\"caption\":\"\",\"width\":1200,\"height\":800,\"link\":\"\",\"color\":\"\",\"background\":\"\",\"displayWidth\":30,\"aspect\":\"auto\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50,\"align\":\"left\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image display width too small",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9126\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"displayWidth\":5}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Image 1: displayWidth: Too small: expected number to be >=10"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image display width too big",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9127\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"displayWidth\":101}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Image 1: displayWidth: Too big: expected number to be <=100"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image display width float",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9128\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"displayWidth\":50.5}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Image 1: displayWidth: Invalid input: expected int, received number"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image display width string",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9129\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"displayWidth\":\"50\"}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Image 1: displayWidth: Invalid input: expected number, received string"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image aspect bad",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9130\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"aspect\":\"5:4\"}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Image 1: aspect: Invalid option: expected one of \"auto\"|\"1:1\"|\"4:3\"|\"3:2\"|\"16:9\"|\"21:9\"|\"3:4\"|\"2:3\""
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image fit bad",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9131\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"fit\":\"stretch\"}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Image 1: fit: Invalid option: expected one of \"cover\"|\"contain\"|\"fill\""
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image align bad",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9132\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"align\":\"middle\"}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Image 1: align: Invalid option: expected one of \"left\"|\"center\"|\"right\""
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image focus negative",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9133\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"focusX\":-1}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Image 1: focusX: Too small: expected number to be >=0"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image focus too big",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9134\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"focusY\":101}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Image 1: focusY: Too big: expected number to be <=100"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image focus float",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9135\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"focusX\":12.5}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Image 1: focusX: Invalid input: expected int, received number"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image focus null",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b9136\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"A\",\"width\":640,\"height\":480,\"focusY\":null}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Image 1: focusY: Invalid input: expected number, received null"
         },
         "searchText": "",
         "hasAlbum": false

@@ -1,1 +1,0 @@
-import"./disclose-version-xihTtKlq.js";import{It as e,L as t,Y as n,mt as r,o as i,q as a,y as o,zt as s}from"./preload-helper-Ll7wBRpE.js";var c=new Set([`$$slots`,`$$events`,`$$legacy`,`children`]),l=n(`<div><!></div>`);function u(n,u){let d=i(u,c);var f=l();o(f,()=>({"data-slot":`collapsible-content`,...d}));var p=r(f);t(p,()=>u.children??s),e(f),a(n,f)}export{u as default};

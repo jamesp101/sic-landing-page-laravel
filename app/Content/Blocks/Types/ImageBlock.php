@@ -18,6 +18,15 @@ use stdClass;
 
 final class ImageBlock extends BlockType
 {
+    /** CSS `aspect-ratio` of each `aspect` choice (`auto` keeps the image's own shape). */
+    public const ASPECTS = ['auto' => '', '1:1' => '1/1', '4:3' => '4/3', '3:2' => '3/2', '16:9' => '16/9', '21:9' => '21/9', '3:4' => '3/4', '2:3' => '2/3'];
+
+    /** `object-fit` class of each `fit` choice. */
+    public const FITS = ['cover' => 'object-cover', 'contain' => 'object-contain', 'fill' => 'object-fill'];
+
+    /** Figure class of each `align` choice; used only with a `displayWidth`. */
+    public const ALIGNS = ['left' => 'mr-auto', 'center' => 'mx-auto', 'right' => 'ml-auto'];
+
     public function meta(): array
     {
         return ['label' => 'Image', 'group' => 'Media', 'description' => 'Uploaded or linked image with alt text, caption and link.'];
@@ -25,7 +34,7 @@ final class ImageBlock extends BlockType
 
     public function defaults(): array
     {
-        return ['src' => '', 'alt' => '', 'decorative' => false, 'caption' => '', 'width' => null, 'height' => null, 'link' => '', 'color' => '', 'background' => ''];
+        return ['src' => '', 'alt' => '', 'decorative' => false, 'caption' => '', 'width' => null, 'height' => null, 'link' => '', 'color' => '', 'background' => '', 'displayWidth' => null, 'aspect' => 'auto', 'fit' => 'cover', 'focusX' => 50, 'focusY' => 50, 'align' => 'center'];
     }
 
     public function schema(): array
@@ -40,6 +49,12 @@ final class ImageBlock extends BlockType
             'link' => Z::str(Limits::URL),
             'color' => Z::str(Limits::LABEL),
             'background' => Z::str(Limits::LABEL),
+            'displayWidth' => Z::int(10, 100, null, true),
+            'aspect' => Z::enum(array_keys(self::ASPECTS), 'auto'),
+            'fit' => Z::enum(array_keys(self::FITS), 'cover'),
+            'focusX' => Z::int(0, 100, 50),
+            'focusY' => Z::int(0, 100, 50),
+            'align' => Z::enum(array_keys(self::ALIGNS), 'center'),
         ]);
     }
 
@@ -82,18 +97,48 @@ final class ImageBlock extends BlockType
             ? '<figcaption class="'.RenderKit::joinClasses('mt-2 text-sm', $text !== null ? $text['className'] : 'text-muted-foreground').'"'.Colors::styleAttr($text).$ctx->field('caption', 'plain').'>'.RenderKit::esc($p['caption']).'</figcaption>'
             : '';
         $width = is_int($p['width']) && $p['width'] > 0 ? $p['width'] : null;
-        $sources = ImageSources::attrs($src, $width, $width === null ? '' : ImageSources::imageSizes($width));
-        $img = '<img src="'.RenderKit::esc($src).'" alt="'.RenderKit::esc($alt).'"'.$size.$sources.' loading="lazy" decoding="async" class="h-auto max-w-full rounded-xl">';
+        $display = is_int($p['displayWidth']) ? $p['displayWidth'] : null;
+        $sources = ImageSources::attrs($src, $width, $width === null ? '' : ImageSources::imageSizes($width, $display));
+        $ratio = self::ASPECTS[$p['aspect']] ?? '';
+        $imgStyles = [];
+        $imgClass = 'h-auto max-w-full rounded-xl';
+        if ($display !== null) {
+            $imgClass .= ' w-full';
+        }
+        if ($ratio !== '') {
+            $imgClass .= ' '.(self::FITS[$p['fit']] ?? 'object-cover');
+            $imgStyles[] = 'aspect-ratio:'.$ratio;
+            if ($p['fit'] === 'cover' && ($p['focusX'] !== 50 || $p['focusY'] !== 50)) {
+                $imgStyles[] = 'object-position:'.$p['focusX'].'% '.$p['focusY'].'%';
+            }
+        }
+        $img = '<img src="'.RenderKit::esc($src).'" alt="'.RenderKit::esc($alt).'"'.$size.$sources.' loading="lazy" decoding="async" class="'.$imgClass.'"'.self::style($imgStyles).'>';
         $href = $p['link'] !== '' ? Urls::safeHref($p['link']) : null;
+        $anchorClass = $display !== null ? 'block rounded-xl' : 'inline-block rounded-xl';
         $linked = match (true) {
             $href === null => $img,
-            Urls::isExternalHref($href) => '<a href="'.RenderKit::esc($href).'" target="_blank" rel="noopener noreferrer" class="inline-block rounded-xl">'.$img.'<span class="sr-only"> (opens in a new tab)</span></a>',
-            default => '<a href="'.RenderKit::esc($href).'" class="inline-block rounded-xl">'.$img.'</a>',
+            Urls::isExternalHref($href) => '<a href="'.RenderKit::esc($href).'" target="_blank" rel="noopener noreferrer" class="'.$anchorClass.'">'.$img.'<span class="sr-only"> (opens in a new tab)</span></a>',
+            default => '<a href="'.RenderKit::esc($href).'" class="'.$anchorClass.'">'.$img.'</a>',
         };
 
-        $frame = $bg !== null ? ' class="'.RenderKit::joinClasses('rounded-2xl p-4', $bg['className']).'"'.Colors::styleAttr($bg) : '';
+        $figureClass = RenderKit::joinClasses(
+            $bg !== null ? RenderKit::joinClasses('rounded-2xl p-4', $bg['className']) : '',
+            $display !== null ? (self::ALIGNS[$p['align']] ?? 'mx-auto') : '',
+        );
+        $figureStyles = array_values(array_filter([$bg['style'] ?? '', $display !== null ? 'width:'.$display.'%' : ''], static fn (string $s): bool => $s !== ''));
+        $frame = ($figureClass !== '' ? ' class="'.$figureClass.'"' : '').self::style($figureStyles);
 
         return '<figure'.$frame.$ctx->hooks($block).'>'.$linked.$caption.'</figure>';
+    }
+
+    /**
+     * ` style="…"` from declarations, `''` without any.
+     *
+     * @param  list<string>  $declarations
+     */
+    private static function style(array $declarations): string
+    {
+        return $declarations === [] ? '' : ' style="'.RenderKit::esc(implode(';', $declarations)).'"';
     }
 
     public function text(stdClass $props): array

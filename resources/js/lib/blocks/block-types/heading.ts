@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { BlockTypeModule } from '../block-type';
 import { checkColors, colorParts, styleAttr } from '../colors';
-import { esc, joinClasses, pick, TEXT_ALIGN } from '../render-kit';
+import { joinClasses, lines, pick, TEXT_ALIGN } from '../render-kit';
 import { color, label, textAlign } from '../schema-kit';
 import { textOf } from '../text-kit';
 
@@ -36,7 +36,7 @@ export const heading: BlockTypeModule<'heading'> = {
             text ? text.className : 'text-primary',
             pick(TEXT_ALIGN, p.align, 'inherit'),
         );
-        return `<h${level} class="${classes}"${styleAttr(text)}${ctx.hooks(block)}${ctx.field('text', 'plain')}>${esc(p.text)}</h${level}>`;
+        return `<h${level} class="${classes}"${styleAttr(text)}${ctx.hooks(block)}${ctx.field('text', 'line')}>${lines(p.text)}</h${level}>`;
     },
     text: (props) => [textOf(props.text)],
 };

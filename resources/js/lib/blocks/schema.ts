@@ -5,6 +5,7 @@
  * refused in a post document at any depth (`DocumentContext`).
  */
 import { z } from 'zod';
+import { ANCHOR_DUPLICATE, anchorIssue, normaliseAnchor } from './anchors';
 import { allowedIn, mainSiteIssue, type DocumentContext } from './block-type';
 import { BLOCK_REGISTRY, BLOCK_TYPES, blockModule, isBlockType, isContainerType } from './registry';
 import { DOCUMENT_TYPE, DOCUMENT_VERSION, LIMITS } from './types';
@@ -23,6 +24,7 @@ const shell = z.object({
     type: z.enum(BLOCK_TYPES, { error: 'Unknown block type.' }),
     props: z.record(z.string(), z.unknown()).default({}),
     children: z.array(z.unknown()).optional(),
+    anchor: z.string().nullish(),
 });
 
 function describe(type: BlockType, index: number): string {
@@ -36,6 +38,7 @@ function describe(type: BlockType, index: number): string {
 export function validateDocument(input: unknown, context: DocumentContext = 'post'): ValidationResult {
     const issues: ValidationIssue[] = [];
     const seen: Record<string, true> = {};
+    const anchors: Record<string, true> = {};
     let total = 0;
     let ordinal = 0;
 
@@ -53,6 +56,7 @@ export function validateDocument(input: unknown, context: DocumentContext = 'pos
                 continue;
             }
             const { id, type, props, children } = parsed.data;
+            const anchor = normaliseAnchor(parsed.data.anchor ?? '');
             const kind = blockModule(type);
             const name = describe(type, ++ordinal);
             const fail = (message: string, blockId = id) => issues.push({ blockId, message: `${name}: ${message}` });
@@ -66,6 +70,12 @@ export function validateDocument(input: unknown, context: DocumentContext = 'pos
             if (depth > LIMITS.depth) fail(`Elements can be nested at most ${LIMITS.depth} levels deep.`);
             if (kind.rootOnly && !rootLevel) fail('This element can only be placed at the top level.');
             if (!allowedIn(kind, context)) fail('This element can only be used on Pages.');
+            const issue = anchorIssue(anchor);
+            if (issue !== null) fail(`Anchor: ${issue}`);
+            else if (anchor !== '') {
+                if (anchors[anchor]) fail(ANCHOR_DUPLICATE);
+                anchors[anchor] = true;
+            }
 
             const result = kind.schema.safeParse(props);
             if (!result.success) {
@@ -80,6 +90,7 @@ export function validateDocument(input: unknown, context: DocumentContext = 'pos
             kind.rules?.(parsedProps, (message) => fail(message));
 
             const block = { id, type, props: parsedProps } as Block;
+            if (anchor !== '') block.anchor = anchor;
             if (children !== undefined) {
                 if (!isContainerType(type)) fail('This element cannot contain other elements.');
                 else block.children = walk(children, depth + 1, false);

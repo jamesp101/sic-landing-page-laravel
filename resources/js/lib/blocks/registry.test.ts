@@ -29,9 +29,24 @@ const FIXTURES: { [T in BlockType]: { props: PropsByType[T] | 'defaults'; text: 
         },
         text: ['Some bold words'],
     },
-    list: { props: { ordered: false, items: ['One', 'Two'] }, text: ['One Two'] },
+    list: {
+        props: {
+            ordered: false,
+            items: ['One', 'Two'],
+            gap: 'md',
+            size: 'lg',
+            weight: 'semibold',
+            font: 'serif',
+            align: 'justify',
+        },
+        text: ['One Two'],
+    },
     quote: { props: { text: 'Quoted line', cite: 'Someone' }, text: ['Quoted line'] },
     button: { props: { label: 'Apply', href: '/apply', variant: 'primary', align: 'left' }, text: [] },
+    link: {
+        props: { label: 'Read the guide', href: '/guide', newTab: true, align: 'center', size: 'lg', color: '' },
+        text: [],
+    },
     badges: { props: { items: ['Red', 'Blue'] }, text: ['Red, Blue'] },
     card: {
         props: {
@@ -57,6 +72,12 @@ const FIXTURES: { [T in BlockType]: { props: PropsByType[T] | 'defaults'; text: 
             link: '',
             color: '',
             background: '',
+            displayWidth: 60,
+            aspect: '16:9',
+            fit: 'cover',
+            focusX: 30,
+            focusY: 70,
+            align: 'right',
         },
         text: [],
     },
@@ -101,6 +122,7 @@ const FIXTURES: { [T in BlockType]: { props: PropsByType[T] | 'defaults'; text: 
     },
     'department-cards': { props: { heading: 'Our schools', departmentIds: [3, 1] }, text: [] },
     markdown: { props: { source: '**Bold** md text' }, text: ['Bold md text'] },
+    html: { props: { html: '<p class="note">Custom <b>HTML</b></p>' }, text: [] },
 };
 
 const HOSTILE = '<script>alert(1)</script><img src=x onerror=alert(1)>"\'&';
@@ -177,6 +199,13 @@ describe.each(BLOCK_TYPES)('Block type %s', (type) => {
     });
 
     it('escapes hostile strings in both renderings', () => {
+        if (type === 'html') {
+            // Custom HTML prints as written by design: only a Superadmin may add or change it, and the CSP stops
+            // scripts and inline handlers from running.
+            const raw = { id: 'b1', type: 'html', props: { html: '<script>x</script>' } } as Block;
+            expect(renderBlocks([raw], { context: 'page' })).toContain('<script>x</script>');
+            return;
+        }
         const { block: hostileBlock, replaced } = hostile(type);
         for (const editor of [false, true]) {
             const html = renderBlocks([hostileBlock], { editor, context: 'page' });

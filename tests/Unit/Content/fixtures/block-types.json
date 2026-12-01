@@ -11,6 +11,7 @@
         "list",
         "quote",
         "button",
+        "link",
         "badges",
         "card",
         "image",
@@ -27,7 +28,8 @@
         "download-list",
         "org-chart",
         "department-cards",
-        "markdown"
+        "markdown",
+        "html"
     ],
     "pageOnly": ["banner", "carousel", "post-list", "download-list", "org-chart", "department-cards"],
     "departmentOnly": [],

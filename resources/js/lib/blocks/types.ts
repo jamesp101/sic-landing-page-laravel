@@ -26,6 +26,7 @@ export const LIMITS = {
     badgeItems: 20,
     markdown: 100_000,
     albumImages: 48,
+    html: 20_000,
     /** The largest row id a Block may store (a signed 32-bit key). */
     id: 2_147_483_647,
 } as const;
@@ -87,7 +88,14 @@ export interface ParagraphProps {
 }
 export interface ListProps {
     ordered: boolean;
+    /** Inline markup per item; a newline is a line break. */
     items: string[];
+    /** Space between items; `sm` is the spacing lists had before the option. */
+    gap: Gap;
+    size: 'sm' | 'base' | 'lg';
+    weight: 'normal' | 'medium' | 'semibold' | 'bold';
+    font: 'sans' | 'serif';
+    align: TextAlign;
 }
 export interface QuoteProps {
     text: string;
@@ -98,6 +106,17 @@ export interface ButtonProps {
     href: string;
     variant: ButtonVariant;
     align: BoxAlign;
+}
+/** A plain text link. */
+export interface LinkProps {
+    /** Plain text; a newline is a line break. */
+    label: string;
+    href: string;
+    /** Opens in a new tab (an external `href` always does). */
+    newTab: boolean;
+    align: BoxAlign;
+    size: 'sm' | 'base' | 'lg';
+    color: BlockColor;
 }
 export interface BadgesProps {
     items: string[];
@@ -127,6 +146,17 @@ export interface ImageProps {
     color: BlockColor;
     /** Frame behind the image; `''` = no frame. */
     background: BlockColor;
+    /** Figure width in percent of the column (10 to 100); null = the image's natural size, as before. */
+    displayWidth: number | null;
+    /** Crop to a shape; `auto` keeps the image's own. */
+    aspect: 'auto' | '1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '3:4' | '2:3';
+    /** `object-fit` inside an aspect crop. */
+    fit: 'cover' | 'contain' | 'fill';
+    /** Focus point (`object-position`, percent) shown when an aspect crops the image with `fit = cover`. */
+    focusX: number;
+    focusY: number;
+    /** Figure placement; only with a `displayWidth`. */
+    align: 'left' | 'center' | 'right';
 }
 export interface AlbumImage {
     src: string;
@@ -177,6 +207,10 @@ export interface EventProps {
 }
 export interface MarkdownProps {
     source: string;
+}
+/** Custom HTML, printed as written; only a Superadmin may add or change it (`pages.save`, `posts.*`). */
+export interface HtmlProps {
+    html: string;
 }
 /** A Page's banner; `''` = none (an empty title prints the Page title). */
 export interface BannerProps {
@@ -241,6 +275,7 @@ export interface PropsByType {
     list: ListProps;
     quote: QuoteProps;
     button: ButtonProps;
+    link: LinkProps;
     badges: BadgesProps;
     card: CardProps;
     image: ImageProps;
@@ -257,6 +292,7 @@ export interface PropsByType {
     'org-chart': OrgChartProps;
     'department-cards': DepartmentCardsProps;
     markdown: MarkdownProps;
+    html: HtmlProps;
     album: AlbumProps;
 }
 
@@ -267,6 +303,8 @@ export type Block<T extends BlockType = BlockType> = {
         id: string;
         type: K;
         props: PropsByType[K];
+        /** The `id` its root element prints (`anchors.ts`); absent = none. */
+        anchor?: string;
         /** Only for container types (see `CONTAINER_TYPES` in `registry.ts`). */
         children?: Block[];
     };
@@ -280,8 +318,8 @@ export interface BlockDocument {
 
 export interface BlockMeta {
     label: string;
-    group: 'Layout' | 'Content' | 'Media' | 'Page' | 'Legacy';
+    group: 'Layout' | 'Content' | 'Media' | 'Page' | 'Advanced' | 'Legacy';
     description: string;
 }
 
-export const BLOCK_GROUPS = ['Layout', 'Content', 'Media', 'Page', 'Legacy'] as const;
+export const BLOCK_GROUPS = ['Layout', 'Content', 'Media', 'Page', 'Advanced', 'Legacy'] as const;

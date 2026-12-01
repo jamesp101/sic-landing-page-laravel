@@ -5,12 +5,14 @@
  */
 export const ACTION_NAMES = {
     account: ['changePassword', 'confirmPassword', 'deleteAccount', 'updateProfile'],
+    ai: ['generate', 'saveSettings', 'test'],
     auth: ['forgotPassword', 'login', 'logout', 'resetPassword', 'sendVerificationEmail'],
     carousels: ['create', 'delete', 'duplicate', 'placement', 'reorder', 'update'],
     departments: ['create', 'delete', 'update'],
     directories: ['create', 'delete'],
     downloads: ['create', 'delete'],
     footer: ['save'],
+    media: ['list'],
     members: ['create', 'delete', 'reorder', 'update'],
     navlinks: ['create', 'delete', 'reorder', 'update', 'useDefaultMenu'],
     pages: ['assignRole', 'delete', 'preview', 'save'],

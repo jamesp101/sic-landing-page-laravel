@@ -518,3 +518,19 @@ describe('Main site Org charts', () => {
         expect(mainSiteIssue(kind, { ...props, source: 'custom' })).toBeNull();
     });
 });
+
+describe('list items', () => {
+    it('have no character limit; only the item count is capped', () => {
+        const long = 'Long list item text. '.repeat(400);
+        const list = {
+            ...createBlock('list'),
+            props: { ...createBlock('list').props, items: [long, 'Short'] },
+        } as Block;
+        const result = validateDocument(createDocument([list]));
+        expect(result.ok).toBe(true);
+        if (result.ok) expect((result.document.blocks[0].props as { items: string[] }).items[0]).toBe(long);
+
+        const tooMany = { ...list, props: { ...list.props, items: Array(LIMITS.listItems + 1).fill('x') } } as Block;
+        expect(validateDocument(createDocument([tooMany])).ok).toBe(false);
+    });
+});

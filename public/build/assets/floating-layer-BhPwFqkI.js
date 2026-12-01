@@ -1,0 +1,1 @@
+import"./disclose-version-xihTtKlq.js";import{At as e,Bt as t,J as n,R as r,Y as i,a,ct as o,gt as s,jt as c}from"./preload-helper-Drt0Tkod.js";import{r as l}from"./floating-root.svelte-DBpZ5966.js";function u(u,d){c(d,!0);let f=a(d,`tooltip`,3,!1);l.create(o(()=>f()));var p=i(),m=s(p);r(m,()=>d.children??t),n(u,p),e()}export{u as t};

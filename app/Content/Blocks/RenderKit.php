@@ -48,6 +48,12 @@ final class RenderKit
         return $html;
     }
 
+    /** Plain text with its line breaks: each line escaped, joined with `<br>`. */
+    public static function lines(string $text): string
+    {
+        return implode('<br>', array_map(self::esc(...), preg_split('/\r\n?|\n/', $text) ?: []));
+    }
+
     public static function flow(string $inner, string $gap = 'gap-4'): string
     {
         return '<div class="flex flex-col '.$gap.'">'.$inner.'</div>';

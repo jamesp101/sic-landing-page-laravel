@@ -1,0 +1,1 @@
+import"./disclose-version-xihTtKlq.js";import{J as e,L as t,Y as n,gt as r,o as i,s as a}from"./preload-helper-Drt0Tkod.js";import{t as o}from"./portal-CQMllJw-.js";var s=new Set([`$$slots`,`$$events`,`$$legacy`]);function c(c,l){let u=i(l,s);var d=n(),f=r(d);t(f,()=>o,(e,t)=>{t(e,a(()=>u))}),e(c,d)}export{c as default};

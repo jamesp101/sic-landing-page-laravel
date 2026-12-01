@@ -17,6 +17,7 @@
         label="Card title"
         value={block.props.title}
         maxlength={LIMITS.label}
+        lines
         oninput={(v) => set({ title: v })}
     />
     <RichTextField

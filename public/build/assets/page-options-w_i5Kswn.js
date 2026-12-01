@@ -1,0 +1,1 @@
+import{Mt as e,Ot as t,kt as n}from"./preload-helper-Drt0Tkod.js";var r=Symbol(`page-options`);function i(t){e(r,t)}function a(){return n(r)?t(r):null}export{i as n,a as t};

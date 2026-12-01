@@ -131,6 +131,19 @@ export const TEXT_SIZE_OPTIONS: Option[] = [
     { value: 'lg', label: 'Large', icon: AArrowUp },
 ];
 
+/** Each button shows a sample letter in the weight. */
+export const FONT_WEIGHT_OPTIONS: Option[] = [
+    { value: 'normal', label: 'Normal', short: 'Aa' },
+    { value: 'medium', label: 'Medium', short: 'Aa' },
+    { value: 'semibold', label: 'Semibold', short: 'Aa' },
+    { value: 'bold', label: 'Bold', short: 'Aa' },
+];
+
+export const FONT_OPTIONS: Option[] = [
+    { value: 'sans', label: 'Sans serif (body)', short: 'Sans' },
+    { value: 'serif', label: 'Serif (headings)', short: 'Serif' },
+];
+
 /** Swatches are small buttons in each variant's look. */
 export const BUTTON_VARIANT_OPTIONS: Option[] = [
     { value: 'primary', label: 'Primary', swatch: 'h-3 w-6 rounded-sm bg-brand-800 dark:bg-gold-500' },

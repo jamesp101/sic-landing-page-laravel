@@ -1,10 +1,12 @@
 <script lang="ts">
-    import { Upload } from '@lucide/svelte';
+    import { Images, Upload } from '@lucide/svelte';
     import { uploadImage, type UploadedImage } from '../upload';
     import { safeImageSrc } from '../../../../lib/blocks/urls';
     import { LIMITS } from '../../../../lib/blocks/types';
     import { secondaryButtonClass } from '../../shared/form-utils';
     import TextField from './TextField.svelte';
+    import MediaLibraryDialog from './MediaLibraryDialog.svelte';
+    import type { MediaItem } from './media-library';
     import { IMAGE_ACCEPT } from './options';
 
     let {
@@ -28,6 +30,20 @@
     let uploading = $state(false);
     let error = $state('');
     let fileInput = $state<HTMLInputElement | null>(null);
+    let libraryOpen = $state(false);
+    let libraryFor = '';
+
+    function openLibrary() {
+        libraryFor = ownerKey;
+        libraryOpen = true;
+    }
+
+    /** A picked upload sets the image exactly as a new upload does. */
+    function onpick(item: MediaItem) {
+        if (libraryFor !== ownerKey) return;
+        error = '';
+        onupload({ url: item.url, width: item.width, height: item.height });
+    }
 
     const preview = $derived(src ? safeImageSrc(src) : null);
 
@@ -79,6 +95,15 @@
             <Upload class="h-4 w-4" aria-hidden="true" />
             Upload image
         </button>
+        <button
+            type="button"
+            class={[secondaryButtonClass, 'px-3! py-1.5! disabled:cursor-not-allowed disabled:opacity-60']}
+            disabled={uploading}
+            onclick={openLibrary}
+        >
+            <Images class="h-4 w-4" aria-hidden="true" />
+            Choose from uploads
+        </button>
         {#if src}
             <button type="button" class={[secondaryButtonClass, 'px-3! py-1.5!']} onclick={() => ontype('')}>
                 Remove image
@@ -90,3 +115,4 @@
     {#if error}<p role="alert" class="text-xs text-destructive">{error}</p>{/if}
     <TextField id={`${idBase}-url`} label={urlLabel} value={src} maxlength={LIMITS.url} oninput={ontype} />
 </div>
+<MediaLibraryDialog bind:open={libraryOpen} {onpick} />

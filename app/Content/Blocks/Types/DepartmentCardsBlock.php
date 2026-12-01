@@ -84,7 +84,7 @@ final class DepartmentCardsBlock extends BlockType
             'departments' => self::shown($block['props']['departmentIds'] ?? null, $data->departments),
         ]));
 
-        return $ctx->editor ? '<div'.$ctx->hooks($block).'>'.$html.'</div>' : $html;
+        return $ctx->wrap($block, $html);
     }
 
     /** The cards' heading never enters `search_text`: it is not the Page's own prose. */

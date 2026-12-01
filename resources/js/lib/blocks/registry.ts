@@ -21,7 +21,9 @@ import { downloadList } from './block-types/download-list';
 import { event } from './block-types/event';
 import { grid } from './block-types/grid';
 import { heading } from './block-types/heading';
+import { html } from './block-types/html';
 import { image } from './block-types/image';
+import { link } from './block-types/link';
 import { list } from './block-types/list';
 import { markdown } from './block-types/markdown';
 import { orgChart } from './block-types/org-chart';
@@ -48,6 +50,7 @@ export const BLOCK_REGISTRY: { [T in BlockType]: BlockTypeModule<T> } = {
     list,
     quote,
     button,
+    link,
     badges,
     card,
     image,
@@ -65,6 +68,7 @@ export const BLOCK_REGISTRY: { [T in BlockType]: BlockTypeModule<T> } = {
     'org-chart': orgChart,
     'department-cards': departmentCards,
     markdown,
+    html,
 };
 
 /** Every Block type in palette order. */

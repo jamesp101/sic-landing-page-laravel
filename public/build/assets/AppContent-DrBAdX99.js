@@ -1,0 +1,1 @@
+import"./disclose-version-xihTtKlq.js";import{Bt as e,J as t,R as n,Y as r,a as i,gt as a}from"./preload-helper-Drt0Tkod.js";import{t as o}from"./SidebarInset-BVEeSO2X.js";import"./sidebar-CvIZhu17.js";function s(s,c){let l=i(c,`class`,3,``);o(s,{get class(){return l()},children:(i,o)=>{var s=r(),l=a(s);n(l,()=>c.children??e),t(i,s)},$$slots:{default:!0}})}export{s as default};

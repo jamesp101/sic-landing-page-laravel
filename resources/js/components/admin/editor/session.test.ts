@@ -274,3 +274,104 @@ describe('EditorSession previews', () => {
         expect(session.view.previews.blocks).toEqual({});
     });
 });
+
+describe('copy, cut and paste', () => {
+    const text = (blocks: Block[]) => blocks.map((block) => (block.props as { text?: string }).text);
+
+    it('copies the selected Block without changing the document, and nothing without a selection', () => {
+        const a = createBlock('paragraph', { text: 'a' });
+        const { session, changes } = setup([a]);
+        expect(session.copy()).toBeNull();
+        session.select(a.id);
+        const before = changes();
+        expect(session.copy()?.[0].id).toBe(a.id);
+        expect(changes()).toBe(before);
+        expect(session.view.canUndo).toBe(false);
+    });
+
+    it('cuts the selected Block as one undo step', () => {
+        const a = createBlock('paragraph', { text: 'a' });
+        const b = createBlock('paragraph', { text: 'b' });
+        const { session } = setup([a, b]);
+        session.select(a.id);
+        expect(session.cut()?.[0].id).toBe(a.id);
+        expect(text(session.view.blocks)).toEqual(['b']);
+        session.undo();
+        expect(text(session.view.blocks)).toEqual(['a', 'b']);
+    });
+
+    it('pastes after the selection at its level, selects the first pasted Block, and undoes in one step', () => {
+        const a = createBlock('paragraph', { text: 'a' });
+        const b = createBlock('paragraph', { text: 'b' });
+        const { session } = setup([a, b]);
+        const clip = [createBlock('paragraph', { text: 'x' }), createBlock('paragraph', { text: 'y' })];
+        session.select(a.id);
+        expect(session.paste(clip)).toBeNull();
+        expect(text(session.view.blocks)).toEqual(['a', 'x', 'y', 'b']);
+        expect(session.view.selectedId).toBe(clip[0].id);
+        session.undo();
+        expect(text(session.view.blocks)).toEqual(['a', 'b']);
+    });
+
+    it('pastes at the end without a selection, and inside a container next to a selected child', () => {
+        const child = createBlock('paragraph', { text: 'in' });
+        const section = { ...createBlock('section'), children: [child] } as Block;
+        const { session } = setup([section]);
+        expect(session.paste([createBlock('paragraph', { text: 'end' })])).toBeNull();
+        expect(session.view.blocks.map((block) => block.type)).toEqual(['section', 'paragraph']);
+
+        session.select(child.id);
+        expect(session.paste([createBlock('paragraph', { text: 'next' })])).toBeNull();
+        expect(text(findBlock(session.view.blocks, section.id)!.block.children!)).toEqual(['in', 'next']);
+    });
+
+    it('puts a root-only Block after the top-level ancestor of a nested selection', () => {
+        const child = createBlock('paragraph', { text: 'in' });
+        const section = { ...createBlock('section'), children: [child] } as Block;
+        const { session } = setup([section]);
+        session.select(child.id);
+        const pasted = createBlock('section');
+        expect(session.paste([pasted])).toBeNull();
+        expect(session.view.blocks.map((block) => block.id)).toEqual([section.id, pasted.id]);
+    });
+
+    it('refuses an empty clip and changes nothing', () => {
+        const { session } = setup([createBlock('paragraph', { text: 'a' })]);
+        const result = session.paste([]);
+        expect(result && failed(result as EditResult)).toBe(true);
+        expect(text(session.view.blocks)).toEqual(['a']);
+    });
+});
+
+describe('replace (AI rewrite)', () => {
+    const text = (blocks: Block[]) => blocks.map((block) => (block.props as { text?: string }).text);
+
+    it('replaces a Block in place with several, selects the first, and undoes in one step', () => {
+        const a = createBlock('paragraph', { text: 'a' });
+        const b = createBlock('paragraph', { text: 'b' });
+        const c = createBlock('paragraph', { text: 'c' });
+        const { session } = setup([a, b, c]);
+        const replacement = [createBlock('paragraph', { text: 'x' }), createBlock('paragraph', { text: 'y' })];
+        expect(session.replace(b.id, replacement)).toBeNull();
+        expect(text(session.view.blocks)).toEqual(['a', 'x', 'y', 'c']);
+        expect(session.view.selectedId).toBe(replacement[0].id);
+        session.undo();
+        expect(text(session.view.blocks)).toEqual(['a', 'b', 'c']);
+    });
+
+    it('replaces inside a container, and refuses an unknown id, an empty replacement or a misplaced Block', () => {
+        const child = createBlock('paragraph', { text: 'in' });
+        const section = { ...createBlock('section'), children: [child] } as Block;
+        const { session } = setup([section]);
+        expect(session.replace(child.id, [createBlock('paragraph', { text: 'new' })])).toBeNull();
+        expect(text(findBlock(session.view.blocks, section.id)!.block.children!)).toEqual(['new']);
+
+        const before = session.view.blocks;
+        expect(session.replace('missing', [createBlock('paragraph')])).not.toBeNull();
+        expect(session.replace(section.id, [])).not.toBeNull();
+        const nested = findBlock(session.view.blocks, section.id)!.block.children![0];
+        // A Section is top level only: it cannot replace a Block inside another Section.
+        expect(session.replace(nested.id, [createBlock('section')])).not.toBeNull();
+        expect(session.view.blocks).toBe(before);
+    });
+});

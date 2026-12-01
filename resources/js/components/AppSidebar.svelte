@@ -7,6 +7,7 @@
     import LayoutGrid from '@lucide/svelte/icons/layout-grid';
     import Link2 from '@lucide/svelte/icons/link-2';
     import PanelBottom from '@lucide/svelte/icons/panel-bottom';
+    import Sparkles from '@lucide/svelte/icons/sparkles';
     import School from '@lucide/svelte/icons/school';
     import Network from '@lucide/svelte/icons/network';
     import UsersIcon from '@lucide/svelte/icons/users';
@@ -66,6 +67,7 @@
         network: Network,
         'link-2': Link2,
         'panel-bottom': PanelBottom,
+        sparkles: Sparkles,
         users: UsersIcon,
         house: Home,
     };

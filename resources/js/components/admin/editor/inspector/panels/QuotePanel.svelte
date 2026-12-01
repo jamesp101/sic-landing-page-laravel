@@ -15,6 +15,7 @@
         label="Attribution"
         value={block.props.cite}
         maxlength={LIMITS.label}
+        lines
         oninput={(v) => set({ cite: v })}
     />
 </Group>

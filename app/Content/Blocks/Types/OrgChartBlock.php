@@ -228,7 +228,7 @@ final class OrgChartBlock extends BlockType
             return $html === '' ? self::placeholder($block, $ctx) : '<div'.$ctx->hooks($block).'>'.$html.'</div>';
         }
 
-        return $html;
+        return $ctx->wrap($block, $html);
     }
 
     /** The chart's heading and People never enter `search_text`: they are not the Page's own prose. */

@@ -19,6 +19,7 @@ use App\Storage\ImageFile;
 use App\Storage\ImageUpload;
 use App\Storage\Storage;
 use App\Storage\StoredFiles;
+use App\Support\Authz;
 use App\Support\Flash;
 use App\Support\RequestError;
 use Illuminate\Http\Request;
@@ -74,6 +75,8 @@ class PagesActions
             if ($misplaced !== []) {
                 throw ValidationException::withMessages(['content' => $misplaced]);
             }
+            // Custom HTML: only a Superadmin adds or changes it; an unchanged one saves for anyone.
+            Content::assertHtmlAllowed(Authz::isSuperAdmin($actor), $input['content'], $page->content, DocumentContext::Page);
             $stored = Content::forStorage($input['content'], DocumentContext::Page);
             $values['content'] = $stored->value === '' ? null : $stored->value;
             $values['search_text'] = $stored->searchText;

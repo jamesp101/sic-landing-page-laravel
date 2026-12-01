@@ -81,7 +81,7 @@ final class CardBlock extends BlockType
         $bg = Colors::parts($p['background'], 'bg');
         $parts = implode('', [
             ! Js::blank($p['title'])
-                ? '<h3 class="'.RenderKit::joinClasses('text-lg font-bold', $text === null ? 'text-primary' : null).'"'.$ctx->field('title', 'plain').'>'.RenderKit::esc($p['title']).'</h3>'
+                ? '<h3 class="'.RenderKit::joinClasses('text-lg font-bold', $text === null ? 'text-primary' : null).'"'.$ctx->field('title', 'line').'>'.RenderKit::lines($p['title']).'</h3>'
                 : '',
             RenderKit::paragraphsHtml($p['body'], RenderKit::joinClasses('text-sm leading-relaxed', $text === null ? 'text-muted-foreground' : null), $ctx->field('body', 'rich')),
             $children !== '' ? RenderKit::flow($children, 'gap-3') : '',

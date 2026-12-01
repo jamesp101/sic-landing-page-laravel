@@ -1,0 +1,1 @@
+import{t as e}from"./rolldown-runtime-DK3Fl9T5.js";import"./disclose-version-xihTtKlq.js";import"./legacy-Dgr-blRI.js";import{J as t,X as n}from"./preload-helper-Drt0Tkod.js";var r=e({default:()=>a}),i=n(`<li role="presentation" aria-hidden="true" class="text-muted-foreground">/</li>`);function a(e){var n=i();t(e,n)}export{r as n,a as t};

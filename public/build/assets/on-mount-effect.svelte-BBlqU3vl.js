@@ -1,0 +1,1 @@
+import{ct as e,ft as t}from"./preload-helper-Drt0Tkod.js";function n(n){t(()=>e(()=>n()))}export{n as t};

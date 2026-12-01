@@ -11,6 +11,7 @@ use App\Models\Post;
 use App\Storage\KeyMatcher;
 use App\Storage\Storage;
 use App\Storage\StorageCleanup;
+use App\Storage\StoredFiles;
 use App\Storage\StoredKeyReferences;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -119,6 +120,27 @@ class StorageCleanupTest extends TestCase
         foreach (['posts/young.webp', 'members/plain.webp', 'posts/inline/block.webp', 'carousels/layer.webp'] as $key) {
             $this->assertTrue($this->exists($key), $key);
         }
+    }
+
+    public function test_an_image_reused_from_the_media_library_lives_while_any_post_uses_it(): void
+    {
+        // One inline upload reused in two Posts (the editor's "Choose from uploads"): deleting a Post never deletes
+        // the file itself; the cleanup removes it only once nothing references it any more.
+        $this->file('posts/inline/shared.webp', 48);
+        $document = json_encode(['type' => 'sic-blocks', 'version' => 1, 'blocks' => [['type' => 'image', 'src' => '/storage/posts/inline/shared.webp']]]);
+        $first = $this->makePost(['content' => $document]);
+        $second = $this->makePost(['content' => $document]);
+
+        StoredFiles::delete($first);
+        $this->assertTrue($this->exists('posts/inline/shared.webp'));
+        StorageCleanup::cleanupStorage();
+        $this->assertTrue($this->exists('posts/inline/shared.webp'), 'still used by the second Post');
+
+        // The second Post drops it from its content: now nothing references it.
+        $second->update(['content' => 'Text only']);
+        $this->assertTrue($this->exists('posts/inline/shared.webp'), 'a save never deletes an inline image');
+        StorageCleanup::cleanupStorage();
+        $this->assertFalse($this->exists('posts/inline/shared.webp'));
     }
 
     public function test_it_stops_at_the_delete_cap_and_reports_what_is_left(): void

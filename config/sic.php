@@ -5,6 +5,12 @@ return [
     'site_url' => rtrim((string) env('APP_URL', 'http://localhost:8000'), '/'),
     'name' => env('APP_NAME', 'San Isidro College'),
 
+    // AI writing (App\Ai\AiWriter). `fake` (AI_FAKE=1, the e2e server only) answers with a fixed draft and never
+    // calls a provider; the provider, model and key are set by a Superadmin on /admin/ai (App\Ai\AiSettings).
+    'ai' => [
+        'fake' => (bool) env('AI_FAKE', false),
+    ],
+
     // Path Vite looks at for a running dev server instead of public/hot (see AppServiceProvider).
     'vite_hot_file' => env('VITE_HOT_FILE'),
 

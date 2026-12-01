@@ -1,0 +1,1 @@
+import{Ct as e,ct as t,ot as n,xt as r,yt as i}from"./preload-helper-Drt0Tkod.js";function a(a){let o=()=>JSON.stringify(a()),s=e(i(t(o)));return{get dirty(){return o()!==n(s)},markSaved(){r(s,o(),!0)}}}export{a as t};

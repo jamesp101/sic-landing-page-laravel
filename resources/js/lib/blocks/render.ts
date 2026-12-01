@@ -44,9 +44,10 @@ function contextFor(editor: boolean, documentContext: DocumentContext, serverHtm
         editor,
         documentContext,
         hooks(block, empty = false) {
-            if (!editor) return '';
+            const anchor = typeof block.anchor === 'string' && block.anchor ? ` id="${esc(block.anchor)}"` : '';
+            if (!editor) return anchor;
             const { label } = BLOCK_REGISTRY[block.type].meta;
-            return ` data-block-id="${esc(block.id)}" data-block-type="${block.type}" data-block-label="${esc(label)}"${empty ? ' data-empty="true"' : ''}`;
+            return `${anchor} data-block-id="${esc(block.id)}" data-block-type="${block.type}" data-block-label="${esc(label)}"${empty ? ' data-empty="true"' : ''}`;
         },
         children: (children) => (children ?? []).map((child) => renderBlock(child, ctx, serverHtml)).join(''),
         field: (path, kind) => (editor ? ` data-edit="${esc(path)}" data-edit-kind="${kind}"` : ''),

@@ -19,6 +19,9 @@ export type EditorCommand =
     | 'undo'
     | 'redo'
     | 'duplicate'
+    | 'copy'
+    | 'cut'
+    | 'paste'
     | 'remove'
     | 'moveUp'
     | 'moveDown'
@@ -69,6 +72,9 @@ export const SHORTCUTS: readonly Shortcut[] = [
     { command: 'escape', label: 'Deselect, or leave full screen', chords: [{ key: 'Escape' }], when: 'always' },
     { command: 'help', label: 'Show these shortcuts', chords: [{ key: '?', shift: 'any' }], when: 'idle' },
     { command: 'duplicate', label: 'Duplicate the selected element', chords: [{ key: 'd', mod: true }], when: 'idle' },
+    { command: 'copy', label: 'Copy the selected element', chords: [{ key: 'c', mod: true }], when: 'idle-selection' },
+    { command: 'cut', label: 'Cut the selected element', chords: [{ key: 'x', mod: true }], when: 'idle-selection' },
+    { command: 'paste', label: 'Paste elements or text', chords: [{ key: 'v', mod: true }], when: 'idle' },
     { command: 'moveUp', label: 'Move up', chords: [{ key: 'ArrowUp', alt: true }], when: 'idle' },
     { command: 'moveDown', label: 'Move down', chords: [{ key: 'ArrowDown', alt: true }], when: 'idle' },
     { command: 'outdent', label: 'Move out of the container', chords: [{ key: 'ArrowLeft', alt: true }], when: 'idle' },

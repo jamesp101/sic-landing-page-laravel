@@ -31,6 +31,7 @@ final class AdminNav
                 ? [
                     ['title' => 'Navigation links', 'href' => '/admin/navlinks', 'icon' => 'link-2'],
                     ['title' => 'Footer', 'href' => '/admin/footer', 'icon' => 'panel-bottom'],
+                    ['title' => 'AI writing', 'href' => '/admin/ai', 'icon' => 'sparkles'],
                     ['title' => 'Users', 'href' => '/admin/users', 'icon' => 'users'],
                 ]
                 : []),

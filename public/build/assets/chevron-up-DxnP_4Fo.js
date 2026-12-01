@@ -1,1 +1,0 @@
-import"./disclose-version-xihTtKlq.js";import{o as e,s as t}from"./preload-helper-Ll7wBRpE.js";import{t as n}from"./Icon-DBXE0A0L.js";var r={name:`chevron-up`,size:24,node:[[`path`,{d:`m18 15-6-6-6 6`}]]};r.node;var i=new Set([`$$slots`,`$$events`,`$$legacy`]);function a(a,o){let s=e(o,i);n(a,t(()=>s,{get icon(){return r}}))}export{a as t};

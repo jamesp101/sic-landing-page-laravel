@@ -85,7 +85,7 @@ final class BannerBlock extends BlockType implements PageBlock
             'level' => $ctx->plan?->heading($block) ?? 'h2',
         ]);
 
-        return $ctx->editor ? '<div'.$ctx->hooks($block).'>'.$html.'</div>' : $html;
+        return $ctx->wrap($block, $html);
     }
 
     /** Banner text never enters `search_text`: the Page description would repeat its title. */

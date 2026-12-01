@@ -17,6 +17,7 @@
         label="Heading text"
         value={block.props.text}
         maxlength={LIMITS.label}
+        lines
         oninput={(v) => set({ text: v })}
     />
 </Group>

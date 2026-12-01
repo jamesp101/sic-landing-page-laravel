@@ -10,8 +10,8 @@
  * `block-preview.ts`): every document change and scope change feeds them, `view.previews` holds their result. They are
  * derived from the blocks, so they are never undo steps.
  */
-import { createDocument, findBlock, serializeDocument, updateBlock } from '@/lib/blocks/document';
-import type { Edit } from '@/lib/blocks/edit';
+import { createDocument, findBlock, serializeDocument, setAnchor, updateBlock } from '@/lib/blocks/document';
+import { deleteBlock, failed, pasteBlocks, replaceBlock, type Edit, type EditFailure } from '@/lib/blocks/edit';
 import type { Block } from '@/lib/blocks/types';
 import {
     BlockPreviews,
@@ -101,6 +101,49 @@ export class EditorSession {
     setProps(id: string, patch: Record<string, unknown>, coalesce = true): void {
         const key = coalesce ? `props:${id}:${Object.keys(patch).join(',')}` : null;
         this.apply({ blocks: updateBlock(this.#blocks, id, patch) }, key);
+    }
+
+    /** The selected block as a clip (a one-block list), or `null` when nothing is selected. Changes nothing. */
+    copy(): Block[] | null {
+        const found = this.#selectedId === null ? null : findBlock(this.#blocks, this.#selectedId);
+        return found ? [found.block] : null;
+    }
+
+    /** Copies the selected block, then deletes it as one undo step. */
+    cut(): Block[] | null {
+        const clip = this.copy();
+        if (!clip) return null;
+        const result = deleteBlock(this.#blocks, clip[0].id);
+        if (failed(result)) return null;
+        this.apply(result);
+        return clip;
+    }
+
+    /**
+     * Inserts prepared blocks (`prepareClip`: validated, fresh ids) after the selected block at the same level, or
+     * at the end when nothing is selected, as one undo step; the first is selected. A failure changes nothing.
+     */
+    paste(clip: Block[]): EditFailure | null {
+        const result = pasteBlocks(this.#blocks, clip, this.#selectedId);
+        if (failed(result)) return result;
+        this.apply(result);
+        return null;
+    }
+
+    /** Sets a block's anchor (`''` removes it); typing in the same block's anchor coalesces into one step. */
+    setAnchor(id: string, anchor: string): void {
+        this.apply({ blocks: setAnchor(this.#blocks, id, anchor) }, `anchor:${id}`);
+    }
+
+    /**
+     * Replaces block `id` with prepared blocks (`prepareClip`: validated, fresh ids) at its place, as one undo step;
+     * the first is selected (AI writing's rewrite). A failure changes nothing.
+     */
+    replace(id: string, blocks: Block[]): EditFailure | null {
+        const result = replaceBlock(this.#blocks, id, blocks);
+        if (failed(result)) return result;
+        this.apply(result);
+        return null;
     }
 
     undo(): void {

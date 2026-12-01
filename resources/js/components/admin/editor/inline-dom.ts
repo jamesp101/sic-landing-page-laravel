@@ -38,6 +38,34 @@ export function domToInline(element: HTMLElement): string {
     return Array.from(element.childNodes).map(walk).join('').replace(/^\n+/, '').replace(/\n+$/, '');
 }
 
+/**
+ * One-line text that may hold line breaks (a heading, a list item's cite, a card title: `data-edit-kind="line"`): each
+ * `<br>` (or newline character) starts a new line, every other run of whitespace becomes one space, and each line is
+ * trimmed. No markup survives.
+ */
+export function domToLines(element: HTMLElement): string {
+    const lines: string[] = [''];
+    const visit = (node: Node) => {
+        if (node.nodeName === 'BR') lines.push('');
+        // A plaintext-only editor inserts a line break as a newline character, a rich one as `<br>`.
+        else if (node.nodeType === Node.TEXT_NODE) {
+            const [first, ...rest] = (node.textContent ?? '').split('\n');
+            lines[lines.length - 1] += first;
+            lines.push(...rest);
+        } else node.childNodes.forEach(visit);
+    };
+    element.childNodes.forEach(visit);
+    return lines
+        .map((line) =>
+            line
+                .replace(/\u00a0/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim(),
+        )
+        .join('\n')
+        .replace(/^\n+|\n+$/g, '');
+}
+
 /** Plain text: line breaks collapse to spaces. */
 export function domToPlain(element: HTMLElement): string {
     return (element.textContent ?? '')
