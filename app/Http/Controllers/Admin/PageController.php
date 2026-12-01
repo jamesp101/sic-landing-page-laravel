@@ -31,6 +31,8 @@ class PageController extends Controller
     public function index(Request $request)
     {
         ['actor' => $actor] = AdminPage::resolve($request);
+        // Every scope keeps its root page: a missing one is created before the list is read.
+        RootPages::ensure();
         $scope = AdminScope::current($request);
 
         $filters = [
