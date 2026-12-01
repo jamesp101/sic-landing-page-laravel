@@ -11,6 +11,7 @@ export const ACTION_NAMES = {
     directories: ['create', 'delete'],
     downloads: ['create', 'delete'],
     footer: ['save'],
+    media: ['list'],
     members: ['create', 'delete', 'reorder', 'update'],
     navlinks: ['create', 'delete', 'reorder', 'update', 'useDefaultMenu'],
     pages: ['assignRole', 'delete', 'preview', 'save'],

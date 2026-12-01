@@ -58,6 +58,10 @@ _Avoid_: bookmark, slug (a slug is part of an address)
 A Block whose HTML is printed as written. Only a Superadmin adds or changes one.
 _Avoid_: embed code, raw block
 
+**Media library**:
+The images uploaded earlier into Rich content, offered by "Choose from uploads" for reuse in another Block.
+_Avoid_: gallery (an Album is a Block), assets
+
 **Draft**:
 A Page that only its editors can see, in the admin preview. Its public address answers "not found" and Navigation links to it are hidden until it is Published.
 _Avoid_: hidden page, unpublished page (a Hidden post is a different rule)

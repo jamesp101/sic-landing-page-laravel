@@ -573,6 +573,33 @@ test.describe('links, anchors, line breaks and earlier uploads (superadmin)', ()
         await expect(published.locator('img')).toHaveAttribute('style', /aspect-ratio:\s*16\/9/);
         await visitor.context().close();
     });
+
+    test('an image uploaded once is chosen again from the uploads in another post', async ({ page }) => {
+        const seal = fs.readFileSync(path.resolve('public/sic-seal.png'));
+        await page.goto('/admin/posts/create');
+        await editorReady(page);
+        await page.getByLabel('Post title').fill(`E2E upload ${Date.now()}`);
+        await add(page, 'Image').click();
+        await page
+            .getByLabel('Choose image file')
+            .setInputFiles({ name: 'reused-seal.png', mimeType: 'image/png', buffer: seal });
+        const uploaded = canvas(page).locator('[data-block-type="image"] img');
+        await expect(uploaded).toHaveAttribute('src', /\/posts\/inline\//, { timeout: 30_000 });
+        const src = (await uploaded.getAttribute('src'))!;
+        await page.getByRole('textbox', { name: 'Alt text' }).fill('College seal');
+        await page.getByRole('button', { name: 'Publish post' }).click();
+        await expect(page).toHaveURL(/\/admin\/posts$/);
+
+        await page.goto('/admin/posts/create');
+        await editorReady(page);
+        await add(page, 'Image').click();
+        await page.getByRole('button', { name: 'Choose from uploads' }).click();
+        const dialog = page.getByRole('dialog', { name: 'Choose from uploads' });
+        const file = src.slice(src.lastIndexOf('/') + 1);
+        await dialog.getByRole('button', { name: new RegExp(`^${file.replace('.', '\\.')}`) }).click();
+        await expect(dialog).toBeHidden();
+        await expect(canvas(page).locator('[data-block-type="image"] img')).toHaveAttribute('src', src);
+    });
 });
 
 test.describe('copy and paste between editors (superadmin)', () => {

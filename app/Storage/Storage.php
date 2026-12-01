@@ -10,6 +10,7 @@ use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage as Disks;
 use InvalidArgumentException;
+use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToRetrieveMetadata;
 use RuntimeException;
@@ -602,5 +603,49 @@ final class Storage
         } catch (FilesystemException $error) {
             throw new RuntimeException('Could not list the stored files: '.$error->getMessage(), 0, $error);
         }
+    }
+
+    /**
+     * The files directly in `$directory` (no subdirectories), newest first (`lastModified`, then key), on either
+     * driver. Includes unfinished temporary files; callers filter by name.
+     *
+     * @return list<array{key: string, size: int, mtime: int}>
+     */
+    public static function files(string $directory): array
+    {
+        $directory = trim($directory, '/');
+        $files = [];
+        try {
+            foreach (self::disk()->getDriver()->listContents($directory, false) as $item) {
+                if ($item instanceof FileAttributes) {
+                    $files[] = ['key' => $item->path(), 'size' => (int) $item->fileSize(), 'mtime' => (int) ($item->lastModified() ?? 0)];
+                }
+            }
+        } catch (FilesystemException $error) {
+            throw new RuntimeException('Could not list the stored files: '.$error->getMessage(), 0, $error);
+        }
+        usort($files, fn (array $a, array $b): int => [$b['mtime'], $a['key']] <=> [$a['mtime'], $b['key']]);
+
+        return $files;
+    }
+
+    /** Bytes read from the start of an image to find its size: every WebP, PNG, GIF header and most JPEG ones fit. */
+    private const IMAGE_HEADER_BYTES = 64 * 1024;
+
+    /**
+     * Pixel size of a stored image read from its header (one ranged read), or null when it is missing or unreadable.
+     *
+     * @return ?array{width: int, height: int}
+     */
+    public static function imageSize(string $key): ?array
+    {
+        try {
+            $object = self::read($key, ['start' => 0, 'end' => self::IMAGE_HEADER_BYTES - 1]);
+            $info = $object === null ? false : @getimagesizefromstring($object->contents());
+        } catch (Throwable) {
+            return null;
+        }
+
+        return $info !== false && $info[0] > 0 && $info[1] > 0 ? ['width' => $info[0], 'height' => $info[1]] : null;
     }
 }

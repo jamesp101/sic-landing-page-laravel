@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Upload } from '@lucide/svelte';
+    import { Images, Upload } from '@lucide/svelte';
     import type { AlbumImage } from '../../../../lib/blocks/types';
     import { LIMITS } from '../../../../lib/blocks/types';
     import { safeImageSrc } from '../../../../lib/blocks/urls';
@@ -7,6 +7,8 @@
     import { uploadImage } from '../upload';
     import AddButton from './AddButton.svelte';
     import ItemToolbar from './ItemToolbar.svelte';
+    import MediaLibraryDialog from './MediaLibraryDialog.svelte';
+    import type { MediaItem } from './media-library';
     import { moveItem, removeItem, replaceItem } from './list-utils';
     import { IMAGE_ACCEPT } from './options';
     import TextField from './TextField.svelte';
@@ -28,6 +30,19 @@
     let errors = $state<string[]>([]);
     let fileInput = $state<HTMLInputElement | null>(null);
     let pasted = $state('');
+    let libraryOpen = $state(false);
+    let libraryFor = '';
+
+    function openLibrary() {
+        libraryFor = ownerKey;
+        libraryOpen = true;
+    }
+
+    /** A picked upload is added exactly as a new upload is. */
+    function onpick(item: MediaItem) {
+        if (libraryFor !== ownerKey || images.length >= LIMITS.albumImages) return;
+        onchange([...images, { src: item.url, alt: '', caption: '' }]);
+    }
 
     const full = $derived(images.length >= LIMITS.albumImages);
 
@@ -92,6 +107,15 @@
         >
             <Upload class="h-4 w-4" aria-hidden="true" />
             Upload images
+        </button>
+        <button
+            type="button"
+            class={[secondaryButtonClass, 'px-3! py-1.5! disabled:cursor-not-allowed disabled:opacity-60']}
+            disabled={full || uploading !== ''}
+            onclick={openLibrary}
+        >
+            <Images class="h-4 w-4" aria-hidden="true" />
+            Choose from uploads
         </button>
     </div>
     <p class="text-xs text-muted-foreground">

@@ -499,6 +499,8 @@ const SELF_SERVICE = [
     'auth.logout',
     'auth.sendVerificationEmail',
 ];
+/** Reads open to every signed-in user: they list public files only, so there is no other row to reach. */
+const SHARED_READS = ['media.list'];
 type Access = 'Public' | 'User' | 'Superadmin';
 
 /**
@@ -532,6 +534,7 @@ const ALL_ACTIONS = [
         ...SUPERADMIN_ONLY.map((c) => c.action),
         ...CREATES,
         ...SELF_SERVICE,
+        ...SHARED_READS,
         ...PUBLIC_ACTIONS,
     ]),
 ];
@@ -579,6 +582,13 @@ test.describe('Department user (CIT)', () => {
             expect(response.status, response.text).toBe(c.status);
 
             expect(await snapshot(watch)).toEqual(before);
+        });
+    }
+
+    for (const action of SHARED_READS) {
+        test(`${action} answers 200 for a Department user`, async () => {
+            const response = await postAction(cit, action, { json: {} });
+            expect(response.status, response.text).toBe(200);
         });
     }
 
