@@ -19,6 +19,7 @@ final class AdminNav
     {
         $items = [
             ['title' => 'Dashboard', 'href' => '/dashboard', 'icon' => 'layout-grid'],
+            ['title' => 'Analytics', 'href' => '/admin/analytics', 'icon' => 'chart-line'],
             ['title' => 'Pages', 'href' => '/admin/pages', 'icon' => 'layers'],
             ['title' => 'Posts', 'href' => '/admin/posts', 'icon' => 'file-text'],
             ['title' => 'Downloads', 'href' => '/admin/downloads', 'icon' => 'download'],

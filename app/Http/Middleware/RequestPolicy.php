@@ -27,10 +27,12 @@ class RequestPolicy
         $method = $request->method();
         $pathname = $request->getPathInfo();
         $isAsset = Rules::isAssetPath($pathname);
+        // A sessionless route has no session to read the User from: it is answered as signed out.
+        $sessionless = Rules::isSessionless($pathname);
 
         // Before the view renders, so `@vite` tags and the inline theme script carry the nonce of this response.
         $nonce = $isAsset ? null : Vite::useCspNonce();
-        $signedIn = ! $isAsset && $request->user() !== null;
+        $signedIn = ! $isAsset && ! $sessionless && $request->user() !== null;
 
         // Before the action runs: a signed-out visitor never reaches an action and never makes the server take a large body.
         $rejected = Rules::rejectsAnonymousAction($method, $url, $signedIn, ActionRegistry::isPublic(...))
@@ -63,11 +65,13 @@ class RequestPolicy
         $cacheControl = (string) $response->headers->get('Cache-Control');
         if ($isAsset || (! $signedIn && preg_match('/(^|[\s,])public\b/i', $cacheControl) === 1)) {
             $this->withoutCookies($request, $response);
+        } elseif ($sessionless) {
+            $response->headers = new CookielessHeaderBag($response->headers->allPreserveCaseWithoutCookies());
         }
         if ($method === 'GET' && $response->getStatusCode() === 200 && ! $signedIn && $isHtml && ! $isAsset) {
             $response = $this->conditional($request, $response, $nonce);
         }
-        if (! $isAsset) {
+        if (! $isAsset && ! $sessionless) {
             $this->staffHint($request, $response, $signedIn);
         }
 

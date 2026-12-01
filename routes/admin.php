@@ -2,6 +2,7 @@
 
 // Admin pages. Controllers: App\Http\Controllers\Admin\*. Every controller method calls App\Support\Authz
 // (through App\Admin\AdminPage) first; the `auth` middleware only redirects signed-out visitors to /login.
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\DownloadController;
@@ -18,6 +19,8 @@ Route::middleware('auth')->group(function () {
     Route::redirect('/admin', '/dashboard');
 
     Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/analytics', [AnalyticsController::class, '__invoke'])->name('analytics');
+
         Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
         Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
         Route::get('/posts/{id}/edit', [PostController::class, 'edit'])->name('posts.edit');

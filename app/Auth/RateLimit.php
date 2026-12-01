@@ -33,6 +33,8 @@ final class RateLimit
         'authPerIp' => ['max' => 100, 'window' => 60],
         /** `auth.forgotPassword` and `auth.sendVerificationEmail`, each per client IP (Better Auth's rule for its mail endpoints). */
         'mailRequestPerIp' => ['max' => 3, 'window' => 60],
+        /** `POST /api/telemetry` (page views and engagement), per client IP. */
+        'telemetry' => ['max' => 300, 'window' => 60],
     ];
 
     /** Counts one attempt for `$key` and returns false once more than `$rule['max']` attempts fall in the current window. */

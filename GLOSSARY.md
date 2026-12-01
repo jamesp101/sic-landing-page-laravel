@@ -34,6 +34,22 @@ _Avoid_: department home, department hero, landing page (on its own: say which D
 The Home page or a Department landing page: the Page a scope always keeps. It stays Published and in its scope and cannot be deleted; another Page of the same scope can take its role over, and the old one becomes an ordinary Page.
 _Avoid_: index page, main page, system page
 
+**Page view**:
+One load of a public page by an anonymous visitor, recorded for the Analytics screen. Signed-in staff and browsers asking not to be tracked are not counted.
+_Avoid_: hit, impression
+
+**Visitor**:
+One browser, known by a random ID it keeps (not a cookie, not a person). A returning visitor is one whose ID existed before their current Session began.
+_Avoid_: user (a User signs in to the admin)
+
+**Session**:
+A visitor's run of page views with no gap longer than 30 minutes.
+_Avoid_: visit (on its own), sign-in session
+
+**Bounce**:
+A Session with a single page view. The bounce rate is bounces divided by Sessions.
+_Avoid_: exit
+
 **Draft**:
 A Page that only its editors can see, in the admin preview. Its public address answers "not found" and Navigation links to it are hidden until it is Published.
 _Avoid_: hidden page, unpublished page (a Hidden post is a different rule)

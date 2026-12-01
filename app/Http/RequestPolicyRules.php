@@ -42,6 +42,12 @@ final class RequestPolicyRules
      */
     private const SELF_FRAMED = ['#^/admin/pages/live-preview$#'];
 
+    /**
+     * Routes registered without the session, CSRF and queued-cookie middleware (bootstrap/app.php): the visitor
+     * telemetry endpoint. The policy treats them as signed out without reading the User, and never sets a cookie.
+     */
+    private const SESSIONLESS = ['#^/api/telemetry$#'];
+
     private const ACTION_RPC_PREFIX = '/_actions/';
 
     /**
@@ -104,6 +110,12 @@ final class RequestPolicyRules
     public static function isPublicPage(string $pathname): bool
     {
         return ! self::matches(self::PRIVATE, $pathname) && ! self::isAssetPath($pathname) && ! str_ends_with($pathname, '.xml');
+    }
+
+    /** A sessionless route (`SESSIONLESS`): no User is read, no cookie is set or cleared. */
+    public static function isSessionless(string $pathname): bool
+    {
+        return self::matches(self::SESSIONLESS, $pathname);
     }
 
     public static function isPrivatePath(string $pathname): bool

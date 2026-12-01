@@ -143,6 +143,16 @@ class RequestPolicyRulesTest extends TestCase
         $this->assertNull(Rules::loginRedirect('/admin', true));
     }
 
+    public function test_is_sessionless_is_true_for_the_telemetry_endpoint_only(): void
+    {
+        $this->assertTrue(Rules::isSessionless('/api/telemetry'));
+        foreach (['/api/telemetry/x', '/api/telemetryx', '/api/admin/uploads', '/', '/admin', '/_actions/auth.login'] as $path) {
+            $this->assertFalse(Rules::isSessionless($path), $path);
+        }
+        // Still a private route: no-store, noindex.
+        $this->assertTrue(Rules::isPrivatePath('/api/telemetry'));
+    }
+
     public function test_is_scoped_path_is_true_for_dashboard_admin_and_settings_only(): void
     {
         foreach (['/admin', '/admin/posts', '/dashboard', '/dashboard/x', '/settings/profile'] as $path) {

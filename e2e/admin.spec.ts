@@ -110,6 +110,16 @@ test.describe('as superadmin', () => {
         test.slow();
         for (const route of ['/dashboard', '/admin/posts', '/admin/posts/create', '/admin/departments']) {
             await page.goto(route);
+            // Contrast is measured at rest: the editor's panels fade in, and half-faded text would fail it.
+            // Endless ones (a spinner) never finish and are left out.
+            await page.waitForFunction(() =>
+                document
+                    .getAnimations()
+                    .every(
+                        (animation) =>
+                            animation.playState !== 'running' || animation.effect?.getTiming().iterations === Infinity,
+                    ),
+            );
             const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
             const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
             expect(

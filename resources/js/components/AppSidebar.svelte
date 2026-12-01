@@ -1,4 +1,5 @@
 <script lang="ts">
+    import ChartLine from '@lucide/svelte/icons/chart-line';
     import FileText from '@lucide/svelte/icons/file-text';
     import Download from '@lucide/svelte/icons/download';
     import Home from '@lucide/svelte/icons/house';
@@ -57,6 +58,7 @@
     /** The Lucide icons `navItems` name (`App\Admin\AdminNav`). */
     const NAV_ICONS = {
         'layout-grid': LayoutGrid,
+        'chart-line': ChartLine,
         layers: Layers,
         'file-text': FileText,
         download: Download,

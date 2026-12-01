@@ -51,6 +51,9 @@ class DatabaseSeeder extends Seeder
         Artisan::call('sic:pages-cutover');
         // The cutover already writes documents: this finds nothing to convert and records that it ran, as a deploy does.
         Artisan::call('sic:page-documents');
+        // Synthetic visitor telemetry for the Analytics screen (rolled up and pruned as the daily command does).
+        $views = AnalyticsDemo::seed();
+        $this->command?->info("Seeded {$views} synthetic page views.");
 
         $this->command?->info('Seeded navigation, departments, users, posts, members and pages (home page and one per department).');
         $this->command?->warn('NOTICE: carousel slides and downloads were not seeded; real slide imagery and documents are required.');
