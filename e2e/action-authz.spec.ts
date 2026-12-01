@@ -457,6 +457,26 @@ const SUPERADMIN_ONLY: Omit<Case, 'status'>[] = [
         watch: () => ['/admin/navlinks'],
     },
     {
+        name: 'footer.save',
+        action: 'footer.save',
+        input: () => ({
+            json: {
+                tagline: HIJACK,
+                streetAddress: HIJACK,
+                addressLocality: HIJACK,
+                addressRegion: HIJACK,
+                postalCode: '',
+                email: `hijack-${RUN}@example.com`,
+                telephone: '(088) 813-5541',
+                socials: [],
+                quickLinks: [{ label: HIJACK, url: '/posts', pageId: null }],
+                showDepartments: false,
+                copyright: HIJACK,
+            },
+        }),
+        watch: () => ['/admin/footer'],
+    },
+    {
         name: 'departments.create',
         action: 'departments.create',
         input: () => ({ multipart: { name: HIJACK } }),

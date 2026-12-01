@@ -174,6 +174,14 @@ _Avoid_: menu item, nav item
 The header menu of Home, Departments, News & Events, Downloads and Contact. Visitors see it while no Navigation links are stored, and a Superadmin can then create it as Navigation links, all at once or not at all.
 _Avoid_: fallback menu, standard nav
 
+**Footer**:
+The band at the bottom of every public page: the tagline, the contact details (address, email, phone, social links), the Departments column, the Quick links and the copyright line. A Superadmin edits it on the Footer screen; the same contact details appear on the contact page and in search results.
+_Avoid_: site footer settings, bottom bar, contact settings
+
+**Quick links**:
+The Footer's column of links, at most 12. A Quick link that targets a Page follows the Page's address and is hidden while the Page is a Draft or after it is deleted.
+_Avoid_: footer links, footer menu, Navigation links (those are the header menu)
+
 ### Downloads
 
 **Download**:

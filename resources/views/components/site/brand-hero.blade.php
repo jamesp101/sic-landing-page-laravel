@@ -19,7 +19,7 @@
             {{ $site['motto'] }}
         </x-site.eyebrow>
         <h1 class="mt-4 animate-fade-in text-4xl font-bold tracking-tight md:text-6xl">{{ $site['name'] }}</h1>
-        <p class="mt-5 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg">{{ $site['tagline'] }}</p>
+        <p class="mt-5 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg">{{ \App\Site\SiteDetails::read()['tagline'] }}</p>
         <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
             <a href="{{ \App\Site\SiteNav::DEPARTMENTS_MENU_URL }}" class="{{ \App\Site\Classes::BTN_GOLD }}">
                 Explore programs

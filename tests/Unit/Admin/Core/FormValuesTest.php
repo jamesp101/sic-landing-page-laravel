@@ -5,11 +5,15 @@ namespace Tests\Unit\Admin\Core;
 use App\Admin\FormValues;
 use App\Models\Page;
 use App\Models\Post;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /** The edit form islands declare the values they start from (`PostValues`, `PageFormValues`); the keys must be the mapper's keys. */
 class FormValuesTest extends TestCase
 {
+    // FormValues::footer reads the `site_details` setting.
+    use RefreshDatabase;
+
     /** Keys of `interface <name> { … }` declared in an island. */
     private function interfaceKeys(string $island, string $name): array
     {
@@ -41,6 +45,11 @@ class FormValuesTest extends TestCase
         $values = FormValues::page($page, null);
         $this->assertSameKeys($this->interfaceKeys('pages/PageEditor', 'PageFormValues'), array_keys($values));
         $this->assertArrayNotHasKey('sections', $values);
+    }
+
+    public function test_footer_values_have_the_keys_of_the_footer_form_island(): void
+    {
+        $this->assertSameKeys($this->interfaceKeys('footer/FooterForm', 'FooterValues'), array_keys(FormValues::footer()));
     }
 
     public function test_page_values_use_empty_text_for_missing_seo_fields_and_content(): void

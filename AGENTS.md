@@ -33,6 +33,7 @@ San Isidro College website. Laravel 13 + Blade (server-rendered) + Svelte 5 isla
 - Editors: each editor's state lives in its Editing session module (`editor/session.ts`, `slide-designer-session.ts`, `page-editor-session.ts`, `org-chart-session.ts`, `nav-links-session.ts`); components render and show toasts. Undo/redo chords come from `components/admin/shared/undo-keys.ts`; the two undo engines stay separate (snapshots for the Block editor and slide designer, inverse steps with rollback for the Org chart and Navigation links). The page editor has no undo of its own: its document's undo is the Block editor's.
 - Public Slides: the server decides every Layer's element and Mobile layout. `Slides::findSlides` ships `stage` (`Layout::stage`) and `focus`; the Blade fallback and `site/HeroCarousel` only print them, so no Overlay or Mobile layout rule reaches `site.ts`.
 - Site header menu: its markup lives in `site-header.blade.php` (server) and `NavMenu.svelte` (island); change both together, `e2e/site-header.spec.ts` fails when their layouts differ.
+- Contact details and Footer: the site's address, email, phone, social links, tagline, Quick links and footer columns come only from `App\Site\SiteDetails` (defaults from `App\Support\Site::SITE`); the footer, the brand hero and the JSON-LD read it, never `Site::SITE` directly for these. They are edited only through `footer.save` on `/admin/footer` (Superadmin).
 - PHP 8.4 is the floor (`devenv.nix`, `composer.json`): no 8.5-only features.
 
 ## Area docs

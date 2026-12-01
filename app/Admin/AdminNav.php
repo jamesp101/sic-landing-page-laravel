@@ -29,6 +29,7 @@ final class AdminNav
             ...(Authz::isSuperAdmin($user)
                 ? [
                     ['title' => 'Navigation links', 'href' => '/admin/navlinks', 'icon' => 'link-2'],
+                    ['title' => 'Footer', 'href' => '/admin/footer', 'icon' => 'panel-bottom'],
                     ['title' => 'Users', 'href' => '/admin/users', 'icon' => 'users'],
                 ]
                 : []),

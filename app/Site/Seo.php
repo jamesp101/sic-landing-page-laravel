@@ -100,11 +100,11 @@ final class Seo
             'image' => self::absoluteUrl(Site::SITE['defaultOgImage'], $site),
             'description' => Site::SITE['description'],
             'address' => self::postalAddress(),
-            'telephone' => Site::SITE['telephoneE164'],
-            'email' => Site::SITE['email'],
+            'telephone' => SiteDetails::read()['telephoneE164'],
+            'email' => SiteDetails::read()['email'],
             'foundingDate' => Site::SITE['foundingDate'],
             'founder' => ['@type' => 'Person', 'name' => Site::SITE['founder']],
-            'sameAs' => array_values(Site::SITE['sameAs']),
+            'sameAs' => array_column(SiteDetails::read()['socials'], 'url'),
         ];
     }
 
@@ -428,7 +428,7 @@ final class Seo
 
     private static function postalAddress(): array
     {
-        return ['@type' => 'PostalAddress', ...Site::SITE['address']];
+        return ['@type' => 'PostalAddress', ...array_filter(SiteDetails::read()['address'], fn (string $part): bool => $part !== '')];
     }
 
     private static function flattenMembers(array $nodes): array

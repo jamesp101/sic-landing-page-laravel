@@ -5,6 +5,7 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\DownloadController;
+use App\Http\Controllers\Admin\FooterController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\NavLinkController;
 use App\Http\Controllers\Admin\PageController;
@@ -35,6 +36,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/departments/{id}/members', [MemberController::class, '__invoke'])->name('departments.members');
 
         Route::get('/navlinks', [NavLinkController::class, '__invoke'])->name('navlinks.index');
+        Route::get('/footer', [FooterController::class, '__invoke'])->name('footer');
 
         Route::get('/downloads', [DownloadController::class, 'index'])->name('downloads.index');
         Route::get('/downloads/create', [DownloadController::class, 'create'])->name('downloads.create');

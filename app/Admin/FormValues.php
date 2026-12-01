@@ -4,12 +4,13 @@ namespace App\Admin;
 
 use App\Models\Page;
 use App\Models\Post;
+use App\Site\SiteDetails;
 use App\Storage\Storage;
 
 /**
- * The saved values an edit form island starts from, in the camelCase names its `post` / `page` prop declares
- * (`PostValues` in `PostForm.svelte`, `PageFormValues` in `pages/PageEditor.svelte`; `FormValuesTest` fails when the
- * keys differ). The server owns the formatting: instants as ISO strings, file keys as public URLs, missing text as ''.
+ * The saved values an edit form island starts from, in the camelCase names its `post` / `page` / `values` prop
+ * declares (`PostValues` in `PostForm.svelte`, `PageFormValues` in `pages/PageEditor.svelte`, `FooterValues` in
+ * `footer/FooterForm.svelte`; `FormValuesTest` fails when the keys differ). The server owns the formatting: instants as ISO strings, file keys as public URLs, missing text as ''.
  * The Department is not here: it comes from `DepartmentAccess::departmentField`.
  */
 final class FormValues
@@ -52,6 +53,29 @@ final class FormValues
             'imageUrl' => Storage::publicUrl($page->image_path),
             'role' => $role,
             'content' => $page->content ?? '',
+        ];
+    }
+
+    /**
+     * The site's contact details and footer settings (`SiteDetails::stored`) in the input names of `footer.save`.
+     * A Quick link that targets a Page shows the Page's current address and its status (`published`, `draft`,
+     * `missing`; null for a link that is its URL).
+     *
+     * @return array{tagline: string, streetAddress: string, addressLocality: string, addressRegion: string, postalCode: string, email: string, telephone: string, socials: list<array{label: string, url: string}>, quickLinks: list<array{label: string, url: string, pageId: ?int, pageStatus: ?string}>, showDepartments: bool, copyright: string}
+     */
+    public static function footer(): array
+    {
+        $stored = SiteDetails::stored();
+
+        return [
+            'tagline' => $stored['tagline'],
+            ...$stored['address'],
+            'email' => $stored['email'],
+            'telephone' => $stored['telephone'],
+            'socials' => $stored['socials'],
+            'quickLinks' => $stored['quickLinks'],
+            'showDepartments' => $stored['showDepartments'],
+            'copyright' => $stored['copyright'],
         ];
     }
 }

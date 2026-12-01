@@ -4,10 +4,14 @@ namespace Tests\Unit\Site;
 
 use App\Site\Seo;
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class SeoTest extends TestCase
 {
+    // The JSON-LD reads the site's contact details (App\Site\SiteDetails), stored in `settings`.
+    use RefreshDatabase;
+
     private const SITE = 'https://sic.example/';
 
     private function postRow(array $over = []): array
