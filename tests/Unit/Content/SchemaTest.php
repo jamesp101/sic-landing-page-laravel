@@ -280,6 +280,7 @@ final class SchemaTest extends TestCase
         $this->assertInvalid([self::leaf('paragraph', ['text' => str_repeat('x', Limits::TEXT + 1)])]);
         $this->assertInvalid([self::leaf('heading', ['text' => str_repeat('x', Limits::LABEL + 1)])]);
         $this->assertInvalid([self::leaf('list', ['items' => array_fill(0, Limits::LIST_ITEMS + 1, 'x')])]);
+        $this->assertOk([self::leaf('list', ['items' => [str_repeat('x', Limits::TEXT)]])]);
         $this->assertInvalid([self::leaf('badges', ['items' => array_fill(0, Limits::BADGE_ITEMS + 1, 'x')])]);
         $this->assertInvalid([self::leaf('markdown', ['source' => str_repeat('x', Limits::MARKDOWN + 1)])]);
     }
@@ -298,6 +299,20 @@ final class SchemaTest extends TestCase
         $this->assertRejects(Schema::parseBlockDocument('{"type":"sic-blocks","version":1,"blocks":"x"}'), 'not a valid block document');
     }
 
+    public function test_a_list_item_has_no_character_limit_only_the_item_count_does(): void
+    {
+        $long = str_repeat('Long list item text. ', 400);
+        $document = ['type' => 'sic-blocks', 'version' => 1, 'blocks' => [['id' => 'l1', 'type' => 'list', 'props' => ['items' => [$long, 'Short']]]]];
+
+        $result = Schema::validateDocument(json_decode(json_encode($document)));
+        $this->assertTrue($result['ok'], json_encode($result));
+        $this->assertSame($long, $result['document']['blocks'][0]['props']['items'][0]);
+
+        $tooMany = $document;
+        $tooMany['blocks'][0]['props']['items'] = array_fill(0, Limits::LIST_ITEMS + 1, 'x');
+        $this->assertFalse(Schema::validateDocument(json_decode(json_encode($tooMany)))['ok']);
+    }
+
     public function test_a_stored_document_round_trips_with_whole_numbers_as_ints(): void
     {
         $stored = '{"type":"sic-blocks","version":1,"blocks":[{"id":"i1","type":"image","props":{"src":"/a/é.png","alt":"A \u0026 <b>","decorative":false,"caption":"","width":640.0,"height":480,"link":""}}]}';
@@ -305,7 +320,7 @@ final class SchemaTest extends TestCase
 
         $this->assertTrue($result['ok']);
         $this->assertSame(
-            '{"type":"sic-blocks","version":1,"blocks":[{"id":"i1","type":"image","props":{"src":"/a/é.png","alt":"A & <b>","decorative":false,"caption":"","width":640,"height":480,"link":"","color":"","background":""}}]}',
+            '{"type":"sic-blocks","version":1,"blocks":[{"id":"i1","type":"image","props":{"src":"/a/é.png","alt":"A & <b>","decorative":false,"caption":"","width":640,"height":480,"link":"","color":"","background":"","displayWidth":null,"aspect":"auto","fit":"cover","focusX":50,"focusY":50,"align":"center"}}]}',
             Schema::serialize($result['document']),
         );
     }

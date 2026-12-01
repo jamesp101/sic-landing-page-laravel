@@ -19,7 +19,9 @@ use App\Content\Blocks\Types\DownloadListBlock;
 use App\Content\Blocks\Types\EventBlock;
 use App\Content\Blocks\Types\GridBlock;
 use App\Content\Blocks\Types\HeadingBlock;
+use App\Content\Blocks\Types\HtmlBlock;
 use App\Content\Blocks\Types\ImageBlock;
+use App\Content\Blocks\Types\LinkBlock;
 use App\Content\Blocks\Types\ListBlock;
 use App\Content\Blocks\Types\MarkdownBlock;
 use App\Content\Blocks\Types\OrgChartBlock;
@@ -52,6 +54,7 @@ final class Registry
         'list' => ListBlock::class,
         'quote' => QuoteBlock::class,
         'button' => ButtonBlock::class,
+        'link' => LinkBlock::class,
         'badges' => BadgesBlock::class,
         'card' => CardBlock::class,
         'image' => ImageBlock::class,
@@ -69,6 +72,7 @@ final class Registry
         'org-chart' => OrgChartBlock::class,
         'department-cards' => DepartmentCardsBlock::class,
         'markdown' => MarkdownBlock::class,
+        'html' => HtmlBlock::class,
     ];
 
     /** @var array<string, BlockType> */

@@ -3,7 +3,9 @@
         ArrowDown,
         ArrowUp,
         CircleAlert,
+        ClipboardPaste,
         Copy,
+        CopyPlus,
         CornerDownRight,
         CornerUpLeft,
         Eye,
@@ -15,6 +17,7 @@
         PanelLeft,
         PanelRight,
         Redo2,
+        Scissors,
         Shapes,
         Smartphone,
         Tablet,
@@ -23,6 +26,8 @@
         WandSparkles as Wand,
     } from '@lucide/svelte';
     import { onMount, untrack, type Snippet } from 'svelte';
+    import { toast } from 'svelte-sonner';
+    import { parseClip, prepareClip, serializeClip, textToBlocks } from '@/lib/blocks/clipboard';
     import { createDocument, duplicateBlock, findBlock, flatten, shiftBlock } from '@/lib/blocks/document';
     import type { DocumentContext } from '@/lib/blocks/block-type';
     import { editableBlocks } from '@/lib/blocks/content';
@@ -233,6 +238,87 @@
         announce('Element duplicated.');
     }
 
+    // ---------------------------------------------------------------------------------------------
+    // Clipboard (the session copies, cuts and pastes; this side reads and writes the clipboard)
+    // ---------------------------------------------------------------------------------------------
+
+    /** Where a clip is also kept, for when reading the clipboard is refused. */
+    const CLIP_STORAGE_KEY = 'sic-blocks-clip';
+
+    function feedback(message: string, ok = true) {
+        announce(message);
+        if (ok) toast.success(message, { duration: 1500 });
+        else toast.error(message);
+    }
+
+    function storedClip(): string {
+        try {
+            return localStorage.getItem(CLIP_STORAGE_KEY) ?? '';
+        } catch {
+            return '';
+        }
+    }
+
+    function writeClip(clip: Block[]) {
+        const text = serializeClip(clip, documentContext);
+        try {
+            localStorage.setItem(CLIP_STORAGE_KEY, text);
+        } catch {
+            // Storage full or blocked: the system clipboard still has it.
+        }
+        navigator.clipboard?.writeText(text).catch(() => {});
+    }
+
+    function copy() {
+        const clip = session.copy();
+        if (!clip) return;
+        writeClip(clip);
+        feedback('Copied');
+    }
+
+    function cut() {
+        const clip = session.cut();
+        if (!clip) return;
+        writeClip(clip);
+        feedback('Cut');
+    }
+
+    /** Pastes clipboard text: a clip, else plain text from outside the site as Paragraph Blocks. */
+    function pasteText(text: string) {
+        const raw = parseClip(text) ?? textToBlocks(text);
+        if (raw.length === 0) return feedback('There is nothing to paste.', false);
+        const prepared = prepareClip(raw, documentContext, onDepartment);
+        if (!prepared.ok) return feedback(prepared.message, false);
+        const failure = session.paste(prepared.blocks);
+        if (failure) return feedback('Those elements cannot be placed there.', false);
+        const count = prepared.blocks.length;
+        feedback(count === 1 ? 'Pasted 1 element' : `Pasted ${count} elements`);
+    }
+
+    /** Toolbar Paste: the system clipboard when it may be read, else the clip kept by the last copy. */
+    async function pasteFromClipboard() {
+        let text = '';
+        try {
+            text = (await navigator.clipboard?.readText()) ?? '';
+        } catch {
+            // Read permission refused.
+        }
+        pasteText(text.trim() === '' ? storedClip() : text);
+    }
+
+    /** A native `paste` in the editor root or the canvas; a field or a typed text keeps its own paste. */
+    function handlePaste(event: ClipboardEvent) {
+        if (previewing || event.defaultPrevented) return;
+        const target = event.target as HTMLElement | null;
+        if (target?.closest?.(`${SLIDE_DESIGNER_SELECTOR}, ${SLIDES_OVERLAY_SELECTOR}`)) return;
+        const tag = target?.tagName ?? '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+        if (canvas?.editing) return;
+        event.preventDefault();
+        const text = event.clipboardData?.getData('text/plain') ?? '';
+        pasteText(text.trim() === '' ? storedClip() : text);
+    }
+
     function remove() {
         if (selectedId) run(deleteBlock(blocks, selectedId), { done: 'Element deleted.' });
     }
@@ -314,6 +400,8 @@
             else if (fullscreen) fullscreen = false;
             return;
         }
+        // Ctrl+V goes on to the native `paste` event (`handlePaste`), which carries the clipboard's text.
+        if (command === 'paste') return;
         event.preventDefault();
 
         const position = flat.findIndex(({ block }) => block.id === selectedId);
@@ -327,6 +415,10 @@
                 return;
             case 'duplicate':
                 return duplicate();
+            case 'copy':
+                return copy();
+            case 'cut':
+                return cut();
             case 'moveUp':
                 return shift(-1);
             case 'moveDown':
@@ -381,6 +473,7 @@
         ['Next / previous text of the element', 'Tab / Shift+Tab'],
         ['Save a one-line text', 'Enter'],
         ['New line in a paragraph', 'Enter'],
+        ['Line break in a heading, title or list item', 'Shift+Enter'],
         ['Save a paragraph', 'Ctrl+Enter'],
         ['New list item (pasted lines also become items)', 'Enter'],
         ['Join a list item to the one above', 'Backspace at its start'],
@@ -468,12 +561,17 @@
             return patch !== null;
         },
         key: (event, editing) => handleKey(event, editing),
+        paste: (event) => handlePaste(event),
         drop,
         canDrop: (source: CanvasSource, parentId) => canDrop(blocks, source, parentId),
         dragging: (active) => (dragging = active),
         activate: (blockId: string) => {
             const found = findBlock(session.view.blocks, blockId);
             if (found) onactivate?.(found.block);
+        },
+        imageLayout: (blockId, patch) => {
+            session.setProps(blockId, patch, false);
+            announce(patch.displayWidth !== undefined ? `Width ${patch.displayWidth}%.` : 'Focus point moved.');
         },
     };
 
@@ -554,6 +652,7 @@
                   : 'h-[min(78vh,820px)] min-h-[560px] rounded-xl',
         ]}
         onkeydown={(event) => handleKey(event)}
+        onpaste={handlePaste}
         data-block-editor
     >
         <!-- Toolbar -->
@@ -594,7 +693,39 @@
                 disabled={!selectedId}
                 onclick={duplicate}
             >
+                <CopyPlus class="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+                type="button"
+                class={btn}
+                aria-label="Copy"
+                title="Copy (Ctrl+C)"
+                aria-keyshortcuts={ariaKeys('copy')}
+                disabled={!selectedId}
+                onclick={copy}
+            >
                 <Copy class="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+                type="button"
+                class={btn}
+                aria-label="Cut"
+                title="Cut (Ctrl+X)"
+                aria-keyshortcuts={ariaKeys('cut')}
+                disabled={!selectedId}
+                onclick={cut}
+            >
+                <Scissors class="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+                type="button"
+                class={btn}
+                aria-label="Paste"
+                title="Paste (Ctrl+V)"
+                aria-keyshortcuts={ariaKeys('paste')}
+                onclick={pasteFromClipboard}
+            >
+                <ClipboardPaste class="h-4 w-4" aria-hidden="true" />
             </button>
             <button
                 type="button"
@@ -1039,6 +1170,7 @@
                                 block={selected?.block ?? null}
                                 onupdate={(blockId, patch) => session.setProps(blockId, patch)}
                                 onconvert={convertMarkdownBlocks}
+                                onanchor={(blockId, anchor) => session.setAnchor(blockId, anchor)}
                                 idPrefix={id}
                             />
                         </div>

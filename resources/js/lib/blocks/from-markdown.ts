@@ -162,11 +162,9 @@ function quoteBlocks(lines: string[]): Block[] {
     return splitText(text, LIMITS.text).map((part) => createBlock('quote', { text: part }));
 }
 
-function listBlocks(ordered: boolean, lines: string[], rawItems: string[]): Block[] {
+function listBlocks(ordered: boolean, rawItems: string[]): Block[] {
     const items = rawItems.map((item) => inlineMarkup(item).trim()).filter(Boolean);
     if (items.length === 0) return [];
-    // An item that does not fit a list entry is kept verbatim instead of being cut.
-    if (items.some((item) => item.length > LIMITS.label)) return markdownBlock(lines.join('\n'));
     return chunks(items, LIMITS.listItems).map((part) => createBlock('list', { ordered, items: part }));
 }
 
@@ -235,10 +233,9 @@ function parseText(text: string, ctx: Ctx): Block[] {
         if (ordered || UL_ITEM.test(line)) {
             flush();
             const item = ordered ? OL_ITEM : UL_ITEM;
-            const start = i;
             const items: string[] = [];
             for (; i < lines.length && item.test(lines[i]); i++) items.push(item.exec(lines[i])![1]);
-            out.push(...listBlocks(ordered, lines.slice(start, i), items));
+            out.push(...listBlocks(ordered, items));
             i--;
             continue;
         }

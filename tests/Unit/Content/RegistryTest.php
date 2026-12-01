@@ -29,12 +29,13 @@ final class RegistryTest extends TestCase
         'divider' => [null, []],
         'heading' => [['text' => 'Welcome heading', 'level' => 2, 'align' => 'inherit', 'color' => ''], ['Welcome heading']],
         'paragraph' => [['text' => 'Some **bold** words', 'size' => 'base', 'tone' => 'default', 'align' => 'inherit', 'color' => '', 'background' => ''], ['Some bold words']],
-        'list' => [['ordered' => false, 'items' => ['One', 'Two']], ['One Two']],
+        'list' => [['ordered' => false, 'items' => ['One', 'Two'], 'gap' => 'md', 'size' => 'lg', 'weight' => 'semibold', 'font' => 'serif', 'align' => 'justify'], ['One Two']],
         'quote' => [['text' => 'Quoted line', 'cite' => 'Someone'], ['Quoted line']],
         'button' => [['label' => 'Apply', 'href' => '/apply', 'variant' => 'primary', 'align' => 'left'], []],
+        'link' => [['label' => 'Read the guide', 'href' => '/guide', 'newTab' => true, 'align' => 'center', 'size' => 'lg', 'color' => ''], []],
         'badges' => [['items' => ['Red', 'Blue']], ['Red, Blue']],
         'card' => [['title' => 'Card title', 'body' => 'Card body', 'imageUrl' => '', 'imageAlt' => '', 'linkLabel' => '', 'linkHref' => '', 'color' => '', 'background' => ''], ['Card title Card body']],
-        'image' => [['src' => '/storage/a.webp', 'alt' => 'A photo', 'decorative' => false, 'caption' => 'Cap', 'width' => null, 'height' => null, 'link' => '', 'color' => '', 'background' => ''], []],
+        'image' => [['src' => '/storage/a.webp', 'alt' => 'A photo', 'decorative' => false, 'caption' => 'Cap', 'width' => null, 'height' => null, 'link' => '', 'color' => '', 'background' => '', 'displayWidth' => 60, 'aspect' => '16:9', 'fit' => 'cover', 'focusX' => 30, 'focusY' => 70, 'align' => 'right'], []],
         'album' => [['images' => [['src' => '/storage/a.webp', 'alt' => 'Alt one', 'caption' => 'Cap one']], 'columns' => 3], ['Alt one Cap one']],
         'table' => [['header' => true, 'caption' => 'Caption', 'rows' => [['A1', 'B1'], ['A2', 'B2']]], ['A1 B1 A2 B2']],
         'accordion' => [['items' => [['title' => 'Q one', 'body' => 'A one']]], ['Q one A one']],
@@ -49,6 +50,7 @@ final class RegistryTest extends TestCase
         'org-chart' => [['heading' => 'Our people', 'source' => 'custom', 'departmentId' => null, 'people' => [['id' => 'a1', 'name' => 'Ana Cruz', 'role' => 'Dean', 'imageUrl' => '', 'parentId' => null]]], []],
         'department-cards' => [['heading' => 'Our schools', 'departmentIds' => [3, 1]], []],
         'markdown' => [['source' => '**Bold** md text'], ['Bold md text']],
+        'html' => [['html' => '<p class="note">Custom <b>HTML</b></p>'], []],
     ];
 
     public static function types(): array
@@ -176,6 +178,14 @@ final class RegistryTest extends TestCase
     #[DataProvider('types')]
     public function test_hostile_strings_are_escaped_in_both_renderings(string $type): void
     {
+        if ($type === 'html') {
+            // Custom HTML prints as written by design: only a Superadmin may add or change it (`Content::htmlChanges`),
+            // and the CSP stops scripts and inline handlers from running.
+            $html = Renderer::renderBlocks([self::block('html', ['html' => '<script>x</script>'])], ['context' => DocumentContext::Page]);
+            $this->assertStringContainsString('<script>x</script>', $html);
+
+            return;
+        }
         [$block, $replaced] = $this->hostile($type);
 
         foreach ([false, true] as $editor) {

@@ -35,6 +35,14 @@ export function paragraphsHtml(text: string, className: string, field = ''): str
         .join('');
 }
 
+/** Plain text with its line breaks: each line escaped, joined with `<br>`. */
+export function lines(text: string): string {
+    return text
+        .split(/\r\n?|\n/)
+        .map(esc)
+        .join('<br>');
+}
+
 export function flow(inner: string, gap = 'gap-4'): string {
     return `<div class="flex flex-col ${gap}">${inner}</div>`;
 }

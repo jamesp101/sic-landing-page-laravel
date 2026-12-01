@@ -53,10 +53,18 @@ final class ImageSources
         return $srcset !== null ? ' srcset="'.RenderKit::esc($srcset).'" sizes="'.RenderKit::esc($sizes).'"' : '';
     }
 
-    /** An Image Block is shown at most at its own width. */
-    public static function imageSizes(int $width): string
+    /**
+     * An Image Block is shown at most at its own width; with a display width (percent of the column, 10 to 100) it
+     * fills that share of the viewport until the slot reaches its own width.
+     */
+    public static function imageSizes(int $width, ?int $displayWidth = null): string
     {
-        return "(min-width: {$width}px) {$width}px, 100vw";
+        if ($displayWidth === null || $displayWidth >= 100 || $displayWidth < 1) {
+            return "(min-width: {$width}px) {$width}px, 100vw";
+        }
+        $breakpoint = intdiv($width * 100 + $displayWidth - 1, $displayWidth);
+
+        return "(min-width: {$breakpoint}px) {$width}px, {$displayWidth}vw";
     }
 
     /** Slot width of one Album item, following the `AlbumBlock::COLUMNS` grid (Tailwind `sm` = 40rem, `lg` = 64rem). */

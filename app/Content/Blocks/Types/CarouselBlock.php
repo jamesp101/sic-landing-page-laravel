@@ -89,7 +89,7 @@ final class CarouselBlock extends BlockType implements PageBlock
             'priority' => $ctx->plan?->priority($block) !== null,
         ]));
         if (! $ctx->editor) {
-            return $html;
+            return $ctx->wrap($block, $html);
         }
         if ($html === '') {
             // No Slides and no brand hero print nothing; the canvas still needs something to select.

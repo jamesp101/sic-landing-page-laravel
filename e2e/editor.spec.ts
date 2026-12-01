@@ -492,6 +492,130 @@ test.describe('visual block editor (superadmin)', () => {
     });
 });
 
+test.describe('links, anchors, line breaks and earlier uploads (superadmin)', () => {
+    test.use({ storageState: ADMIN });
+
+    test('a Link jumps to an anchored heading that holds a line break', async ({ page, browser }) => {
+        const title = `E2E link ${Date.now()}`;
+        await page.goto('/admin/posts/create');
+        await editorReady(page);
+        await page.getByLabel('Post title').fill(title);
+
+        await add(page, 'Heading').click();
+        await page.getByLabel('Anchor ID').fill('admissions');
+        // Shift+Enter on the canvas puts a line break in the heading; Enter saves it.
+        const heading = canvas(page).locator('[data-block-type="heading"]');
+        await heading.dblclick();
+        await page.keyboard.press('ControlOrMeta+a');
+        await page.keyboard.type('First line');
+        await page.keyboard.press('Shift+Enter');
+        await page.keyboard.type('Second line');
+        await page.keyboard.press('Enter');
+        await expect(page.getByLabel('Heading text')).toHaveValue('First line\nSecond line');
+
+        await add(page, 'Link').click();
+        await page.getByLabel('Link text').fill('Jump to admissions');
+        await page.getByLabel('Link address').fill('#admissions');
+        await page.getByRole('button', { name: 'Publish post' }).click();
+        await expect(page).toHaveURL(/\/admin\/posts$/);
+
+        await page.goto(`/posts?search=${encodeURIComponent(title)}`);
+        const href = await page.getByRole('link', { name: title }).first().getAttribute('href');
+        const visitor = await visitorPage(browser);
+        await visitor.goto(href!);
+        const target = visitor.locator('[data-sic-blocks] h2#admissions');
+        await expect(target).toHaveCount(1);
+        expect(await target.innerHTML()).toBe('First line<br>Second line');
+        await expect(visitor.getByRole('link', { name: 'Jump to admissions' })).toHaveAttribute('href', '#admissions');
+        await visitor.context().close();
+    });
+
+    test('an image is resized, cropped and resized again by its canvas handle', async ({ page, browser }) => {
+        const title = `E2E image size ${Date.now()}`;
+        const seal = fs.readFileSync(path.resolve('public/sic-seal.png'));
+        await page.goto('/admin/posts/create');
+        await editorReady(page);
+        await page.getByLabel('Post title').fill(title);
+        await add(page, 'Image').click();
+        await page
+            .getByLabel('Choose image file')
+            .setInputFiles({ name: 'sized-seal.png', mimeType: 'image/png', buffer: seal });
+        const figure = canvas(page).locator('[data-block-type="image"]');
+        await expect(figure.locator('img')).toHaveAttribute('src', /\/posts\/inline\//, { timeout: 30_000 });
+        await page.getByRole('textbox', { name: 'Alt text' }).fill('College seal');
+
+        // The Inspector: width, shape and fit.
+        await page.getByLabel('Width', { exact: true }).fill('50');
+        await page.getByLabel('Shape').selectOption('16:9');
+        await expect(figure).toHaveAttribute('style', /width:\s*50%/);
+        await expect(figure.locator('img')).toHaveAttribute('style', /aspect-ratio:\s*16\/9/);
+
+        // The canvas handle: dragging it to the right widens the image, and the Width field follows.
+        const handle = canvas(page).locator('.sic-resize');
+        await expect(handle).toBeVisible();
+        const box = (await handle.boundingBox())!;
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(box.x + 120, box.y + box.height / 2, { steps: 6 });
+        await page.mouse.up();
+        const width = Number(await page.getByLabel('Width', { exact: true }).inputValue());
+        expect(width).toBeGreaterThan(50);
+        expect(width).toBeLessThanOrEqual(100);
+
+        await page.getByRole('button', { name: 'Publish post' }).click();
+        await expect(page).toHaveURL(/\/admin\/posts$/);
+        await page.goto(`/posts?search=${encodeURIComponent(title)}`);
+        const href = await page.getByRole('link', { name: title }).first().getAttribute('href');
+        const visitor = await visitorPage(browser);
+        await visitor.goto(href!);
+        const published = visitor.locator('[data-sic-blocks] figure').first();
+        await expect(published).toHaveAttribute('style', new RegExp(`width:\\s*${width}%`));
+        await expect(published.locator('img')).toHaveAttribute('style', /aspect-ratio:\s*16\/9/);
+        await visitor.context().close();
+    });
+});
+
+test.describe('copy and paste between editors (superadmin)', () => {
+    test.use({ storageState: ADMIN });
+
+    test('an element copied in one editor pastes into another, and Ctrl+X / Ctrl+V move it', async ({ context }) => {
+        await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+        const headline = `Copied heading ${Date.now()}`;
+
+        const first = await context.newPage();
+        await first.goto('/admin/posts/create');
+        await editorReady(first);
+        await add(first, 'Heading').click();
+        await first.getByLabel('Heading text').fill(headline);
+        await expect(canvas(first).getByRole('heading', { name: headline })).toBeVisible();
+        await first
+            .getByRole('toolbar', { name: 'Editor toolbar' })
+            .getByRole('button', { name: 'Copy', exact: true })
+            .click();
+
+        // Another editor of the same browser: the toolbar Paste reads the clipboard (or the copy kept by the editor).
+        const second = await context.newPage();
+        await second.goto('/admin/posts/create');
+        await editorReady(second);
+        await second
+            .getByRole('toolbar', { name: 'Editor toolbar' })
+            .getByRole('button', { name: 'Paste', exact: true })
+            .click();
+        await expect(canvas(second).getByRole('heading', { name: headline })).toBeVisible();
+        await expect(second.getByLabel('Heading text')).toHaveValue(headline);
+
+        // Keyboard: the pasted heading is selected; Ctrl+X takes it out and Ctrl+V puts it back.
+        await second
+            .getByRole('toolbar', { name: 'Editor toolbar' })
+            .getByRole('button', { name: 'Desktop width' })
+            .focus();
+        await second.keyboard.press('ControlOrMeta+x');
+        await expect(canvas(second).getByRole('heading', { name: headline })).toHaveCount(0);
+        await second.keyboard.press('ControlOrMeta+v');
+        await expect(canvas(second).getByRole('heading', { name: headline })).toBeVisible();
+    });
+});
+
 test.describe('visual block editor (department user)', () => {
     test.use({ storageState: CIT });
 

@@ -38,9 +38,16 @@ export function responsiveAttrs(src: string, originalWidth: number | null, sizes
     return sources !== null ? ` srcset="${esc(sources)}" sizes="${esc(sizes)}"` : '';
 }
 
-/** An Image Block is shown at most at its own width. */
-export function imageSizes(width: number): string {
-    return `(min-width: ${width}px) ${width}px, 100vw`;
+/**
+ * An Image Block is shown at most at its own width; with a display width (percent of the column, 10 to 100) it fills
+ * that share of the viewport until the slot reaches its own width.
+ */
+export function imageSizes(width: number, displayWidth: number | null = null): string {
+    if (displayWidth === null || displayWidth >= 100 || displayWidth < 1) {
+        return `(min-width: ${width}px) ${width}px, 100vw`;
+    }
+    const breakpoint = Math.floor((width * 100 + displayWidth - 1) / displayWidth);
+    return `(min-width: ${breakpoint}px) ${width}px, ${displayWidth}vw`;
 }
 
 /** Slot width of one Album item, following the album `COLUMNS` grid (Tailwind `sm` = 40rem, `lg` = 64rem). */

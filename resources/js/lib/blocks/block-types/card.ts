@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { BlockTypeModule } from '../block-type';
 import { checkColors, colorParts, styleAttr } from '../colors';
 import { CARD_SIZES, ORIGINAL_WIDTH, responsiveAttrs } from '../image-sources';
-import { esc, flow, joinClasses, paragraphsHtml } from '../render-kit';
+import { esc, flow, joinClasses, lines, paragraphsHtml } from '../render-kit';
 import { body, color, label, url } from '../schema-kit';
 import { richOf, textOf } from '../text-kit';
 import { isExternalHref, safeHref, safeImageSrc } from '../urls';
@@ -56,7 +56,7 @@ export const card: BlockTypeModule<'card'> = {
         const bg = colorParts(p.background, 'bg');
         const parts = [
             p.title.trim()
-                ? `<h3 class="${joinClasses('text-lg font-bold', !text && 'text-primary')}"${ctx.field('title', 'plain')}>${esc(p.title)}</h3>`
+                ? `<h3 class="${joinClasses('text-lg font-bold', !text && 'text-primary')}"${ctx.field('title', 'line')}>${lines(p.title)}</h3>`
                 : '',
             paragraphsHtml(
                 p.body,

@@ -13,7 +13,8 @@
         items,
         max,
         onchange,
-        maxlength = 300,
+        maxlength,
+        lines = false,
     }: {
         idBase: string;
         legend: string;
@@ -22,7 +23,10 @@
         items: string[];
         max: number;
         onchange: (items: string[]) => void;
+        /** Per-item character cap; none when absent. */
         maxlength?: number;
+        /** Items keep line breaks: auto-growing textareas where Shift+Enter starts a new line in the item. */
+        lines?: boolean;
     } = $props();
 
     const title = $derived(noun.charAt(0).toUpperCase() + noun.slice(1));
@@ -34,19 +38,22 @@
         onchange(next);
         await tick();
         const input = document.getElementById(`${idBase}-${caret.index}`);
-        if (!(input instanceof HTMLInputElement)) return;
+        if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return;
         input.focus();
         input.setSelectionRange(caret.offset, caret.offset);
     }
 
-    function textAround(input: HTMLInputElement) {
+    function textAround(input: HTMLInputElement | HTMLTextAreaElement) {
         const start = input.selectionStart ?? input.value.length;
         const end = input.selectionEnd ?? start;
         return { before: input.value.slice(0, start), after: input.value.slice(end), atStart: end === 0 };
     }
 
     /** Enter starts a new item after the caret; Backspace at the start joins the item to the one above. */
-    function onkeydown(event: KeyboardEvent & { currentTarget: HTMLInputElement }, index: number) {
+    function onkeydown(
+        event: KeyboardEvent & { currentTarget: HTMLInputElement | HTMLTextAreaElement },
+        index: number,
+    ) {
         if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
         const { before, after, atStart } = textAround(event.currentTarget);
         if (event.key === 'Enter') {
@@ -66,7 +73,7 @@
     }
 
     /** Several pasted lines become several items (bullets and numbers dropped). */
-    function onpaste(event: ClipboardEvent & { currentTarget: HTMLInputElement }, index: number) {
+    function onpaste(event: ClipboardEvent & { currentTarget: HTMLInputElement | HTMLTextAreaElement }, index: number) {
         const lines = pastedItems(event.clipboardData?.getData('text/plain') ?? '');
         if (lines.length < 2) return;
         const { before, after } = textAround(event.currentTarget);
@@ -91,17 +98,31 @@
     <ul class="space-y-2">
         {#each items as item, index (index)}
             <li class="flex items-center gap-1">
-                <input
-                    id={`${idBase}-${index}`}
-                    type="text"
-                    value={item}
-                    {maxlength}
-                    class={inputClass}
-                    aria-label={`${title} ${index + 1}`}
-                    oninput={(event) => onchange(replaceItem(items, index, event.currentTarget.value))}
-                    onkeydown={(event) => onkeydown(event, index)}
-                    onpaste={(event) => onpaste(event, index)}
-                />
+                {#if lines}
+                    <textarea
+                        id={`${idBase}-${index}`}
+                        rows={1}
+                        value={item}
+                        {maxlength}
+                        class={[inputClass, 'field-sizing-content resize-none']}
+                        aria-label={`${title} ${index + 1}`}
+                        oninput={(event) => onchange(replaceItem(items, index, event.currentTarget.value))}
+                        onkeydown={(event) => onkeydown(event, index)}
+                        onpaste={(event) => onpaste(event, index)}
+                    ></textarea>
+                {:else}
+                    <input
+                        id={`${idBase}-${index}`}
+                        type="text"
+                        value={item}
+                        {maxlength}
+                        class={inputClass}
+                        aria-label={`${title} ${index + 1}`}
+                        oninput={(event) => onchange(replaceItem(items, index, event.currentTarget.value))}
+                        onkeydown={(event) => onkeydown(event, index)}
+                        onpaste={(event) => onpaste(event, index)}
+                    />
+                {/if}
                 <ItemToolbar
                     {noun}
                     n={index + 1}
@@ -112,6 +133,7 @@
             </li>
         {/each}
     </ul>
+    {#if lines}<p class="text-xs text-muted-foreground">Shift+Enter starts a new line in an item.</p>{/if}
     <AddButton label={`Add ${noun}`} disabled={items.length >= max} onclick={() => onchange([...items, ''])} />
     {#if items.length >= max}<p class="text-xs text-muted-foreground">Maximum of {max} {noun}s reached.</p>{/if}
 </fieldset>

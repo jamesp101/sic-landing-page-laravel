@@ -14,6 +14,7 @@ use App\Content\Blocks\Registry;
 use App\Content\Blocks\Renderer;
 use App\Content\Blocks\Schema;
 use App\Content\Blocks\Types\AlbumBlock;
+use Illuminate\Validation\ValidationException;
 use stdClass;
 
 /**
@@ -193,6 +194,58 @@ final class Content
     public static function checkContent(string $content, DocumentContext $context = DocumentContext::Post): array
     {
         return self::parseContent($content, $context)->check();
+    }
+
+    /** The message a non-Superadmin gets for a document that adds or changes custom HTML. */
+    public const HTML_SUPERADMIN_ONLY = 'Only a superadmin can add or change custom HTML.';
+
+    /**
+     * Whether `$new` adds or changes custom HTML (`html` Blocks, at any depth) compared with `$stored`: a Block whose id
+     * the stored document does not hold as an `html` Block with the same props. Removing one is not a change. Only a
+     * Superadmin may write such a document; `assertHtmlAllowed` is the check every writer calls.
+     */
+    public static function htmlChanges(?string $new, ?string $stored, DocumentContext $context = DocumentContext::Post): bool
+    {
+        $before = self::htmlBlocks($stored, $context);
+        foreach (self::htmlBlocks($new, $context) as $id => $props) {
+            if (! array_key_exists($id, $before) || $before[$id] !== $props) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Refuses (a field error on `content`) a document that adds or changes custom HTML unless the actor is a
+     * Superadmin. Call it before storing Rich content (`pages.save`, `posts.create`, `posts.update`).
+     */
+    public static function assertHtmlAllowed(bool $superAdmin, ?string $new, ?string $stored, DocumentContext $context = DocumentContext::Post): void
+    {
+        if (! $superAdmin && self::htmlChanges($new, $stored, $context)) {
+            throw ValidationException::withMessages(['content' => [self::HTML_SUPERADMIN_ONLY]]);
+        }
+    }
+
+    /**
+     * The `html` Blocks of a document, by id, with their props as JSON (the stored form, so key order matters).
+     *
+     * @return array<string, string>
+     */
+    private static function htmlBlocks(?string $content, DocumentContext $context): array
+    {
+        $found = [];
+        $walk = function (array $blocks) use (&$walk, &$found): void {
+            foreach ($blocks as $block) {
+                if (($block['type'] ?? null) === 'html') {
+                    $found[(string) $block['id']] = json_encode($block['props'] ?? null);
+                }
+                $walk($block['children'] ?? []);
+            }
+        };
+        $walk(self::parseContent($content, $context)->blocks());
+
+        return $found;
     }
 
     /**

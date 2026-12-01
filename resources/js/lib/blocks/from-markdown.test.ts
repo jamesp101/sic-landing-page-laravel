@@ -152,12 +152,28 @@ describe('markdownToBlocks: lists and quotes', () => {
     it('maps -, * and + items to one unordered list', () => {
         const blocks = markdownToBlocks('- a\n* b\n+ c');
         expect(types(blocks)).toEqual(['list']);
-        expect(blocks[0].props).toEqual({ ordered: false, items: ['a', 'b', 'c'] });
+        expect(blocks[0].props).toEqual({
+            ordered: false,
+            items: ['a', 'b', 'c'],
+            gap: 'sm',
+            size: 'base',
+            weight: 'normal',
+            font: 'sans',
+            align: 'inherit',
+        });
     });
 
     it('maps numbered items to an ordered list', () => {
         const blocks = markdownToBlocks('1. first\n2. second\n3) third');
-        expect(blocks[0].props).toEqual({ ordered: true, items: ['first', 'second', 'third'] });
+        expect(blocks[0].props).toEqual({
+            ordered: true,
+            items: ['first', 'second', 'third'],
+            gap: 'sm',
+            size: 'base',
+            weight: 'normal',
+            font: 'sans',
+            align: 'inherit',
+        });
     });
 
     it('keeps separate lists apart', () => {
@@ -180,11 +196,11 @@ describe('markdownToBlocks: lists and quotes', () => {
         expect(isValid(blocks)).toBe(true);
     });
 
-    it('keeps a list with an oversized item verbatim', () => {
-        const source = `- short\n- ${'x'.repeat(LIMITS.label + 1)}`;
-        const blocks = markdownToBlocks(source);
-        expect(types(blocks)).toEqual(['markdown']);
-        expect(blocks[0].props).toMatchObject({ source });
+    it('keeps long list items in the list', () => {
+        const long = 'x'.repeat(LIMITS.text);
+        const blocks = markdownToBlocks(`- short\n- ${long}`);
+        expect(types(blocks)).toEqual(['list']);
+        expect(itemsOf(blocks[0])).toEqual(['short', long]);
         expect(isValid(blocks)).toBe(true);
     });
 

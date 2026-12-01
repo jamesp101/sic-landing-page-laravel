@@ -25,6 +25,7 @@ final class Schema
     {
         $issues = [];
         $seen = [];
+        $anchors = [];
         $total = 0;
         $ordinal = 0;
 
@@ -35,7 +36,7 @@ final class Schema
             return ['ok' => false, 'issues' => [['message' => 'This content is not a valid block document.']]];
         }
 
-        $walk = function (array $raw, int $depth, bool $rootLevel) use (&$walk, &$issues, &$seen, &$total, &$ordinal, $context): array {
+        $walk = function (array $raw, int $depth, bool $rootLevel) use (&$walk, &$issues, &$seen, &$anchors, &$total, &$ordinal, $context): array {
             $out = [];
             foreach ($raw as $item) {
                 $shell = self::shell($item);
@@ -44,7 +45,7 @@ final class Schema
 
                     continue;
                 }
-                ['id' => $id, 'type' => $type, 'props' => $props, 'children' => $children] = $shell;
+                ['id' => $id, 'type' => $type, 'props' => $props, 'children' => $children, 'anchor' => $anchor] = $shell;
                 $kind = Registry::get($type);
                 $name = $kind->meta()['label'].' '.++$ordinal;
                 $fail = static function (string $message) use (&$issues, $id, $name): void {
@@ -71,6 +72,15 @@ final class Schema
                 if (! $context->allows($kind)) {
                     $fail('This element can only be used on Pages.');
                 }
+                $anchorIssue = Anchors::issue($anchor);
+                if ($anchorIssue !== null) {
+                    $fail('Anchor: '.$anchorIssue);
+                } elseif ($anchor !== '') {
+                    if (isset($anchors[$anchor])) {
+                        $fail(Anchors::DUPLICATE);
+                    }
+                    $anchors[$anchor] = true;
+                }
 
                 $propIssues = [];
                 $parsed = Z::parse($kind->schema(), $props, [], $propIssues);
@@ -87,6 +97,9 @@ final class Schema
                 });
 
                 $block = ['id' => $id, 'type' => $type, 'props' => $parsed];
+                if ($anchor !== '') {
+                    $block['anchor'] = $anchor;
+                }
                 if ($children !== null) {
                     if (! $kind->container()) {
                         $fail('This element cannot contain other elements.');
@@ -201,10 +214,10 @@ final class Schema
     }
 
     /**
-     * The shape of one raw block (`id`, `type`, `props`, `children`): the parsed parts, or the message of
-     * the first thing wrong with it.
+     * The shape of one raw block (`id`, `type`, `props`, `children`, `anchor`): the parsed parts (the anchor
+     * normalised, `''` when absent or null), or the message of the first thing wrong with it.
      *
-     * @return array{id: string, type: string, props: stdClass, children: list<mixed>|null}|string
+     * @return array{id: string, type: string, props: stdClass, children: list<mixed>|null, anchor: string}|string
      */
     private static function shell(mixed $item): array|string
     {
@@ -234,6 +247,11 @@ final class Schema
             $children = $item->children;
         }
 
-        return ['id' => $id, 'type' => $type, 'props' => $props, 'children' => $children];
+        $anchor = property_exists($item, 'anchor') ? $item->anchor : null;
+        if ($anchor !== null && ! is_string($anchor)) {
+            return 'Invalid input: expected string, received '.Js::kind($anchor);
+        }
+
+        return ['id' => $id, 'type' => $type, 'props' => $props, 'children' => $children, 'anchor' => Anchors::normalise($anchor ?? '')];
     }
 }

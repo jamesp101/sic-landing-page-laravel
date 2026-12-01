@@ -116,7 +116,7 @@ final class HelpersParityTest extends FixtureTestCase
         $fixture = self::fixture('image-sources');
         $this->assertSame($fixture['widths'], Variants::variantWidths('posts/inline/a.webp'));
         foreach ($fixture['imageSizes'] as $case) {
-            $this->assertSame($case['sizes'], ImageSources::imageSizes($case['width']));
+            $this->assertSame($case['sizes'], ImageSources::imageSizes($case['width'], $case['displayWidth'] ?? null));
         }
         foreach ($fixture['albumSizes'] as $case) {
             $this->assertSame($case['sizes'], ImageSources::albumSizes($case['columns']));

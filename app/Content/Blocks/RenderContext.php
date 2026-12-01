@@ -29,26 +29,42 @@ final class RenderContext
     ) {}
 
     /**
-     * The `data-block-*` attributes of the canvas (leading space included), `''` on the public site.
+     * The attributes of a Block's root element (leading space included): its anchor as `id` ({@see Anchors}), then
+     * on the canvas the `data-block-*` hooks. Every Block type prints it on its root.
      *
      * @param  array<string, mixed>  $block
      */
     public function hooks(array $block, bool $empty = false): string
     {
+        $anchor = is_string($block['anchor'] ?? null) && $block['anchor'] !== '' ? ' id="'.Html::escape($block['anchor']).'"' : '';
         if (! $this->editor) {
-            return '';
+            return $anchor;
         }
         $label = Registry::get($block['type'])->meta()['label'];
 
-        return ' data-block-id="'.Html::escape($block['id']).'" data-block-type="'.$block['type'].'" data-block-label="'.Html::escape($label).'"'.($empty ? ' data-empty="true"' : '');
+        return $anchor.' data-block-id="'.Html::escape($block['id']).'" data-block-type="'.$block['type'].'" data-block-label="'.Html::escape($label).'"'.($empty ? ' data-empty="true"' : '');
+    }
+
+    /**
+     * A data Block's partial in a `<div>` carrying {@see hooks()} (the canvas hooks, the anchor); the partial alone
+     * when there is nothing to carry, and `''` publicly when the partial printed nothing.
+     *
+     * @param  array<string, mixed>  $block
+     */
+    public function wrap(array $block, string $html): string
+    {
+        $hooks = $this->hooks($block);
+
+        return $hooks === '' || ($html === '' && ! $this->editor) ? $html : '<div'.$hooks.'>'.$html.'</div>';
     }
 
     /**
      * Marks the element holding a text prop as typeable on the canvas (leading space included), `''` on the public
      * site. `$path` is the prop's path (`'title'`, `'items.2.body'`); `rich` keeps bold, italic, links and line breaks;
-     * `item` is rich text that is one entry of a string list (`items.<index>`): Enter and pasted lines make new entries.
+     * `item` is rich text that is one entry of a string list (`items.<index>`): Enter and pasted lines make new entries;
+     * `line` is plain text that keeps line breaks (Shift+Enter; printed by {@see RenderKit::lines()}).
      *
-     * @param  'plain'|'rich'|'item'  $kind
+     * @param  'plain'|'rich'|'item'|'line'  $kind
      */
     public function field(string $path, string $kind): string
     {
@@ -58,7 +74,7 @@ final class RenderContext
     /**
      * Wraps escaped text that shares its element with other markup in a marked `<span>`; the text itself publicly.
      *
-     * @param  'plain'|'rich'|'item'  $kind
+     * @param  'plain'|'rich'|'item'|'line'  $kind
      */
     public function editable(string $path, string $kind, string $html): string
     {

@@ -108,7 +108,7 @@ final class DownloadListBlock extends BlockType
             $data->note('itemLists', ['kind' => 'downloads', 'heading' => $heading, 'items' => $files]);
         }
 
-        return $html;
+        return $ctx->wrap($block, $html);
     }
 
     /** The list's heading never enters `search_text`: it is not the Page's own prose. */

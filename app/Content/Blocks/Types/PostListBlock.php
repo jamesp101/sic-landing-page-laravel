@@ -108,7 +108,7 @@ final class PostListBlock extends BlockType implements PageBlock
             $data->note('itemLists', ['kind' => 'posts', 'heading' => $heading, 'items' => $posts]);
         }
 
-        return $html;
+        return $ctx->wrap($block, $html);
     }
 
     /** The list's heading never enters `search_text`: it is not the Page's own prose. */

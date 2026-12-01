@@ -13,6 +13,7 @@ use App\Storage\ImageFile;
 use App\Storage\ImageUpload;
 use App\Storage\Storage;
 use App\Storage\StoredFiles;
+use App\Support\Authz;
 use App\Support\Flash;
 use Closure;
 use Illuminate\Http\Request;
@@ -31,6 +32,8 @@ class PostsActions
         $actor = $request->user();
         $departmentId = DepartmentAccess::resolveWriteDepartment($actor, $input['departmentId'] ?? null);
         $slug = $this->resolveSlug($input);
+        // Custom HTML: only a Superadmin adds it.
+        Content::assertHtmlAllowed(Authz::isSuperAdmin($actor), $input['content'], null);
 
         $post = StoredFiles::save(
             new Post,
@@ -51,6 +54,8 @@ class PostsActions
         $post = DepartmentAccess::loadScoped($actor, Post::class, $input['id']);
         $departmentId = DepartmentAccess::resolveWriteDepartment($actor, $input['departmentId'] ?? null);
         $slug = $this->resolveSlug($input, $post->id);
+        // Custom HTML: only a Superadmin adds or changes it; an unchanged one saves for anyone.
+        Content::assertHtmlAllowed(Authz::isSuperAdmin($actor), $input['content'], $post->content);
 
         StoredFiles::save($post, $this->row($input, $departmentId, $slug), ['highlight_image_path' => $this->highlight($input)]);
         Flash::success('Post updated successfully.');

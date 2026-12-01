@@ -14,7 +14,8 @@ import { CONTAINER_TYPES } from '@/lib/blocks/registry';
 import type { DropSource, DropTarget } from '@/lib/blocks/edit';
 import { escapeInline } from '@/lib/blocks/inline';
 import { itemOf, pastedItems, type InlineEdit, type ItemsEdit } from '@/lib/blocks/inline-edit';
-import { domToInline, domToPlain } from './inline-dom';
+import { domToInline, domToLines, domToPlain } from './inline-dom';
+import { panFocus, widthFromPointer } from './inspector/image-layout';
 
 /** What a canvas drag carries: the drop rule's source plus the ghost's label. */
 export type CanvasSource = DropSource & { label: string };
@@ -26,12 +27,16 @@ export interface CanvasHost {
     /** Splits or joins list items of block `id`; false when refused (e.g. the list is full). */
     spliceItems(id: string, edit: ItemsEdit): boolean;
     key(event: KeyboardEvent, editing: boolean): void;
+    /** A `paste` in the canvas while no text is being typed (a typed text keeps its own paste). */
+    paste(event: ClipboardEvent): void;
     drop(source: CanvasSource, target: DropTarget): void;
     canDrop(source: CanvasSource, parentId: string | null): boolean;
     /** Whether a drag is in progress (to suppress hover chrome in the host). */
     dragging(active: boolean): void;
     /** Double-click on block `id` where it has no text to type: the host may open the block's own editor. */
     activate(id: string): void;
+    /** A finished resize or pan of Image block `id` (one undo step): its new width and/or focus point. */
+    imageLayout(id: string, patch: { displayWidth?: number; focusX?: number; focusY?: number }): void;
 }
 
 const EDITOR_CSS = `
@@ -52,6 +57,8 @@ body{min-height:100vh;margin:0}
 [data-selected][data-edit]:not([contenteditable]):hover,[data-selected] [data-edit]:not([contenteditable]):hover{outline:1px dashed var(--gold-500);outline-offset:2px}
 .sic-chip{position:absolute;z-index:40;display:flex;align-items:center;gap:4px;height:22px;padding:0 8px 0 4px;border-radius:6px 6px 6px 0;background:var(--ring);color:var(--primary-foreground);font:600 11px/22px var(--font-sans,system-ui),system-ui,sans-serif;cursor:grab;user-select:none;white-space:nowrap}
 .sic-chip:active{cursor:grabbing}
+.sic-resize{position:absolute;z-index:40;width:10px;height:40px;margin:-20px 0 0 -5px;border-radius:5px;background:var(--ring);box-shadow:0 0 0 2px var(--surface);cursor:ew-resize;touch-action:none}
+[data-block-type="image"][data-panning] img{cursor:grabbing}
 .sic-indicator{position:absolute;z-index:45;pointer-events:none;background:var(--gold-500);border-radius:2px;box-shadow:0 0 0 1px var(--surface)}
 details>summary{cursor:pointer}
 `;
@@ -91,7 +98,7 @@ function childBlocks(root: HTMLElement, scope: HTMLElement | null): HTMLElement[
 }
 
 /** Which text of a block an element shows: its `data-edit` path and paragraph. */
-type EditingKind = 'plain' | 'rich' | 'item';
+type EditingKind = 'plain' | 'rich' | 'item' | 'line';
 
 /** The text being typed. */
 interface Editing {
@@ -124,12 +131,13 @@ function fieldsOf(block: HTMLElement): HTMLElement[] {
 
 function editingKind(el: HTMLElement): EditingKind {
     const kind = el.dataset.editKind;
-    return kind === 'rich' || kind === 'item' ? kind : 'plain';
+    return kind === 'rich' || kind === 'item' || kind === 'line' ? kind : 'plain';
 }
 
 /** The stored form of a text element: inline markup, or plain text for plain texts. */
 function textOf(el: HTMLElement, kind: EditingKind): string {
-    return kind === 'plain' ? domToPlain(el) : domToInline(el);
+    if (kind === 'plain') return domToPlain(el);
+    return kind === 'line' ? domToLines(el) : domToInline(el);
 }
 
 /** Inline markup of the part of a text a range covers (formatting cut by the range is kept). */
@@ -235,6 +243,8 @@ export class CanvasController {
     #doc: Document | null = null;
     #root: HTMLElement | null = null;
     #chip: HTMLElement | null = null;
+    /** The resize handle on the right edge of a selected Image block. */
+    #handle: HTMLElement | null = null;
     #indicator: HTMLElement | null = null;
     #selected: string | null = null;
     #hover: HTMLElement | null = null;
@@ -278,6 +288,10 @@ export class CanvasController {
         on('mouseover', (event) => this.#onHover(event));
         on('mouseleave', () => this.setHover(null));
         on('keydown', (event) => this.#onKeyDown(event));
+        on('paste', (event) => {
+            if (!this.#editing) this.#host.paste(event);
+        });
+        on('pointerdown', (event) => this.#onImagePan(event));
         on('submit', (event) => event.preventDefault());
         // Browsers navigate on dropped files; the canvas never accepts them.
         on('dragover', (event) => event.preventDefault());
@@ -371,7 +385,8 @@ export class CanvasController {
         const kind = editingKind(target);
         const before = textOf(target, kind);
         this.#editing = { id, el: target, kind, field: fieldRef(target), before };
-        target.setAttribute('contenteditable', kind === 'plain' ? 'plaintext-only' : 'true');
+        // Plain and one-line texts take no markup: a paste or a typed line break arrives as plain text.
+        target.setAttribute('contenteditable', kind === 'plain' || kind === 'line' ? 'plaintext-only' : 'true');
         target.spellcheck = true;
         target.focus({ preventScroll: true });
         this.#placeCaret(target, caret);
@@ -563,7 +578,9 @@ export class CanvasController {
             this.#doc?.execCommand('insertText', false, ' ');
         } else if (event.key === 'Enter') {
             event.preventDefault();
-            if (editing.kind === 'plain' || mod) this.#finishEdit(true);
+            // A one-line text takes a line break only with Shift; Enter saves it, as in a plain text.
+            const saves = editing.kind === 'plain' || (editing.kind === 'line' && !event.shiftKey);
+            if (saves || mod) this.#finishEdit(true);
             else this.#doc?.execCommand('insertLineBreak');
         } else if (mod) {
             this.#onFormatKey(event, editing.kind);
@@ -573,11 +590,11 @@ export class CanvasController {
     /** Ctrl/⌘+K adds a link in rich text; plain texts take no bold, italic or underline. */
     #onFormatKey(event: KeyboardEvent, kind: EditingKind): void {
         const key = event.key.toLowerCase();
-        if (key === 'k' && kind !== 'plain') {
+        if (key === 'k' && kind !== 'plain' && kind !== 'line') {
             event.preventDefault();
             const url = this.#iframe.contentWindow?.prompt('Link address (https://…)', 'https://');
             if (url) this.#doc?.execCommand('createLink', false, url);
-        } else if (kind === 'plain' && ['b', 'i', 'u'].includes(key)) {
+        } else if ((kind === 'plain' || kind === 'line') && ['b', 'i', 'u'].includes(key)) {
             event.preventDefault();
         }
     }
@@ -587,6 +604,8 @@ export class CanvasController {
         const target = event.target as Element | null;
         const inEditing = this.#editing?.el.contains(target);
         if (inEditing) return;
+        // The click that ends a resize keeps the image selected.
+        if (target?.closest('.sic-resize')) return;
         if (target?.closest('.sic-chip')) {
             event.preventDefault();
             return;
@@ -652,6 +671,7 @@ export class CanvasController {
         const win = this.#iframe.contentWindow;
         if (!doc || !win) return;
         const selected = this.#selected ? this.#find(this.#selected) : null;
+        this.#positionHandle(selected && !this.#editing ? selected : null);
         if (!selected || this.#editing) {
             this.#chip?.remove();
             this.#chip = null;
@@ -683,6 +703,94 @@ export class CanvasController {
     // -----------------------------------------------------------------------------------------
     // Drag & drop (palette → canvas and canvas move)
     // -----------------------------------------------------------------------------------------
+
+    // -----------------------------------------------------------------------------------------
+    // Image blocks: drag the right-edge handle to resize, Alt+drag a cropped image to pan it
+    // -----------------------------------------------------------------------------------------
+
+    /** Shows the resize handle at the right edge of a selected Image block (removes it otherwise). */
+    #positionHandle(selected: HTMLElement | null): void {
+        const doc = this.#doc;
+        const win = this.#iframe.contentWindow;
+        if (!doc || !win || selected?.dataset.blockType !== 'image') {
+            this.#handle?.remove();
+            this.#handle = null;
+            return;
+        }
+        if (!this.#handle) {
+            const handle = doc.createElement('div');
+            handle.className = 'sic-resize';
+            handle.setAttribute('title', 'Drag to resize');
+            handle.setAttribute('aria-hidden', 'true');
+            handle.addEventListener('pointerdown', (event) => this.#onResizeStart(event));
+            doc.body.append(handle);
+            this.#handle = handle;
+        }
+        const rect = selected.getBoundingClientRect();
+        this.#handle.style.left = `${rect.right + win.scrollX}px`;
+        this.#handle.style.top = `${rect.top + win.scrollY + rect.height / 2}px`;
+    }
+
+    /** Resize: the figure follows the pointer as a percentage of its column; one commit on release. */
+    #onResizeStart(event: PointerEvent): void {
+        const id = this.#selected;
+        const figure = id ? this.#find(id) : null;
+        const column = figure?.parentElement;
+        if (event.button !== 0 || !id || !figure || !column) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const handle = event.currentTarget as HTMLElement;
+        handle.setPointerCapture(event.pointerId);
+        const left = figure.getBoundingClientRect().left;
+        const columnWidth = column.getBoundingClientRect().width;
+        let width: number | null = null;
+        const move = (e: PointerEvent) => {
+            width = widthFromPointer(e.clientX, left, columnWidth);
+            if (width === null) return;
+            figure.style.width = `${width}%`;
+            this.#positionHandle(figure);
+        };
+        const end = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', end);
+            handle.removeEventListener('pointercancel', end);
+            if (width !== null) this.#host.imageLayout(id, { displayWidth: width });
+        };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', end);
+        handle.addEventListener('pointercancel', end);
+    }
+
+    /** Pan: Alt+drag on a cropped Image (its img has an aspect ratio) moves the focus point; one commit on release. */
+    #onImagePan(event: PointerEvent): void {
+        if (!event.altKey || event.button !== 0 || this.#editing) return;
+        const img = (event.target as Element | null)?.closest?.('img');
+        const block = img ? blockOf(img) : null;
+        if (!img || !block?.dataset.blockId || block.dataset.blockType !== 'image') return;
+        if (!(img as HTMLElement).style.aspectRatio && !img.getAttribute('style')?.includes('aspect-ratio')) return;
+        event.preventDefault();
+        const id = block.dataset.blockId;
+        this.#host.select(id);
+        const position = (img as HTMLElement).style.objectPosition.match(/(-?\d+(?:\.\d+)?)%\s+(-?\d+(?:\.\d+)?)%/);
+        const start = { focusX: position ? Number(position[1]) : 50, focusY: position ? Number(position[2]) : 50 };
+        const rect = img.getBoundingClientRect();
+        const from = { x: event.clientX, y: event.clientY };
+        let focus = start;
+        block.setAttribute('data-panning', '');
+        const doc = this.#doc!;
+        const move = (e: PointerEvent) => {
+            focus = panFocus(start, e.clientX - from.x, e.clientY - from.y, rect.width, rect.height);
+            (img as HTMLElement).style.objectPosition = `${focus.focusX}% ${focus.focusY}%`;
+        };
+        const end = () => {
+            doc.removeEventListener('pointermove', move);
+            doc.removeEventListener('pointerup', end);
+            block.removeAttribute('data-panning');
+            if (focus !== start) this.#host.imageLayout(id, focus);
+        };
+        doc.addEventListener('pointermove', move);
+        doc.addEventListener('pointerup', end);
+    }
 
     #onChipPointerDown(event: PointerEvent): void {
         if (event.button !== 0 || !this.#selected) return;

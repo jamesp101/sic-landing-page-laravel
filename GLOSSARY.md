@@ -50,6 +50,14 @@ _Avoid_: visit (on its own), sign-in session
 A Session with a single page view. The bounce rate is bounces divided by Sessions.
 _Avoid_: exit
 
+**Anchor ID**:
+An optional name given to one Block of a Rich content document, printed as its HTML `id`, so a link to `#name` scrolls to it.
+_Avoid_: bookmark, slug (a slug is part of an address)
+
+**Custom HTML**:
+A Block whose HTML is printed as written. Only a Superadmin adds or changes one.
+_Avoid_: embed code, raw block
+
 **Draft**:
 A Page that only its editors can see, in the admin preview. Its public address answers "not found" and Navigation links to it are hidden until it is Published.
 _Avoid_: hidden page, unpublished page (a Hidden post is a different rule)
