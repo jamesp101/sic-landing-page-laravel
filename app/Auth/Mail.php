@@ -11,7 +11,7 @@ final class Mail
 {
     /**
      * Sends a plain-text message (see MailMessages) on Laravel Mail. MAIL_MAILER=log (dev) writes it to the log;
-     * that mailer prints reset links and contact messages, so it is refused in production (the send throws).
+     * that mailer prints reset and verification links, so it is refused in production (the send throws).
      *
      * @param  array{to: string, subject: string, text: string, replyTo?: string}  $message
      */

@@ -11,10 +11,31 @@ class VariantsTest extends TestCase
     {
         $this->assertSame('posts/abc.w640.webp', Variants::variantKeyOf('posts/abc.webp', 640));
         $this->assertSame('posts/abc.w640.webp', Variants::variantKeyOf('posts/abc.JPG', 640));
-        foreach ([['posts/abc.webp', 960], ['posts/inline/abc.webp', 640], ['posts/abc.pdf', 640], ['posts/abc.w640.webp', 640]] as [$key, $width]) {
+        foreach ([['posts/abc.webp', 960], ['posts/inline/nested/abc.webp', 640], ['posts/abc.pdf', 640], ['posts/abc.w640.webp', 640]] as [$key, $width]) {
             $this->assertNull(Variants::variantKeyOf($key, $width), "{$key} {$width}");
         }
         $this->assertSame(['posts/abc.w640.webp'], Variants::variantKeysOf('posts/abc.webp'));
+    }
+
+    public function test_it_gives_an_inline_content_image_the_640_and_960_px_variants_and_leaves_nested_keys_alone(): void
+    {
+        $this->assertSame([640, 960], Variants::CONTENT_WIDTHS);
+        $this->assertSame([640, 960], Variants::variantWidths('posts/inline/a.webp'));
+        $this->assertSame(['posts/inline/a.w640.webp', 'posts/inline/a.w960.webp'], Variants::variantKeysOf('posts/inline/a.webp'));
+        $this->assertSame('posts/inline/a.w960.webp', Variants::variantKeyOf('posts/inline/a.JPG', 960));
+        $this->assertSame([], Variants::variantWidths('posts/inline/a.w640.webp'));
+        $this->assertSame('posts/inline/a', Variants::variantBase('posts/inline/a.w960.webp'));
+        foreach (['posts/inline/a.w640.webp', 'posts/inline/a.w960.webp'] as $variant) {
+            $this->assertSame('posts/inline/a.webp', Variants::originalCandidates($variant)[0], $variant);
+        }
+        $this->assertSame([], Variants::variantWidths('posts/inline/nested/abc.webp'));
+        $this->assertSame([], Variants::originalCandidates('posts/inline/nested/abc.w640.webp'));
+        // The other kinds keep their widths.
+        $this->assertSame([640], Variants::variantWidths('posts/abc.webp'));
+        $this->assertSame([960], Variants::variantWidths('carousels/abc.webp'));
+        $this->assertSame([128], Variants::variantWidths('departments/abc.webp'));
+        $this->assertSame([128], Variants::variantWidths('members/abc.webp'));
+        $this->assertSame([], Variants::originalCandidates('posts/abc.w960.webp'));
     }
 
     public function test_it_gives_a_slide_photo_its_own_width(): void
@@ -42,7 +63,7 @@ class VariantsTest extends TestCase
 
     public function test_it_looks_for_an_original_only_behind_a_variant_its_kind_has_and_tries_a_bounded_number_of_keys(): void
     {
-        foreach (['downloads/abc.w640.webp', 'posts/inline/abc.w640.webp', 'posts/abc.w960.webp', 'carousels/abc.w128.webp', 'posts/abc.webp', '../posts/abc.w640.webp'] as $key) {
+        foreach (['downloads/abc.w640.webp', 'posts/inline/nested/abc.w640.webp', 'posts/abc.w960.webp', 'carousels/abc.w128.webp', 'posts/abc.webp', '../posts/abc.w640.webp'] as $key) {
             $this->assertSame([], Variants::originalCandidates($key), $key);
         }
         $candidates = Variants::originalCandidates('posts/abc.w640.webp');

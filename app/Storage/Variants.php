@@ -5,10 +5,12 @@ namespace App\Storage;
 /**
  * Derived image variants: smaller WebPs stored next to an original under `<key without extension>.w<width>.webp`
  * (`posts/abc.webp` → `posts/abc.w640.webp`). Each kind of image has its own widths: Highlight images
- * (`posts/<name>`) 640 px for cards and the Post hero, Slide photos (`carousels/<name>`) 960 px for the first
- * paint, Department logos (`departments/<name>`) and Member portraits (`members/<name>`) 128 px for the cards and
- * the org chart. Variants are written in the same `StoredFiles::save` commit as the original, removed
- * with it, and kept by the storage cleanup while the original is. Pure key logic, free of the storage disk.
+ * (`posts/<name>`) 640 px for cards and the Post hero, inline content images (`posts/inline/<name>`) 640 and 960 px
+ * for the Image, Album and Card Block `srcset`, Slide photos (`carousels/<name>`) 960 px for the first paint,
+ * Department logos (`departments/<name>`) and Member portraits (`members/<name>`) 128 px for the cards and the org
+ * chart. Variants are written right after the original (in the same `StoredFiles::save` commit, or by
+ * `ImageIntake` for an inline content image), removed with it, and kept by the storage cleanup while the original
+ * is. Pure key logic, free of the storage disk.
  */
 final class Variants
 {
@@ -21,10 +23,14 @@ final class Variants
     /** Width in pixels of the Department logo and Member portrait variant. */
     public const THUMB_WIDTH = 128;
 
+    /** Widths in pixels of the inline content image variants (the Block `srcset` candidates below the original). */
+    public const CONTENT_WIDTHS = [self::CARD_WIDTH, self::SLIDE_WIDTH];
+
     private const IMAGE_TYPES = '(webp|jpe?g|png|gif|avif)';
 
-    /** Variant widths per image kind, by key pattern. */
+    /** Variant widths per image kind, by key prefix; the first match wins, so the more specific `posts/inline` comes first. */
     private const KINDS = [
+        ['posts/inline', self::CONTENT_WIDTHS],
         ['posts', [self::CARD_WIDTH]],
         ['carousels', [self::SLIDE_WIDTH]],
         ['departments', [self::THUMB_WIDTH]],

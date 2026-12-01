@@ -10,10 +10,19 @@ import type { Block, BlockMeta, BlockType, PropsByType } from './types';
 /** Reports a cross-field problem on a prop (`path` = the prop's path, e.g. `['images', 1, 'alt']`). */
 export type Report = (message: string, path?: (string | number)[]) => void;
 
+/**
+ * Where a Block document is shown: a post (Rich content sections count as posts) or a Page. A page-only Block type
+ * is refused by validation, dropped by rendering and hidden from the palette in a post document. Twin of
+ * `App\Content\Blocks\DocumentContext`.
+ */
+export type DocumentContext = 'post' | 'page';
+
 /** What a Block type's `html` needs from the renderer. */
 export interface RenderContext {
     /** Admin canvas: adds editor hooks and placeholders. */
     editor: boolean;
+    /** The document's context: a post document drops page-only Blocks at every depth. */
+    documentContext: DocumentContext;
     /** The `data-block-*` attributes of the canvas (leading space included), `''` on the public site. */
     hooks(block: Block, empty?: boolean): string;
     /** Renders child blocks in this context. */
@@ -40,6 +49,20 @@ export interface BlockTypeModule<T extends BlockType> {
     container?: true;
     /** Can only be placed at the top level of a document. */
     rootOnly?: true;
+    /** Only allowed in a Page document: refused by validation, dropped by rendering and hidden from the palette in a post document. */
+    pageOnly?: true;
+    /** Only a Department's Page may hold it: refused by `pages.save` on a Main site Page and hidden from its palette. */
+    departmentOnly?: true;
+    /**
+     * Why a Block with these validated props may not sit on a Main site Page; null when it may (`pages.save` refuses
+     * it there). Without it, a `departmentOnly` type never may. `BlockType::mainSiteIssue()` in PHP.
+     */
+    mainSiteIssue?(props: PropsByType[T]): string | null;
+    /**
+     * The editor canvas shows the server's HTML for it (`pages.preview`): its HTML needs data only the server has, and
+     * `html()` is its placeholder until the answer arrives. `BlockType::serverPreview()` in PHP.
+     */
+    serverPreview?: true;
     /** Props of a freshly created block. */
     defaults(): PropsByType[T];
     /** Shape of the props: whitelisted values, limits, defaults for missing props. */
@@ -50,4 +73,23 @@ export interface BlockTypeModule<T extends BlockType> {
     html(block: Block<T>, ctx: RenderContext): string;
     /** Readable texts for search and excerpts, from stored props of unknown shape. Tolerates anything. */
     text(props: Json): string[];
+}
+
+/** Whether a Block of this type may appear in a document of this context (`DocumentContext::allows` in PHP). */
+export function allowedIn(kind: BlockTypeModule<BlockType>, context: DocumentContext): boolean {
+    return context === 'page' || kind.pageOnly !== true;
+}
+
+/**
+ * Whether a Block of this type may be placed on a Page of this scope (`onDepartment`: a Department's Page). A scope
+ * rule beside the document context: the palette asks it, `scopeIssues` reports the misplaced Blocks.
+ */
+export function allowedOn(kind: BlockTypeModule<BlockType>, onDepartment: boolean): boolean {
+    return onDepartment || kind.departmentOnly !== true;
+}
+
+/** Why a Block may not sit on a Main site Page, or null (`BlockType::mainSiteIssue()` in PHP). */
+export function mainSiteIssue<T extends BlockType>(kind: BlockTypeModule<T>, props: PropsByType[T]): string | null {
+    if (kind.mainSiteIssue) return kind.mainSiteIssue(props);
+    return kind.departmentOnly ? "This element can only be used on a Department's Page." : null;
 }

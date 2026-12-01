@@ -1,8 +1,14 @@
 const TABBABLE =
     'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+interface Panel {
+    node: HTMLElement;
+    /** Where focus goes back to when the panel closes. */
+    previous: HTMLElement | null;
+}
+
 /** Open panels, innermost last: only the innermost one keeps focus (a confirm dialog opened from a drawer). */
-const open: HTMLElement[] = [];
+const open: Panel[] = [];
 
 function tabbables(root: HTMLElement): HTMLElement[] {
     return [...root.querySelectorAll<HTMLElement>(TABBABLE)].filter((el) => el.getClientRects().length > 0);
@@ -14,8 +20,11 @@ function tabbables(root: HTMLElement): HTMLElement[] {
  * before the panel opened.
  */
 export function focusScope(node: HTMLElement) {
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    open.push(node);
+    const panel: Panel = {
+        node,
+        previous: document.activeElement instanceof HTMLElement ? document.activeElement : null,
+    };
+    open.push(panel);
     if (!node.contains(document.activeElement)) (tabbables(node)[0] ?? node).focus();
 
     function onKeydown(event: KeyboardEvent) {
@@ -39,7 +48,7 @@ export function focusScope(node: HTMLElement) {
     }
 
     function onFocusin(event: FocusEvent) {
-        if (open.at(-1) !== node) return;
+        if (open.at(-1)?.node !== node) return;
         if (event.target instanceof Node && !node.contains(event.target)) (tabbables(node)[0] ?? node).focus();
     }
 
@@ -49,11 +58,21 @@ export function focusScope(node: HTMLElement) {
         destroy() {
             node.removeEventListener('keydown', onKeydown);
             document.removeEventListener('focusin', onFocusin);
-            const wasInnermost = open.at(-1) === node;
-            open.splice(open.indexOf(node), 1);
+            const index = open.indexOf(panel);
+            const wasInnermost = index === open.length - 1;
+            open.splice(index, 1);
+            if (!wasInnermost) {
+                // Closed under a panel opened from inside it (a "Discard changes?" dialog that closes its overlay):
+                // that panel gives focus back where this one would have, not to an element that is now gone.
+                for (const above of open.slice(index)) {
+                    if (above.previous === null || node.contains(above.previous)) above.previous = panel.previous;
+                }
+                return;
+            }
             // Give focus back only when it is still ours or lost; an outer panel or the page may have taken it.
-            const focusLost = document.activeElement === document.body || node.contains(document.activeElement);
-            if (wasInnermost && focusLost && previous?.isConnected) previous.focus();
+            const active = document.activeElement;
+            const focusLost = active === null || active === document.body || node.contains(active);
+            if (focusLost && panel.previous?.isConnected) panel.previous.focus();
         },
     };
 }

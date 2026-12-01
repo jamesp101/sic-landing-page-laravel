@@ -4,6 +4,8 @@ namespace Tests\Unit\Storage;
 
 use App\Storage\ImageVariant;
 use App\Storage\Storage;
+use Illuminate\Support\Facades\Log;
+use Mockery;
 use Tests\TestCase;
 
 class ImageVariantTest extends TestCase
@@ -32,7 +34,26 @@ class ImageVariantTest extends TestCase
         $this->assertSame(300, $this->sizeOf(ImageVariant::variantOf($this->image(300), 640))[0]);
     }
 
-    public function test_backfill_creates_missing_variants_of_highlight_images_only_and_a_second_run_changes_nothing(): void
+    public function test_put_variants_of_writes_the_inline_variants_from_the_stored_file_and_logs_instead_of_throwing(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'sic-test-');
+        file_put_contents($path, $this->image(1600));
+        ImageVariant::putVariantsOf('posts/inline/p.webp', $path);
+        $this->assertSame(640, $this->widthOf('posts/inline/p.w640.webp'));
+        $this->assertSame(960, $this->widthOf('posts/inline/p.w960.webp'));
+
+        Log::spy();
+        file_put_contents($path, 'not an image');
+        ImageVariant::putVariantsOf('posts/inline/q.webp', $path);
+        @unlink($path);
+        ImageVariant::putVariantsOf('posts/inline/r.webp', $path);
+        Log::shouldHaveReceived('error')->with('Image variant failed: posts/inline/q.webp', Mockery::type('array'))->once();
+        Log::shouldHaveReceived('error')->with('Image variant failed: posts/inline/r.webp', Mockery::type('array'))->once();
+        $this->assertNull(Storage::head('posts/inline/q.w640.webp'));
+        $this->assertNull(Storage::head('posts/inline/r.w640.webp'));
+    }
+
+    public function test_backfill_creates_missing_variants_of_highlight_and_inline_content_images_and_a_second_run_changes_nothing(): void
     {
         Storage::putBytes('posts/a.webp', $this->image(1600), 'image/webp');
         Storage::putBytes('posts/b.webp', $this->image(1200), 'image/webp');
@@ -41,15 +62,17 @@ class ImageVariantTest extends TestCase
         Storage::putBytes('posts/broken.webp', 'not an image', 'image/webp');
 
         $first = ImageVariant::backfillVariants();
-        $this->assertSame(1, $first['created']);
+        $this->assertSame(3, $first['created']);
         $this->assertSame(1, $first['existing']);
         $this->assertSame(['posts/broken.webp'], array_column($first['skipped'], 'key'));
         $this->assertNotNull(Storage::head('posts/a.w640.webp'));
-        $this->assertNull(Storage::head('posts/inline/c.w640.webp'));
+        $this->assertSame(640, $this->widthOf('posts/inline/c.w640.webp'));
+        $this->assertSame(960, $this->widthOf('posts/inline/c.w960.webp'));
+        $this->assertNull(Storage::head('posts/a.w960.webp'));
 
         $second = ImageVariant::backfillVariants();
         $this->assertSame(0, $second['created']);
-        $this->assertSame(2, $second['existing']);
+        $this->assertSame(4, $second['existing']);
     }
 
     public function test_backfill_creates_the_960_px_variant_of_the_given_slide_photos_only(): void

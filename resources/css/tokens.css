@@ -130,6 +130,8 @@
     --accent-foreground: var(--foreground);
     --destructive: #ef4444;
     --input: var(--input-border);
+    /* Navy series vanish on the dark surface. */
+    --chart-1: var(--brand-400);
     --sidebar: var(--surface-alt);
     --sidebar-background: var(--surface-alt);
     --sidebar-primary: var(--gold-400);

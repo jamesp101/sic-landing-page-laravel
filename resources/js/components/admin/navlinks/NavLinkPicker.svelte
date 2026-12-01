@@ -9,6 +9,7 @@
         invalid = false,
         describedBy,
         onpick,
+        ontype,
     }: {
         id: string;
         value: string;
@@ -16,6 +17,8 @@
         invalid?: boolean;
         describedBy?: string;
         onpick: (suggestion: LinkSuggestion) => void;
+        /** The user typed in the field (as opposed to picking a suggestion). */
+        ontype?: () => void;
     } = $props();
 
     const listId = $derived(`${id}-listbox`);
@@ -118,6 +121,7 @@
         oninput={() => {
             open = true;
             active = -1;
+            ontype?.();
         }}
         onfocus={() => (open = true)}
         onclick={() => (open = true)}
@@ -136,15 +140,15 @@
         hidden={!expanded}
         class="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-lg border border-border-strong bg-popover p-1 text-popover-foreground shadow-brand-lg"
     >
+        <!-- A group's label id must be one token: "Site pages" has a space. -->
         {#each groups as group (group.name)}
-            <div role="group" aria-labelledby={`${id}-group-${group.name}`}>
-                <div
-                    id={`${id}-group-${group.name}`}
-                    class="px-2 pb-1 pt-2 text-xs font-bold uppercase tracking-wider text-muted-foreground"
-                >
+            {@const groupId = `${id}-group-${group.name.replace(/\W+/g, '-')}`}
+            <div role="group" aria-labelledby={groupId}>
+                <div id={groupId} class="px-2 pb-1 pt-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     {group.name}
                 </div>
-                {#each group.items as item (item.url)}
+                <!-- Options are keyed by target, so a Page and a typed path with the same address can both be listed. -->
+                {#each group.items as item (`${item.pageId ?? ''}:${item.url}`)}
                     <!-- svelte-ignore a11y_click_events_have_key_events -->
                     <div
                         id={optionId(item.index)}

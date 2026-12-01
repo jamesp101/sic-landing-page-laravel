@@ -6,6 +6,7 @@ namespace App\Content\Blocks\Types;
 
 use App\Content\Blocks\BlockType;
 use App\Content\Blocks\Colors;
+use App\Content\Blocks\ImageSources;
 use App\Content\Blocks\Limits;
 use App\Content\Blocks\RenderContext;
 use App\Content\Blocks\RenderKit;
@@ -85,14 +86,14 @@ final class CardBlock extends BlockType
             RenderKit::paragraphsHtml($p['body'], RenderKit::joinClasses('text-sm leading-relaxed', $text === null ? 'text-muted-foreground' : null), $ctx->field('body', 'rich')),
             $children !== '' ? RenderKit::flow($children, 'gap-3') : '',
             $href !== null
-                ? '<a href="'.RenderKit::esc($href).'" class="'.RenderKit::joinClasses('mt-auto text-sm font-semibold', $text === null ? 'text-link' : null, 'underline-offset-4 hover:underline').'"'.(Urls::isExternalHref($href) ? ' target="_blank" rel="noopener noreferrer"' : '').'>'.$ctx->editable('linkLabel', 'plain', RenderKit::esc($p['linkLabel'])).'<span aria-hidden="true"> →</span></a>'
+                ? '<a href="'.RenderKit::esc($href).'" class="'.RenderKit::joinClasses('mt-auto py-0.5 text-sm font-semibold', $text === null ? 'text-link' : null, 'underline-offset-4 hover:underline').'"'.(Urls::isExternalHref($href) ? ' target="_blank" rel="noopener noreferrer"' : '').'>'.$ctx->editable('linkLabel', 'plain', RenderKit::esc($p['linkLabel'])).'<span aria-hidden="true"> →</span></a>'
                 : '',
         ]);
         if ($parts === '' && $image === null && ! $ctx->editor) {
             return '';
         }
         $img = $image !== null
-            ? '<img src="'.RenderKit::esc($image).'" alt="'.RenderKit::esc($p['imageAlt']).'" loading="lazy" decoding="async" class="aspect-video w-full object-cover">'
+            ? '<img src="'.RenderKit::esc($image).'" alt="'.RenderKit::esc($p['imageAlt']).'"'.ImageSources::attrs($image, ImageSources::ORIGINAL_WIDTH, ImageSources::CARD_SIZES).' loading="lazy" decoding="async" class="aspect-video w-full object-cover">'
             : '';
 
         $classes = RenderKit::joinClasses(

@@ -6,6 +6,7 @@ namespace App\Content\Blocks\Types;
 
 use App\Content\Blocks\BlockType;
 use App\Content\Blocks\Colors;
+use App\Content\Blocks\ImageSources;
 use App\Content\Blocks\Limits;
 use App\Content\Blocks\RenderContext;
 use App\Content\Blocks\RenderKit;
@@ -80,7 +81,9 @@ final class ImageBlock extends BlockType
         $caption = ! Js::blank($p['caption'])
             ? '<figcaption class="'.RenderKit::joinClasses('mt-2 text-sm', $text !== null ? $text['className'] : 'text-muted-foreground').'"'.Colors::styleAttr($text).$ctx->field('caption', 'plain').'>'.RenderKit::esc($p['caption']).'</figcaption>'
             : '';
-        $img = '<img src="'.RenderKit::esc($src).'" alt="'.RenderKit::esc($alt).'"'.$size.' loading="lazy" decoding="async" class="h-auto max-w-full rounded-xl">';
+        $width = is_int($p['width']) && $p['width'] > 0 ? $p['width'] : null;
+        $sources = ImageSources::attrs($src, $width, $width === null ? '' : ImageSources::imageSizes($width));
+        $img = '<img src="'.RenderKit::esc($src).'" alt="'.RenderKit::esc($alt).'"'.$size.$sources.' loading="lazy" decoding="async" class="h-auto max-w-full rounded-xl">';
         $href = $p['link'] !== '' ? Urls::safeHref($p['link']) : null;
         $linked = match (true) {
             $href === null => $img,

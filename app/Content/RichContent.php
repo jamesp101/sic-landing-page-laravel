@@ -8,8 +8,8 @@ use App\Content\Blocks\PlainText;
 use Closure;
 
 /**
- * Rich content classified and parsed once ({@see Content::parseContent()}); `html`, `text`, `excerpt` and
- * `check` share that work.
+ * Rich content classified and parsed once ({@see Content::parseContent()}); `html`, `text`, `excerpt`, `check` and
+ * `blocks` share that work.
  */
 final class RichContent
 {
@@ -21,18 +21,30 @@ final class RichContent
      * @param  Closure(): string  $html
      * @param  Closure(): string  $text
      * @param  Closure(): array{ok: bool, value?: string, message?: string}  $check
+     * @param  Closure(): list<array<string, mixed>>  $blocks
      */
     public function __construct(
         public readonly string $format,
         private readonly Closure $html,
         private readonly Closure $text,
         private readonly Closure $check,
+        private readonly Closure $blocks,
     ) {}
 
     /** Public HTML. */
     public function html(): string
     {
         return $this->once('html', $this->html);
+    }
+
+    /**
+     * The validated top-level Blocks of a Block document; `[]` for empty, Markdown or invalid content.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function blocks(): array
+    {
+        return $this->once('blocks', $this->blocks);
     }
 
     /** Plain text with markup stripped and whitespace collapsed. */

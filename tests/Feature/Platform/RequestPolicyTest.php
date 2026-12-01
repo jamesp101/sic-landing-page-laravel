@@ -147,7 +147,7 @@ class RequestPolicyTest extends TestCase
 
     public function test_a_public_action_is_not_answered_with_401(): void
     {
-        $this->assertNotSame(401, $this->postAction('contact.send', [], ['Content-Length' => '2'])->getStatusCode());
+        $this->assertNotSame(401, $this->postAction('auth.login', [], ['Content-Length' => '2'])->getStatusCode());
     }
 
     public function test_a_signed_out_body_over_64_kb_or_without_content_length_is_413(): void

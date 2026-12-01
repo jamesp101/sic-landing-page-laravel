@@ -26,6 +26,8 @@ export const LIMITS = {
     badgeItems: 20,
     markdown: 100_000,
     albumImages: 48,
+    /** The largest row id a Block may store (a signed 32-bit key). */
+    id: 2_147_483_647,
 } as const;
 
 export type Gap = 'none' | 'sm' | 'md' | 'lg';
@@ -176,6 +178,56 @@ export interface EventProps {
 export interface MarkdownProps {
     source: string;
 }
+/** A Page's banner; `''` = none (an empty title prints the Page title). */
+export interface BannerProps {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    /** On a Department's Page: print the Department's name and description instead. */
+    departmentIntro: boolean;
+}
+/** A Page's Carousel stores no props: its Slides and display follow the Page's scope. */
+export type CarouselProps = Record<string, never>;
+/** The newest Posts of the Page's scope; `heading` `''` = the usual one. */
+export interface PostListProps {
+    heading: string;
+    /** How many Posts: 3 to 12. */
+    limit: number;
+}
+/** The newest Downloads of the Page's scope; `heading` `''` = `Downloads`. */
+export interface DownloadListProps {
+    heading: string;
+    /** How many Downloads: 3 to 24. */
+    limit: number;
+    /** One Download directory of the Page's scope; null (or a directory of another scope) = all of them. */
+    directoryId: number | null;
+}
+/** Where an Org chart's People come from: the Page's own Department, a chosen Department, or the Block's `people`. */
+export type OrgChartSource = 'page' | 'department' | 'custom';
+/** One Person of a custom Org chart; `parentId` null = top level. */
+export interface OrgPerson {
+    id: string;
+    name: string;
+    role: string;
+    /** A safe image address, or `''` (no photo). */
+    imageUrl: string;
+    parentId: string | null;
+}
+/** An Org chart; `heading` `''` = the usual one. */
+export interface OrgChartProps {
+    heading: string;
+    source: OrgChartSource;
+    /** The Department shown when `source` is `department`. */
+    departmentId: number | null;
+    /** The People shown when `source` is `custom`, in list order (at most `ORG_CHART_MAX_PEOPLE`). */
+    people: OrgPerson[];
+}
+/** Every Department as a card; `heading` `''` = the usual one. */
+export interface DepartmentCardsProps {
+    heading: string;
+    /** The Departments shown, in the site's order whatever the list's: null = every one (also those added later). */
+    departmentIds: number[] | null;
+}
 
 export interface PropsByType {
     section: SectionProps;
@@ -198,6 +250,12 @@ export interface PropsByType {
     stats: StatsProps;
     video: VideoProps;
     event: EventProps;
+    banner: BannerProps;
+    carousel: CarouselProps;
+    'post-list': PostListProps;
+    'download-list': DownloadListProps;
+    'org-chart': OrgChartProps;
+    'department-cards': DepartmentCardsProps;
     markdown: MarkdownProps;
     album: AlbumProps;
 }
@@ -222,8 +280,8 @@ export interface BlockDocument {
 
 export interface BlockMeta {
     label: string;
-    group: 'Layout' | 'Content' | 'Media' | 'Legacy';
+    group: 'Layout' | 'Content' | 'Media' | 'Page' | 'Legacy';
     description: string;
 }
 
-export const BLOCK_GROUPS = ['Layout', 'Content', 'Media', 'Legacy'] as const;
+export const BLOCK_GROUPS = ['Layout', 'Content', 'Media', 'Page', 'Legacy'] as const;

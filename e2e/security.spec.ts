@@ -9,7 +9,7 @@ import { UPLOADS } from './env';
 import { SEAL_BYTES, cacheDirectives } from './support';
 
 const PUBLIC_PAGES = ['/', '/posts', '/downloads', '/contact', `/departments/${DEMO_DEPARTMENTS.cit.slug}`];
-const ADMIN_PAGES = ['/dashboard', '/admin/posts', '/admin/posts/create', '/admin/carousels', '/admin/departments'];
+const ADMIN_PAGES = ['/dashboard', '/admin/posts', '/admin/posts/create', '/admin/pages/create', '/admin/departments'];
 
 /** Collects every CSP violation the document reports (console message or `securitypolicyviolation` event). */
 async function watchViolations(page: Page): Promise<() => Promise<string[]>> {
@@ -127,7 +127,7 @@ test.describe('Content-Security-Policy', () => {
 
 test.describe('anonymous actions', () => {
     test('a call without a CSRF token is refused before anything runs', async ({ request }) => {
-        const response = await request.post('/_actions/contact.send', { multipart: { name: 'x' } });
+        const response = await request.post('/_actions/auth.login', { data: { email: 'x' } });
         expect(response.status()).toBe(419);
     });
 
@@ -140,8 +140,8 @@ test.describe('anonymous actions', () => {
         }
     });
 
-    test('the public contact action is still reachable (and validates its input)', async ({ request }) => {
-        const response = await apiPost(request, '/_actions/contact.send', { multipart: { title: 'x' } });
+    test('the public login action is still reachable (and validates its input)', async ({ request }) => {
+        const response = await apiPost(request, '/_actions/auth.login', { data: { email: 'x' } });
         expect(response.status()).toBe(400);
         expect((await response.json()).error).toMatchObject({ type: 'ActionInputError' });
     });

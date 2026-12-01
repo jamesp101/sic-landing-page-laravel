@@ -641,3 +641,26 @@ describe('renderContent', () => {
         expect(renderContent('{"type":"sic-blocks","version":1,"blocks":"x"}')).toBe('');
     });
 });
+
+describe('renderBlocks: server HTML (editor canvas)', () => {
+    const heading = createBlock('heading', { text: 'Title', level: 2 });
+    const paragraph = createBlock('paragraph', { text: 'Words' });
+
+    it('prints the entry of the matching id instead of the type’s HTML and leaves the others alone', () => {
+        const server = `<div data-block-id="${paragraph.id}">From the server</div>`;
+        const html = renderBlocks([heading, paragraph], { editor: true, serverHtml: { [paragraph.id]: server } });
+        const headingOnly = renderBlocks([heading], { editor: true });
+        expect(html).toBe(`${headingOnly.slice(0, -'</div>'.length)}${server}</div>`);
+    });
+
+    it('is byte-identical without entries, and ignores keys the object only inherits', () => {
+        for (const editor of [false, true]) {
+            const plain = renderBlocks([heading, paragraph], { editor });
+            expect(renderBlocks([heading, paragraph], { editor, serverHtml: {} })).toBe(plain);
+            expect(renderBlocks([heading, paragraph], { editor, serverHtml: { other: '<p>x</p>' } })).toBe(plain);
+        }
+        const proto = createBlock('paragraph', { text: 'Kept' });
+        proto.id = 'constructor';
+        expect(renderBlocks([proto], { serverHtml: {} })).toContain('Kept');
+    });
+});

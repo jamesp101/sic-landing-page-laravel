@@ -1,10 +1,13 @@
-{{-- `nodes`: list of member nodes (id, name, role, imageUrl, imageSmallUrl?, children). `root`: internal, true only for the outermost list. --}}
-@props(['nodes', 'root' => true])
+{{-- `nodes`: list of member nodes (id, name, role, imageUrl, imageSmallUrl?, children). `root`: internal, true only for the outermost list.
+     `styles`: false leaves the chart's rules out, for a chart rendered on its own after the one that printed them (App\Content\Blocks\Types\OrgChartBlock). --}}
+@props(['nodes', 'root' => true, 'styles' => true])
 @php
     $thumb = \App\Storage\Variants::THUMB_WIDTH;
     $portraitMax = 480; // IMAGE_TARGETS.portrait.maxWidth
 @endphp
-@if ($root)
+@if ($root && $styles)
+    {{-- Once per render: a Page with several Org charts prints the rules once. --}}
+    @once
     <style nonce="{{ Vite::cspNonce() }}">
         .org-list { list-style: none; margin: 0; padding: 0; }
         .org-card { display: flex; align-items: center; gap: 0.75rem; min-width: 0; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); box-shadow: var(--shadow-sm); overflow-wrap: break-word; }
@@ -28,6 +31,7 @@
             .org-list .org-list:has(> .org-item:only-child) { padding: 0; border: 0; }
         }
     </style>
+    @endonce
 @endif
 <ul @class(['org-list', 'org-root' => $root])>
     @foreach ($nodes as $node)

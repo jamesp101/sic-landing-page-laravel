@@ -36,6 +36,18 @@ final class RequestPolicyRules
         '#^/csrf-token$#',
     ];
 
+    /**
+     * The one route this site may frame (`frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN`), for a signed-in
+     * person only: the page editor's "View page" frame of the unsaved Page. Every other response may not be framed.
+     */
+    private const SELF_FRAMED = ['#^/admin/pages/live-preview$#'];
+
+    /**
+     * Routes registered without the session, CSRF and queued-cookie middleware (bootstrap/app.php): the visitor
+     * telemetry endpoint. The policy treats them as signed out without reading the User, and never sets a cookie.
+     */
+    private const SESSIONLESS = ['#^/api/telemetry$#'];
+
     private const ACTION_RPC_PREFIX = '/_actions/';
 
     /**
@@ -49,7 +61,7 @@ final class RequestPolicyRules
         "form-action 'self'",
     ];
 
-    /** Largest body a signed-out visitor may send: the contact form, the login form and the auth actions are far below it. */
+    /** Largest body a signed-out visitor may send: the login form and the auth actions are far below it. */
     public const ANONYMOUS_BODY_LIMIT = 64 * 1024;
 
     /** Cacheable public pages: browsers and shared caches keep them 60 s, caches may serve a stale copy for 10 minutes while revalidating. */
@@ -98,6 +110,12 @@ final class RequestPolicyRules
     public static function isPublicPage(string $pathname): bool
     {
         return ! self::matches(self::PRIVATE, $pathname) && ! self::isAssetPath($pathname) && ! str_ends_with($pathname, '.xml');
+    }
+
+    /** A sessionless route (`SESSIONLESS`): no User is read, no cookie is set or cleared. */
+    public static function isSessionless(string $pathname): bool
+    {
+        return self::matches(self::SESSIONLESS, $pathname);
     }
 
     public static function isPrivatePath(string $pathname): bool
@@ -232,11 +250,16 @@ final class RequestPolicyRules
             $headers['X-Robots-Tag'] = 'noindex, nofollow';
         }
 
-        // No page may be framed. /storage sets its own per-type policy (PDFs must stay viewable).
+        // No page may be framed, except `SELF_FRAMED` by this site for a signed-in person. /storage sets its own
+        // per-type policy (PDFs must stay viewable).
+        $selfFramed = $input['signedIn'] && self::matches(self::SELF_FRAMED, $pathname);
         if (! str_starts_with($pathname, '/storage/') && ! $input['hasContentSecurityPolicy']) {
-            $headers['Content-Security-Policy'] = $input['contentSecurityPolicy'] ?? implode('; ', self::BASE_CSP_DIRECTIVES);
+            $policy = $input['contentSecurityPolicy'] ?? implode('; ', self::BASE_CSP_DIRECTIVES);
+            $headers['Content-Security-Policy'] = $selfFramed
+                ? str_replace("frame-ancestors 'none'", "frame-ancestors 'self'", $policy)
+                : $policy;
         }
-        $headers['X-Frame-Options'] = 'DENY';
+        $headers['X-Frame-Options'] = $selfFramed ? 'SAMEORIGIN' : 'DENY';
         $headers['X-Content-Type-Options'] = 'nosniff';
         $headers['Referrer-Policy'] = 'strict-origin-when-cross-origin';
         if (parse_url($input['url'], PHP_URL_SCHEME) === 'https' || $input['siteIsHttps']) {

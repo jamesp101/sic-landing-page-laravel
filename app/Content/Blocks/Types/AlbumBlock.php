@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Content\Blocks\Types;
 
 use App\Content\Blocks\BlockType;
+use App\Content\Blocks\ImageSources;
 use App\Content\Blocks\Limits;
 use App\Content\Blocks\RenderContext;
 use App\Content\Blocks\RenderKit;
@@ -85,9 +86,10 @@ final class AlbumBlock extends BlockType
                 ? '<figure class="rounded-xl border border-dashed border-border-strong bg-surface-alt p-8 text-center text-sm text-muted-foreground"'.$ctx->hooks($block).'>Add images in the inspector.</figure>'
                 : '';
         }
+        $sizes = ImageSources::albumSizes(is_int($p['columns']) ? $p['columns'] : 3);
         $items = '';
         foreach ($images as $image) {
-            $items .= '<li><a href="'.RenderKit::esc($image['src']).'" '.self::ALBUM_ITEM_ATTR.($image['caption'] !== '' ? ' data-caption="'.RenderKit::esc($image['caption']).'"' : '').' class="block overflow-hidden rounded-xl border border-border bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><img src="'.RenderKit::esc($image['src']).'" alt="'.RenderKit::esc($image['alt']).'" loading="lazy" decoding="async" class="aspect-square w-full object-cover transition-transform motion-safe:hover:scale-105"></a></li>';
+            $items .= '<li><a href="'.RenderKit::esc($image['src']).'" '.self::ALBUM_ITEM_ATTR.($image['caption'] !== '' ? ' data-caption="'.RenderKit::esc($image['caption']).'"' : '').' class="block overflow-hidden rounded-xl border border-border bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"><img src="'.RenderKit::esc($image['src']).'" alt="'.RenderKit::esc($image['alt']).'"'.ImageSources::attrs($image['src'], ImageSources::ORIGINAL_WIDTH, $sizes).' loading="lazy" decoding="async" class="aspect-square w-full object-cover transition-transform motion-safe:hover:scale-105"></a></li>';
         }
 
         return '<div '.self::ALBUM_ATTR.$ctx->hooks($block).'><ul class="grid '.RenderKit::pick(self::COLUMNS, (string) $p['columns'], '3').' gap-3">'.$items.'</ul></div>';

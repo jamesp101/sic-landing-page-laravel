@@ -11,19 +11,21 @@ class Department extends Model implements OwnsFiles
 {
     protected $table = 'departments';
 
-    protected $fillable = ['name', 'slug', 'description', 'hero_content', 'logo_path'];
+    // `hero_content` stays fillable: the seeders write it as input of `sic:pages-cutover`. Nothing reads it afterwards.
+    protected $fillable = ['name', 'slug', 'description', 'hero_content', 'logo_path', 'landing_page_id'];
 
     public static function fileOwnership(): FileOwnership
     {
         return new FileOwnership(
             columns: ['logo_path' => ['prefix' => 'departments', 'variants' => true]],
-            cascades: ['members', 'carouselItems', 'posts', 'downloads'],
+            cascades: ['members', 'carouselItems', 'posts', 'downloads', 'pages'],
         );
     }
 
     protected function casts(): array
     {
         return [
+            'landing_page_id' => 'integer',
         ];
     }
 
@@ -52,13 +54,13 @@ class Department extends Model implements OwnsFiles
         return $this->hasMany(Download::class);
     }
 
+    public function pages(): HasMany
+    {
+        return $this->hasMany(Page::class);
+    }
+
     public function directories(): HasMany
     {
         return $this->hasMany(DownloadDirectory::class);
-    }
-
-    public function heroSections(): HasMany
-    {
-        return $this->hasMany(HeroSection::class);
     }
 }

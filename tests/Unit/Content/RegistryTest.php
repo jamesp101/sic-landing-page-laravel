@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Content;
 
+use App\Content\Blocks\DocumentContext;
+use App\Content\Blocks\PageBlock;
 use App\Content\Blocks\PlainText;
 use App\Content\Blocks\Registry;
 use App\Content\Blocks\Renderer;
@@ -40,6 +42,12 @@ final class RegistryTest extends TestCase
         'stats' => [['items' => [['value' => '100+', 'label' => 'Students', 'hint' => 'since 1950']]], ['100+ Students']],
         'video' => [['url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'title' => 'A video', 'caption' => ''], []],
         'event' => [['title' => 'Open day', 'start' => '2026-03-05T09:00', 'end' => '', 'location' => 'Main hall', 'note' => 'Bring ID'], ['Open day', 'Main hall', 'Bring ID']],
+        'banner' => [['eyebrow' => 'Admissions', 'title' => 'Apply now', 'lead' => 'Open all year.', 'departmentIntro' => true], []],
+        'carousel' => [null, []],
+        'post-list' => [['heading' => 'Campus news', 'limit' => 3], []],
+        'download-list' => [['heading' => 'Forms', 'limit' => 12, 'directoryId' => 4], []],
+        'org-chart' => [['heading' => 'Our people', 'source' => 'custom', 'departmentId' => null, 'people' => [['id' => 'a1', 'name' => 'Ana Cruz', 'role' => 'Dean', 'imageUrl' => '', 'parentId' => null]]], []],
+        'department-cards' => [['heading' => 'Our schools', 'departmentIds' => [3, 1]], []],
         'markdown' => [['source' => '**Bold** md text'], ['Bold md text']],
     ];
 
@@ -49,7 +57,7 @@ final class RegistryTest extends TestCase
     }
 
     /** Round trip through JSON, like stored content: lists stay lists, props become objects. */
-    private static function decoded(array $value): mixed
+    private static function decoded(array|object $value): mixed
     {
         return json_decode(json_encode($value), false);
     }
@@ -74,9 +82,15 @@ final class RegistryTest extends TestCase
         return ['type' => 'sic-blocks', 'version' => 1, 'blocks' => $blocks];
     }
 
+    /** A document as stored (`Schema::serialize`, like `JSON.stringify`: empty props are `{}`), decoded as validation reads it. */
+    private static function stored(array $blocks): mixed
+    {
+        return json_decode(Schema::serialize(self::documentOf($blocks)), false);
+    }
+
     private static function isValid(array $blocks): bool
     {
-        return Schema::validateDocument(self::decoded(self::documentOf($blocks)))['ok'];
+        return Schema::validateDocument(self::stored($blocks), DocumentContext::Page)['ok'];
     }
 
     public function test_the_registry_lists_the_fixture_types_in_palette_order(): void
@@ -87,12 +101,45 @@ final class RegistryTest extends TestCase
         $this->assertSame($listed, array_keys(self::FIXTURES));
     }
 
+    public function test_the_registry_lists_the_fixture_page_only_types_in_palette_order(): void
+    {
+        $listed = json_decode((string) file_get_contents(__DIR__.'/fixtures/block-types.json'), true, 512, JSON_THROW_ON_ERROR)['pageOnly'];
+
+        $this->assertSame($listed, Registry::pageOnlyTypes());
+    }
+
+    public function test_the_registry_lists_the_fixture_department_only_types_in_palette_order(): void
+    {
+        $listed = json_decode((string) file_get_contents(__DIR__.'/fixtures/block-types.json'), true, 512, JSON_THROW_ON_ERROR)['departmentOnly'];
+
+        $this->assertSame($listed, Registry::departmentOnlyTypes());
+    }
+
+    public function test_the_registry_lists_the_fixture_server_preview_types_in_palette_order(): void
+    {
+        $listed = json_decode((string) file_get_contents(__DIR__.'/fixtures/block-types.json'), true, 512, JSON_THROW_ON_ERROR)['serverPreview'];
+
+        $this->assertSame($listed, array_values(array_filter(Registry::types(), static fn (string $type): bool => Registry::get($type)->serverPreview())));
+    }
+
+    /** The canvas sends only `serverPreview` Blocks to `pages.preview`, so every Block the page-wide plan reads must be one. */
+    public function test_every_page_block_type_is_server_preview(): void
+    {
+        $pageBlocks = array_values(array_filter(Registry::types(), static fn (string $type): bool => Registry::get($type) instanceof PageBlock));
+
+        $this->assertNotSame([], $pageBlocks);
+        foreach ($pageBlocks as $type) {
+            $this->assertTrue(Registry::get($type)->serverPreview(), $type);
+        }
+    }
+
     #[DataProvider('types')]
     public function test_defaults_fit_the_schema_unchanged(string $type): void
     {
         $kind = Registry::get($type);
         $issues = [];
-        $parsed = Z::parse($kind->schema(), self::decoded($kind->defaults()), [], $issues);
+        // An object, as stored: a type without props has defaults `[]`, which JSON would otherwise write as a list.
+        $parsed = Z::parse($kind->schema(), self::decoded((object) $kind->defaults()), [], $issues);
 
         $this->assertSame([], $issues);
         $this->assertSame($kind->defaults(), $parsed);
@@ -101,7 +148,8 @@ final class RegistryTest extends TestCase
     #[DataProvider('types')]
     public function test_example_props_validate_and_are_kept_as_stored(string $type): void
     {
-        $result = Schema::validateDocument(self::decoded(self::documentOf([self::sample($type)])));
+        // Page context allows every type; post context refuses the Page-only ones.
+        $result = Schema::validateDocument(self::stored([self::sample($type)]), DocumentContext::Page);
 
         $this->assertTrue($result['ok'], json_encode($result));
         $this->assertSame(self::sample($type)['props'], $result['document']['blocks'][0]['props']);
@@ -114,13 +162,14 @@ final class RegistryTest extends TestCase
     }
 
     #[DataProvider('types')]
-    public function test_renders_in_the_editor_and_publicly_unless_it_is_an_empty_container(string $type): void
+    public function test_renders_in_the_editor_and_publicly_unless_it_is_an_empty_container_or_page_only(string $type): void
     {
         $example = self::sample($type);
 
-        $this->assertStringContainsString('data-block-type="'.$type.'"', Renderer::renderBlocks([$example], ['editor' => true]));
-        if (! Registry::get($type)->container()) {
-            $this->assertNotSame('', Renderer::renderBlocks([$example]));
+        $this->assertStringContainsString('data-block-type="'.$type.'"', Renderer::renderBlocks([$example], ['editor' => true, 'context' => DocumentContext::Page]));
+        // Page-only types are data Blocks: without the Page's data they print nothing publicly.
+        if (! Registry::get($type)->container() && ! in_array($type, Registry::pageOnlyTypes(), true)) {
+            $this->assertNotSame('', Renderer::renderBlocks([$example], ['context' => DocumentContext::Page]));
         }
     }
 
@@ -130,7 +179,7 @@ final class RegistryTest extends TestCase
         [$block, $replaced] = $this->hostile($type);
 
         foreach ([false, true] as $editor) {
-            $html = Renderer::renderBlocks([$block], ['editor' => $editor]);
+            $html = Renderer::renderBlocks([$block], ['editor' => $editor, 'context' => DocumentContext::Page]);
             $this->assertStringNotContainsString('<script', $html);
             $this->assertStringNotContainsString('<img src=x', $html);
             $this->assertStringNotContainsString('"<', $html);
@@ -159,6 +208,14 @@ final class RegistryTest extends TestCase
         $json = json_encode(['type' => 'sic-blocks', 'version' => 1, 'blocks' => [['id' => 'a', 'type' => 'nope', 'props' => (object) []]]]);
 
         $this->assertSame('', PlainText::blocksToPlainText($json));
+    }
+
+    public function test_a_type_without_props_is_stored_with_object_props_and_reads_back(): void
+    {
+        $json = Schema::serialize(self::documentOf([self::sample('carousel')]));
+
+        $this->assertStringContainsString('"type":"carousel","props":{}', $json);
+        $this->assertTrue(Schema::parseBlockDocument($json, DocumentContext::Page)['ok']);
     }
 
     public function test_plain_text_tolerates_any_stored_shape(): void

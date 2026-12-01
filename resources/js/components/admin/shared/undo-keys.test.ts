@@ -3,7 +3,13 @@ import type { KeyEventLike } from './keymap-core';
 import { undoRedoOf } from './undo-keys';
 import { SHORTCUTS } from '../editor/keymap';
 import { DESIGNER_SHORTCUTS } from '../carousels/designer-keymap';
-import { REDO_CHORDS, UNDO_CHORDS } from './undo-keys';
+import {
+    NESTED_EDITOR_SELECTOR,
+    REDO_CHORDS,
+    SLIDE_DESIGNER_SELECTOR,
+    SLIDES_OVERLAY_SELECTOR,
+    UNDO_CHORDS,
+} from './undo-keys';
 
 const press = (key: string, mods: Partial<Omit<KeyEventLike, 'key'>> = {}): KeyEventLike => ({
     key,
@@ -29,6 +35,17 @@ describe('undoRedoOf', () => {
         ['x', { ctrlKey: true }, null],
     ] as const)('%s with %o is %s', (key, mods, expected) => {
         expect(undoRedoOf(press(key, mods))).toBe(expected);
+    });
+});
+
+describe('nested editor selectors', () => {
+    it('still match both editors, the Slide designer through its own selector', () => {
+        expect(NESTED_EDITOR_SELECTOR.split(',').map((part) => part.trim())).toEqual([
+            '[data-block-editor]',
+            SLIDE_DESIGNER_SELECTOR,
+        ]);
+        expect(SLIDE_DESIGNER_SELECTOR).toBe('[data-slide-designer]');
+        expect(SLIDES_OVERLAY_SELECTOR).toBe('[data-slides-overlay]');
     });
 });
 

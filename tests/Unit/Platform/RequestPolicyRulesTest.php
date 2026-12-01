@@ -75,6 +75,33 @@ class RequestPolicyRulesTest extends TestCase
         $this->assertArrayNotHasKey('Strict-Transport-Security', $this->headersFor('/'));
     }
 
+    public function test_only_the_live_page_view_may_be_framed_by_this_site_for_a_signed_in_person(): void
+    {
+        $framed = $this->headersFor('/admin/pages/live-preview', ['method' => 'POST', 'signedIn' => true]);
+        $this->assertSame('SAMEORIGIN', $framed['X-Frame-Options']);
+        $this->assertSame("frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'", $framed['Content-Security-Policy']);
+
+        // The page policy of HTML is narrowed the same way: its other directives stay.
+        $html = Rules::responseHeaders([
+            'method' => 'POST', 'url' => 'http://localhost/admin/pages/live-preview', 'signedIn' => true, 'siteIsHttps' => false,
+            'hasCacheControl' => false, 'hasContentSecurityPolicy' => false, 'contentSecurityPolicy' => Rules::htmlContentSecurityPolicy('n'),
+        ]);
+        $this->assertStringStartsWith("frame-ancestors 'self'; ", $html['Content-Security-Policy']);
+        $this->assertStringContainsString("'nonce-n'", $html['Content-Security-Policy']);
+
+        // Signed out, or any other route (the saved-page preview included), may not be framed at all.
+        foreach ([
+            ['/admin/pages/live-preview', ['method' => 'POST']],
+            ['/admin/pages/3/preview', ['signedIn' => true]],
+            ['/admin/pages/live-preview/x', ['method' => 'POST', 'signedIn' => true]],
+            ['/', ['signedIn' => true]],
+        ] as [$path, $opts]) {
+            $headers = $this->headersFor($path, $opts);
+            $this->assertSame('DENY', $headers['X-Frame-Options'], $path);
+            $this->assertStringStartsWith("frame-ancestors 'none'", $headers['Content-Security-Policy'], $path);
+        }
+    }
+
     public function test_a_page_policy_replaces_the_base_csp(): void
     {
         $headers = Rules::responseHeaders([
@@ -116,6 +143,16 @@ class RequestPolicyRulesTest extends TestCase
         $this->assertNull(Rules::loginRedirect('/admin', true));
     }
 
+    public function test_is_sessionless_is_true_for_the_telemetry_endpoint_only(): void
+    {
+        $this->assertTrue(Rules::isSessionless('/api/telemetry'));
+        foreach (['/api/telemetry/x', '/api/telemetryx', '/api/admin/uploads', '/', '/admin', '/_actions/auth.login'] as $path) {
+            $this->assertFalse(Rules::isSessionless($path), $path);
+        }
+        // Still a private route: no-store, noindex.
+        $this->assertTrue(Rules::isPrivatePath('/api/telemetry'));
+    }
+
     public function test_is_scoped_path_is_true_for_dashboard_admin_and_settings_only(): void
     {
         foreach (['/admin', '/admin/posts', '/dashboard', '/dashboard/x', '/settings/profile'] as $path) {
@@ -128,7 +165,7 @@ class RequestPolicyRulesTest extends TestCase
 
     public function test_rejects_signed_out_rpc_calls_to_every_action_but_the_public_ones(): void
     {
-        $public = ['contact.send', 'auth.login', 'auth.forgotPassword', 'auth.resetPassword'];
+        $public = ['auth.login', 'auth.forgotPassword', 'auth.resetPassword'];
         $rejects = fn (string $method, string $path, bool $signedIn = false) => Rules::rejectsAnonymousAction($method, 'http://localhost'.$path, $signedIn, fn (string $name): bool => in_array($name, $public, true));
 
         $this->assertTrue($rejects('POST', '/_actions/posts.create'));
@@ -136,14 +173,13 @@ class RequestPolicyRulesTest extends TestCase
         $this->assertTrue($rejects('GET', '/_actions/users.list'));
         $this->assertTrue($rejects('POST', '/_actions/'));
         $this->assertTrue($rejects('POST', '/_actions'));
-        $this->assertFalse($rejects('POST', '/_actions/contact.send'));
-        $this->assertFalse($rejects('POST', '/_actions/contact.send/'));
         $this->assertFalse($rejects('POST', '/_actions/auth.login'));
+        $this->assertFalse($rejects('POST', '/_actions/auth.login/'));
         $this->assertFalse($rejects('POST', '/_actions/auth.forgotPassword'));
         $this->assertFalse($rejects('POST', '/_actions/auth.resetPassword'));
         $this->assertTrue($rejects('POST', '/_actions/auth.logout'));
-        $this->assertTrue($rejects('POST', '/_actions/contact.sendAll'));
-        $this->assertTrue($rejects('POST', '/_actions/contact.send/../posts.create'));
+        $this->assertTrue($rejects('POST', '/_actions/auth.loginAll'));
+        $this->assertTrue($rejects('POST', '/_actions/auth.login/../posts.create'));
         $this->assertFalse($rejects('POST', '/contact'));
     }
 

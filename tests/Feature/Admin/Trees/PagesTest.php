@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Admin\Trees;
 
-use App\Models\CarouselItem;
 use App\Models\Department;
 use App\Models\Member;
 use App\Models\NavigationLink;
@@ -13,7 +12,7 @@ use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 use Tests\Unit\Carousel\StoresFiles;
 
-/** The carousel designer, navigation links and org chart pages: access, scope and the island props. */
+/** The navigation links and org chart pages: access, scope and the island props. */
 class PagesTest extends TestCase
 {
     use RefreshDatabase;
@@ -43,65 +42,16 @@ class PagesTest extends TestCase
 
     public function test_guests_are_sent_to_login(): void
     {
-        foreach (['/admin/carousels', '/admin/navlinks', '/admin/departments/10/members'] as $url) {
+        foreach (['/admin/navlinks', '/admin/departments/10/members'] as $url) {
             $this->get($url)->assertRedirect();
         }
     }
 
-    // ---- carousels ---------------------------------------------------------------------------------------------
-
-    private function slides(): array
+    public function test_the_standalone_carousel_screen_is_gone(): void
     {
-        $slide = fn (int $order, ?int $department, array $over = []) => CarouselItem::query()->forceCreate([
-            'image_path' => "carousels/s{$order}.webp", 'order' => $order, 'department_id' => $department, 'show_on_main' => true, ...$over,
-        ])->id;
-
-        return [$slide(1, null, ['title' => 'Welcome']), $slide(2, 10), $slide(3, 11)];
-    }
-
-    public function test_the_designer_follows_the_admin_scope(): void
-    {
-        [$main, $cit, $cba] = $this->slides();
-        $this->actingAs($this->admin);
-
-        $all = $this->props($this->get('/admin/carousels')->assertOk(), 'admin/carousels/CarouselDesigner');
-        $this->assertSame([$main, $cit, $cba], array_column($all['slides'], 'id'));
-        $this->assertEquals(['initialId' => $main, 'scopeName' => 'All departments'], array_intersect_key($all, array_flip(['initialId', 'scopeName'])));
-        $this->assertSame([11, 10], array_column($all['departmentField']['options'], 'id'));
-        $this->assertSame([null, false, true], [$all['departmentField']['value'], $all['departmentField']['locked'], $all['departmentField']['allowMain']]);
-        $this->assertSame('Welcome', $all['slides'][0]['title']);
-        $this->assertSame('legacy-title', $all['slides'][0]['layers'][0]['id']);
-
-        $cbaScope = $this->props($this->withHeader('Cookie', 'admin_scope=11')->get('/admin/carousels')->assertOk(), 'admin/carousels/CarouselDesigner');
-        $this->assertSame([$cba], array_column($cbaScope['slides'], 'id'));
-        $this->assertSame(['College of Business', 11], [$cbaScope['scopeName'], $cbaScope['departmentField']['value']]);
-
-        $mainScope = $this->props($this->withHeader('Cookie', 'admin_scope=main')->get('/admin/carousels')->assertOk(), 'admin/carousels/CarouselDesigner');
-        $this->assertSame([$main], array_column($mainScope['slides'], 'id'));
-        $this->assertSame('Main page', $mainScope['scopeName']);
-    }
-
-    public function test_the_slide_query_parameter_picks_the_open_slide_when_it_exists(): void
-    {
-        [$main, $cit] = $this->slides();
-        $this->actingAs($this->admin);
-        $this->assertSame($cit, $this->props($this->get("/admin/carousels?slide={$cit}")->assertOk(), 'admin/carousels/CarouselDesigner')['initialId']);
-        $this->assertSame($main, $this->props($this->get('/admin/carousels?slide=9999')->assertOk(), 'admin/carousels/CarouselDesigner')['initialId']);
-    }
-
-    public function test_a_department_user_designs_only_their_own_slides(): void
-    {
-        [, $cit] = $this->slides();
-        $props = $this->props($this->actingAs($this->cit)->get('/admin/carousels')->assertOk(), 'admin/carousels/CarouselDesigner');
-        $this->assertSame([$cit], array_column($props['slides'], 'id'));
-        $this->assertSame([true, 10, null], [$props['departmentField']['locked'], $props['departmentField']['value'], $props['scopeName']]);
-        $this->assertSame([10], array_column($props['departmentField']['options'], 'id'));
-    }
-
-    public function test_the_designer_opens_without_slides(): void
-    {
-        $props = $this->props($this->actingAs($this->admin)->get('/admin/carousels')->assertOk(), 'admin/carousels/CarouselDesigner');
-        $this->assertSame([[], null], [$props['slides'], $props['initialId']]);
+        // Slides are edited in a Page's carousel section (the page editor); the old screen has no route or redirect.
+        $this->actingAs($this->admin)->get('/admin/carousels')->assertNotFound();
+        $this->actingAs($this->cit)->get('/admin/carousels')->assertNotFound();
     }
 
     // ---- navigation links --------------------------------------------------------------------------------------
@@ -128,7 +78,7 @@ class PagesTest extends TestCase
         $this->assertSame([['name' => 'College of Business', 'slug' => 'cba'], ['name' => 'College of IT', 'slug' => 'cit']], $props['departments']);
 
         $suggestions = array_map(fn (array $s) => "{$s['group']}:{$s['url']}", $props['suggestions']);
-        foreach (['Pages:/', 'Pages:/contact', 'Pages:#departments', 'Departments:/departments/cit', 'Posts:/posts/hello', 'Posts:/posts/newer'] as $expected) {
+        foreach (['Pages:/', 'Pages:#departments', 'Departments:/departments/cit', 'Posts:/posts/hello', 'Posts:/posts/newer'] as $expected) {
             $this->assertContains($expected, $suggestions);
         }
         foreach (['/posts', '/departments/cit', '/departments/cba', '/posts/hello'] as $path) {

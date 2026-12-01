@@ -40,4 +40,7 @@ final class Limits
     public const MARKDOWN = 100_000;
 
     public const ALBUM_IMAGES = 48;
+
+    /** The largest row id a Block may store (a signed 32-bit key). */
+    public const ID = 2_147_483_647;
 }

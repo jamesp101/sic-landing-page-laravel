@@ -15,8 +15,48 @@ The college-wide content that belongs to no Department: the home page and everyt
 _Avoid_: landing page, global, root
 
 **Department page**:
-The public page of one Department, with its Slides, Hero sections, Posts and Org chart.
+The public page at a Department's own address. It shows the Department's landing page, or a default layout while none is assigned.
 _Avoid_: department site, microsite
+
+**Page**:
+A public page whose content is one Block document, which may hold Data Blocks. It belongs to the Main site or to one Department, has its own address, and is a Draft or Published.
+_Avoid_: static page, page builder page
+
+**Home page**:
+The Main site Page shown at the site's own address. One Page holds this role at a time; without one, the site shows a default layout until the next deploy creates one.
+_Avoid_: landing page, front page, index
+
+**Department landing page**:
+The Page of a Department shown at the Department's own address. One Page per Department holds this role at a time.
+_Avoid_: department home, department hero, landing page (on its own: say which Department's)
+
+**Root page**:
+The Home page or a Department landing page: the Page a scope always keeps. It stays Published and in its scope and cannot be deleted; another Page of the same scope can take its role over, and the old one becomes an ordinary Page.
+_Avoid_: index page, main page, system page
+
+**Page view**:
+One load of a public page by an anonymous visitor, recorded for the Analytics screen. Signed-in staff and browsers asking not to be tracked are not counted.
+_Avoid_: hit, impression
+
+**Visitor**:
+One browser, known by a random ID it keeps (not a cookie, not a person). A returning visitor is one whose ID existed before their current Session began.
+_Avoid_: user (a User signs in to the admin)
+
+**Session**:
+A visitor's run of page views with no gap longer than 30 minutes.
+_Avoid_: visit (on its own), sign-in session
+
+**Bounce**:
+A Session with a single page view. The bounce rate is bounces divided by Sessions.
+_Avoid_: exit
+
+**Draft**:
+A Page that only its editors can see, in the admin preview. Its public address answers "not found" and Navigation links to it are hidden until it is Published.
+_Avoid_: hidden page, unpublished page (a Hidden post is a different rule)
+
+**Page editor**:
+The admin screen that edits one Page: its details and its one Block document.
+_Avoid_: page builder, site builder
 
 ### People
 
@@ -41,7 +81,7 @@ A person shown in a Department's Org chart. A Member is not a User and cannot si
 _Avoid_: staff, employee, person
 
 **Org chart**:
-The reporting hierarchy of the Members of one Department.
+The reporting hierarchy of the Members of one Department. The Org chart Block shows the Org chart of its Page's own Department, of a chosen Department, or a custom chart: People typed into the Block, who are not Members.
 _Avoid_: member tree, organisation tree, staff list
 
 **Manager**:
@@ -83,7 +123,7 @@ A smaller WebP copy of an uploaded image, stored next to the original: 640 px fo
 _Avoid_: thumbnail, resized image
 
 **Rich content**:
-Formatted body text for a Post, a Hero section or the Welcome hero. It is either a Block document or Legacy Markdown.
+Formatted body text for a Post or a Page. It is either a Block document or Legacy Markdown.
 _Avoid_: body, HTML, markup
 
 **Block document**:
@@ -92,11 +132,15 @@ _Avoid_: JSON content, page builder content
 
 **Block**:
 One typed piece of a Block document, such as a heading, a paragraph or an image.
-_Avoid_: element, widget, section
+_Avoid_: element, widget, section (the page parts before Pages held one document), hero section, panel
 
 **Block type**:
 The kind of a Block (heading, image, album, video…). Everything about one Block type is defined in one place.
 _Avoid_: widget type, element kind
+
+**Data Block**:
+A Block of a Page's document that prints site data the Page does not store: a Banner, Carousel, Post list, Download list, Org chart or Department cards. Only a Page may hold one.
+_Avoid_: section, widget
 
 **Editing session**:
 One editor's working state on a Block document: its Blocks, undo history, selection and the content to save.
@@ -110,20 +154,8 @@ _Avoid_: old content, plain content
 A short plain-text summary of a Post, taken from its stored plain text (the `searchText` kept in step with its Rich content), never from parsing the content, except for a Post with no stored plain text yet.
 _Avoid_: preview, snippet, teaser
 
-**Welcome hero**:
-The introductory Rich content at the top of the Main site's home page.
-_Avoid_: landing settings, welcome text
-
-**Department hero**:
-The introductory content at the top of a Department page.
-_Avoid_: department intro, hero content
-
-**Hero section**:
-An ordered panel of Rich content shown on the Main site or on one Department page. Each Hero section can be switched off without being deleted.
-_Avoid_: banner, block, section
-
 **Carousel**:
-The rotating sequence of Slides at the top of the Main site or of a Department page.
+The rotating sequence of Slides at the top of the Main site or of a Department page. Its Slides are edited in the Carousel Block of a Page, in the page editor: the Main site's on a Main site Page, a Department's on that Department's Page.
 _Avoid_: slider, gallery
 
 **Slide**:
@@ -158,6 +190,14 @@ _Avoid_: menu item, nav item
 The header menu of Home, Departments, News & Events, Downloads and Contact. Visitors see it while no Navigation links are stored, and a Superadmin can then create it as Navigation links, all at once or not at all.
 _Avoid_: fallback menu, standard nav
 
+**Footer**:
+The band at the bottom of every public page: the tagline, the contact details (address, email, phone, social links), the Departments column, the Quick links and the copyright line. A Superadmin edits it on the Footer screen; the same contact details appear on the contact page and in search results.
+_Avoid_: site footer settings, bottom bar, contact settings
+
+**Quick links**:
+The Footer's column of links, at most 12. A Quick link that targets a Page follows the Page's address and is hidden while the Page is a Draft or after it is deleted.
+_Avoid_: footer links, footer menu, Navigation links (those are the header menu)
+
 ### Downloads
 
 **Download**:
@@ -187,5 +227,5 @@ The slice of content a User is working on in the admin: All, Main, or one Depart
 _Avoid_: filter, context, workspace
 
 **Main scope**:
-The Admin scope that covers only Main site content. A Slide that is merely also shown on the Main site, but belongs to a Department, is outside Main scope.
+The Admin scope that covers only Main site content.
 _Avoid_: global scope, no department

@@ -2,24 +2,30 @@
 
 namespace Tests\Feature\Admin\Core;
 
+use App\Actions\ActionRegistry;
 use App\Models\Department;
 use App\Models\Download;
 use App\Models\DownloadDirectory;
-use App\Models\HeroSection;
+use App\Models\Page;
 use App\Models\Post;
 use App\Models\User;
+use App\Pages\PageRoles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage as Disks;
 use Illuminate\Testing\TestResponse;
+use RuntimeException;
 use Tests\TestCase;
+use Tests\Unit\Storage\UsesUploadsDisk;
 
 /**
- * Authorization of the posts, heroSections, settings, departments, downloads and directories actions seen
+ * Authorization of the posts, departments, downloads and directories actions seen
  * from outside (`POST /_actions/<name>`): a rejected call must leave the target row as it was.
  */
 class ActionsAuthorizationTest extends TestCase
 {
     use RefreshDatabase;
+    use UsesUploadsDisk;
 
     private User $admin;
 
@@ -28,8 +34,6 @@ class ActionsAuthorizationTest extends TestCase
     private int $cbaPost;
 
     private int $mainPost;
-
-    private int $cbaHero;
 
     private int $cbaDownload;
 
@@ -49,7 +53,6 @@ class ActionsAuthorizationTest extends TestCase
         ])->id;
         $this->cbaPost = $post('cba-post', 11);
         $this->mainPost = $post('main-post', null);
-        $this->cbaHero = HeroSection::query()->forceCreate(['title' => 'CBA hero', 'content' => 'Body', 'department_id' => 11])->id;
         $this->cbaDownload = Download::query()->forceCreate([
             'file_name' => 'CBA file', 'file_path' => 'downloads/cba.pdf', 'file_size' => 1, 'department_id' => 11, 'user_id' => $this->admin->id,
         ])->id;
@@ -63,7 +66,7 @@ class ActionsAuthorizationTest extends TestCase
 
     public function test_signed_out_calls_are_unauthorized(): void
     {
-        foreach (['posts.create', 'posts.update', 'posts.delete', 'heroSections.update', 'settings.updateLanding', 'departments.create', 'downloads.delete', 'directories.create'] as $name) {
+        foreach (['posts.create', 'posts.update', 'posts.delete', 'departments.create', 'downloads.delete', 'directories.create'] as $name) {
             $this->action(null, $name)->assertStatus(401)->assertJsonPath('error.code', 'UNAUTHORIZED');
         }
     }
@@ -81,11 +84,8 @@ class ActionsAuthorizationTest extends TestCase
 
     public function test_a_department_user_cannot_change_other_rows(): void
     {
-        $this->action($this->cit, 'heroSections.update', ['id' => $this->cbaHero, 'title' => 'Hijack', 'content' => 'x', 'order' => 99, 'isActive' => false])->assertStatus(403);
-        $this->action($this->cit, 'heroSections.delete', ['id' => $this->cbaHero])->assertStatus(403);
         $this->action($this->cit, 'downloads.delete', ['id' => $this->cbaDownload])->assertStatus(403);
         $this->action($this->cit, 'directories.delete', ['id' => $this->cbaFolder])->assertStatus(403);
-        $this->assertSame('CBA hero', HeroSection::query()->find($this->cbaHero)->title);
         $this->assertTrue(Download::query()->whereKey($this->cbaDownload)->exists());
         $this->assertTrue(DownloadDirectory::query()->whereKey($this->cbaFolder)->exists());
     }
@@ -98,7 +98,6 @@ class ActionsAuthorizationTest extends TestCase
 
     public function test_superadmin_only_actions_are_forbidden_for_department_users(): void
     {
-        $this->action($this->cit, 'settings.updateLanding', ['welcomeHeroContent' => 'Hijack'])->assertStatus(403);
         $this->action($this->cit, 'departments.create', ['name' => 'Hijack'])->assertStatus(403);
         $this->action($this->cit, 'departments.delete', ['id' => 11])->assertStatus(403);
         $this->assertTrue(Department::query()->whereKey(11)->exists());
@@ -123,9 +122,6 @@ class ActionsAuthorizationTest extends TestCase
         $this->action($this->cit, 'directories.create', ['name' => 'Forced folder', 'departmentId' => 11])->assertOk();
         $this->assertSame(10, DownloadDirectory::query()->where('name', 'Forced folder')->value('department_id'));
 
-        $this->action($this->cit, 'heroSections.create', ['title' => 'Forced hero', 'content' => 'Body', 'order' => 1, 'isActive' => true, 'departmentId' => 11])->assertOk();
-        $this->assertSame(10, HeroSection::query()->where('title', 'Forced hero')->value('department_id'));
-
         $this->actingAs($this->cit)->post('/_actions/posts.create', [
             'title' => 'Forced post', 'content' => 'Body', 'type' => 'article', 'isFeatured' => 'false', 'hideAuthor' => 'false', 'departmentId' => '11',
         ], ['Accept' => 'application/json'])->assertOk();
@@ -147,8 +143,6 @@ class ActionsAuthorizationTest extends TestCase
         $this->action($this->admin, 'directories.create', ['name' => ''])
             ->assertStatus(400)->assertJsonPath('error.type', 'ActionInputError')
             ->assertJsonPath('error.fields.name.0', 'The folder name is required.');
-        $this->action($this->admin, 'heroSections.create', ['content' => 'Body', 'order' => 1.5, 'isActive' => true])
-            ->assertStatus(400)->assertJsonPath('error.fields.order.0', 'The order must be a whole number.');
         $this->action($this->admin, 'posts.create', ['title' => '', 'content' => 'Body', 'type' => 'nope', 'isFeatured' => false, 'hideAuthor' => false, 'isHidden' => false])
             ->assertStatus(400)
             ->assertJsonPath('error.fields.title.0', 'The title is required.')
@@ -176,10 +170,6 @@ class ActionsAuthorizationTest extends TestCase
     {
         $this->action($this->admin, 'posts.delete', ['id' => $this->cbaPost])->assertOk()->assertJsonPath('data.id', $this->cbaPost);
         $this->assertFalse(Post::query()->whereKey($this->cbaPost)->exists());
-        $this->action($this->admin, 'heroSections.update', ['id' => $this->cbaHero, 'title' => 'Renamed', 'content' => 'Body', 'order' => 3, 'isActive' => true, 'departmentId' => null])->assertOk();
-        $hero = HeroSection::query()->find($this->cbaHero);
-        $this->assertSame(['Renamed', null, 3], [$hero->title, $hero->department_id, $hero->order]);
-        $this->action($this->admin, 'settings.updateLanding', ['welcomeHeroContent' => 'Welcome'])->assertOk()->assertJsonPath('data.saved', true);
     }
 
     public function test_a_post_stores_its_highlight_image_and_replaces_it(): void
@@ -202,13 +192,21 @@ class ActionsAuthorizationTest extends TestCase
         ], ['Accept' => 'application/json'])->assertStatus(400)->assertJsonStructure(['error' => ['fields' => ['highlightImage']]]);
     }
 
-    public function test_an_emptied_department_description_and_hero_content_are_stored_as_empty_strings(): void
+    public function test_an_emptied_department_description_is_stored_as_an_empty_string(): void
     {
-        Department::query()->whereKey(10)->update(['description' => 'Old', 'hero_content' => 'Old hero']);
-        $this->actingAs($this->admin)->post('/_actions/departments.update', ['id' => '10', 'name' => 'CIT', 'description' => '', 'heroContent' => ''], ['Accept' => 'application/json'])->assertOk();
+        Department::query()->whereKey(10)->update(['description' => 'Old', 'hero_content' => 'Left alone']);
+        $this->actingAs($this->admin)->post('/_actions/departments.update', ['id' => '10', 'name' => 'CIT', 'description' => '', 'heroContent' => 'ignored'], ['Accept' => 'application/json'])->assertOk();
         $department = Department::query()->find(10);
         $this->assertSame('', $department->description);
-        $this->assertSame('', $department->hero_content);
+        // The retired field is not an input any more: whatever is sent, the column keeps its value.
+        $this->assertSame('Left alone', $department->hero_content);
+    }
+
+    public function test_the_retired_hero_and_landing_actions_no_longer_exist(): void
+    {
+        foreach (['heroSections.create', 'heroSections.update', 'heroSections.delete', 'settings.updateLanding'] as $name) {
+            $this->assertArrayNotHasKey($name, ActionRegistry::all());
+        }
     }
 
     public function test_a_slug_of_zero_is_kept_like_in_js(): void
@@ -217,6 +215,35 @@ class ActionsAuthorizationTest extends TestCase
         $this->assertTrue(Post::query()->where('slug', '0')->exists());
         $this->action($this->admin, 'departments.create', ['name' => '0'])->assertOk();
         $this->assertTrue(Department::query()->where('slug', '0')->exists());
+    }
+
+    public function test_a_created_department_gets_a_published_landing_page(): void
+    {
+        $id = $this->action($this->admin, 'departments.create', ['name' => 'Nursing', 'description' => 'Care.'])->assertOk()->json('data.id');
+
+        $department = Department::query()->findOrFail($id);
+        $landing = Page::query()->findOrFail($department->landing_page_id);
+        $this->assertSame(['Nursing', 'home', Page::PUBLISHED, $department->id], [$landing->title, $landing->slug, $landing->status, $landing->department_id]);
+        $this->assertSame(['carousel', 'banner', 'org-chart', 'post-list'], array_column(json_decode((string) $landing->content, true)['blocks'], 'type'));
+        $this->assertSame(0, $landing->sections()->count());
+        $this->assertSame(PageRoles::LANDING, PageRoles::roleOf($landing));
+        $this->get('/departments/nursing')->assertOk()->assertSee('Care.');
+    }
+
+    public function test_a_failed_landing_page_write_leaves_no_department_and_no_logo(): void
+    {
+        $this->useLocalUploads();
+        Page::creating(fn () => throw new RuntimeException('forced landing failure'));
+        $departments = Department::query()->count();
+
+        $this->actingAs($this->admin)->post('/_actions/departments.create', [
+            'name' => 'Nursing',
+            'logo' => UploadedFile::fake()->image('logo.png', 40, 30),
+        ], ['Accept' => 'application/json'])->assertStatus(500);
+
+        $this->assertSame($departments, Department::query()->count());
+        $this->assertFalse(Department::query()->where('name', 'Nursing')->exists());
+        $this->assertSame([], Disks::disk('uploads')->allFiles());
     }
 
     public function test_malformed_values_fail_with_zod_wording(): void

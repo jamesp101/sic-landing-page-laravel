@@ -4,7 +4,7 @@
 @php
     $label = match ($kind) {
         'post' => "Delete post {$name}",
-        'heroSection' => "Delete hero section {$name}",
+        'page' => "Delete page {$name}",
         default => "Delete {$name}", // department, user
     };
 @endphp

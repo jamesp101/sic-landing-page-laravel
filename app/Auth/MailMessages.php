@@ -37,20 +37,4 @@ final class MailMessages
             'text' => "The email address of your San Isidro College account was changed to {$newEmail}.\n\nIf you did not make this change, contact the site administrator immediately.",
         ];
     }
-
-    /**
-     * A contact-form submission, forwarded to the college. `name` and `subject` are already single-line.
-     *
-     * @param  array{name: string, email: string, subject: string, message: string}  $form
-     */
-    public static function contactMessage(string $to, array $form): array
-    {
-        return [
-            'to' => $to,
-            // Quotes and angle brackets cannot break out of the display name.
-            'replyTo' => preg_replace('/[<>"]/', '', $form['name'])." <{$form['email']}>",
-            'subject' => "[Website contact] {$form['subject']}",
-            'text' => "From: {$form['name']} <{$form['email']}>\nSubject: {$form['subject']}\n\n{$form['message']}\n",
-        ];
-    }
 }

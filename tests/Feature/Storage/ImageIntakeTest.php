@@ -46,12 +46,27 @@ class ImageIntakeTest extends TestCase
         $this->assertSame([40, 30, IMAGETYPE_WEBP], $this->sizeOf(Storage::read($key)->contents()));
     }
 
-    public function test_it_stores_a_png_layer_image_as_webp_under_carousels(): void
+    public function test_a_content_image_is_stored_with_its_640_and_960_px_variants_made_from_the_converted_webp(): void
     {
-        ['key' => $key, 'url' => $url] = ImageIntake::acceptImage($this->newUser(), 'layer', $this->upload($this->imageBytes(), 'layer.png', 'image/png'));
+        ['key' => $key] = ImageIntake::acceptImage($this->newUser(), 'content', $this->upload($this->imageBytes(1200, 600), 'photo.png', 'image/png'));
+        $base = substr($key, 0, -strlen('.webp'));
+        $this->assertSame(["{$base}.w640.webp", "{$base}.w960.webp", $key], $this->storedKeys());
+        $this->assertSame([640, 320, IMAGETYPE_WEBP], $this->sizeOf(Storage::read("{$base}.w640.webp")->contents()));
+        $this->assertSame([960, 480, IMAGETYPE_WEBP], $this->sizeOf(Storage::read("{$base}.w960.webp")->contents()));
+    }
+
+    public function test_it_stores_a_png_layer_image_as_webp_under_carousels_without_variants(): void
+    {
+        ['key' => $key, 'url' => $url] = ImageIntake::acceptImage($this->newUser(), 'layer', $this->upload($this->imageBytes(1200, 600), 'layer.png', 'image/png'));
         $this->assertMatchesRegularExpression('#^carousels/.+\.webp$#', $key);
         $this->assertSame("/storage/{$key}", $url);
         $this->assertSame(IMAGETYPE_WEBP, $this->sizeOf(Storage::read($key)->contents())[2]);
+        $this->assertSame([$key], $this->storedKeys());
+    }
+
+    public function test_only_the_content_kind_writes_variants(): void
+    {
+        $this->assertSame(['content' => true, 'layer' => false], array_map(fn (array $intake) => $intake['variants'], ImageIntake::IMAGE_INTAKES));
     }
 
     public function test_it_rejects_an_svg_declared_as_png_and_stores_nothing(): void

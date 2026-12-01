@@ -1,0 +1,4 @@
+{
+    "html": "<p data-x>X</p>",
+    "expected": "<section data-content-section class=\"border-b border-border bg-surface py-16 md:py-24\"><div class=\"page-frame\"><div class=\"text-base leading-relaxed text-foreground\"><p data-x>X</p></div></div></section>"
+}

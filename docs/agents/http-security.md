@@ -10,9 +10,13 @@
 - Private routes (protected ones, `/api/`, `/_actions`, `/login`, `/forgot-password`, `/reset-password`, `/csrf-token`) are `noindex, nofollow` and `no-store`.
 - Errors thrown by middleware outside the policy (CSRF 419, throttling) are answered without the policy headers.
 
+## Sessionless route
+
+`POST /api/telemetry` (`routes/telemetry.php`, registered in `bootstrap/app.php` without `StartSession`, `ShareErrorsFromSession`, `PreventRequestForgery` and `AddQueuedCookiesToResponse`) is listed in `RequestPolicyRules::SESSIONLESS`. The policy never reads its User (the request counts as signed out, so the anonymous body limit applies), never sets or clears `sic_staff`, and strips every cookie from its response. Cached public pages carry no CSRF token, so the tracker could not send one; the endpoint stores nothing a forged request could abuse beyond a page view, and it is rate-limited per IP (`RateLimit::RATE_LIMITS['telemetry']`).
+
 ## CSP
 
-Every response carries `BASE_CSP_DIRECTIVES` (frame-ancestors, object-src, base-uri, form-action). HTML adds `script-src 'self' 'nonce-…'` plus the hash of Svelte's `this.__e=event` img handler under `'unsafe-hashes'`, and `style-src 'self' 'unsafe-inline'`. The middleware calls `Vite::useCspNonce()` before the view renders: `@vite` tags and the inline theme script carry `nonce="{{ Vite::cspNonce() }}"`. Any other inline script or `on*=` attribute is blocked. In local development the Vite dev server origin is added to `script-src` and `style-src` (there is no `connect-src`, so its websocket is not restricted). `/storage/` sets its own policy.
+Every response carries `BASE_CSP_DIRECTIVES` (frame-ancestors, object-src, base-uri, form-action). No response may be framed (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), except the routes in `SELF_FRAMED` for a signed-in person, which this site alone may frame (`'self'`, `SAMEORIGIN`): only `POST /admin/pages/live-preview`, the page editor's "View page" frame. HTML adds `script-src 'self' 'nonce-…'` plus the hash of Svelte's `this.__e=event` img handler under `'unsafe-hashes'`, and `style-src 'self' 'unsafe-inline'`. The middleware calls `Vite::useCspNonce()` before the view renders: `@vite` tags and the inline theme script carry `nonce="{{ Vite::cspNonce() }}"`. Any other inline script or `on*=` attribute is blocked. In local development the Vite dev server origin is added to `script-src` and `style-src` (there is no `connect-src`, so its websocket is not restricted). `/storage/` sets its own policy.
 
 ## Caching and cookies
 

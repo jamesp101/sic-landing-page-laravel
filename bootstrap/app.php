@@ -5,13 +5,17 @@ use App\Support\ActionErrorResponse;
 use App\Support\RequestError;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Middleware\ValidatePostSize;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,10 +23,16 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function (): void {
-            // Everything runs in the `web` group (session auth, CSRF): there is no stateless API.
+            // Everything runs in the `web` group (session auth, CSRF), except the telemetry endpoint below.
+            // `pages` stays last: a Page answers only where no other route does (routes/pages.php).
             foreach (['auth', 'admin', 'actions', 'storage'] as $file) {
                 Route::middleware('web')->group(__DIR__."/../routes/{$file}.php");
             }
+            // Sessionless: no session, no CSRF, no cookies (RequestPolicyRules::isSessionless); RequestPolicy still runs.
+            Route::middleware('web')
+                ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, AddQueuedCookiesToResponse::class])
+                ->group(__DIR__.'/../routes/telemetry.php');
+            Route::middleware('web')->group(__DIR__.'/../routes/pages.php');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
@@ -39,7 +49,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Taken as typed: passwords, and Rich content (Legacy Markdown keeps leading indentation and trailing newlines).
         $middleware->trimStrings(except: [
             'password', 'currentPassword', 'passwordConfirmation', 'password_confirmation', 'current_password',
-            'content', 'heroContent', 'welcomeHeroContent', 'overlay',
+            // `sections.*.content`: the Rich content of a Page's sections (`sections.0.content` in a JSON body).
+            'content', 'overlay', 'sections.*.content',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

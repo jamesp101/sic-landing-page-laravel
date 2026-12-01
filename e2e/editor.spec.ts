@@ -396,77 +396,45 @@ test.describe('visual block editor (superadmin)', () => {
         // Leave without saving: the seeded post stays Markdown for the other tests.
     });
 
-    test('hero section saved as blocks renders on the home page', async ({ page, browser }) => {
-        const headline = `Hero ${Date.now()}`;
-        await page.goto('/admin/hero-sections/create');
+    test('a Page document built from blocks renders on its page', async ({ page, browser }) => {
+        const stamp = Date.now();
+        const headline = `Section ${stamp}`;
+        await page.goto('/admin/pages/create');
+        await page.getByLabel('Page title').fill(`E2E blocks page ${stamp}`);
+        await page.getByLabel('Status', { exact: true }).selectOption('published');
+        // The Page's one Block editor mounts on load.
         await editorReady(page);
-        await page.getByLabel('Administrative title').fill(`E2E hero ${headline}`);
         await page.getByRole('button', { name: /Hero intro/ }).click();
         await canvas(page).locator('[data-block-type="heading"]').click();
         await page.getByLabel('Heading text').fill(headline);
-        await page.getByRole('button', { name: 'Create section' }).click();
-        await expect(page).toHaveURL(/\/admin\/hero-sections$/);
+        await page.getByRole('button', { name: 'Create page' }).click();
+        await expect(page).toHaveURL(/\/admin\/pages\/\d+\/edit$/);
 
         const visitor = await visitorPage(browser);
-        await visitor.goto('/');
+        await visitor.goto(`/e2e-blocks-page-${stamp}`);
         await expect(visitor.getByRole('heading', { level: 2, name: headline })).toBeVisible();
         await expect(visitor.locator('h1')).toHaveCount(1);
+        expect(await visitor.content()).not.toContain('sic-blocks"');
         await visitor.context().close();
-    });
 
-    test('department hero content is built with the block editor and renders on the Department page', async ({
-        page,
-        browser,
-    }) => {
-        const name = `E2E Dept ${Date.now()}`;
-        const headline = `Dept hero ${Date.now()}`;
-        await page.goto('/admin/departments/create');
+        // The edit screen shows the Page's saved blocks on its canvas with no click, not a Markdown block.
         await editorReady(page);
-        // The Markdown source editor is gone: the hero content is edited on the visual canvas only.
-        await expect(page.getByText('Hero content (Markdown / MDX)')).toHaveCount(0);
-        await page.getByLabel('Department name').fill(name);
-        await page.getByRole('button', { name: /Hero intro/ }).click();
-        await canvas(page).locator('[data-block-type="heading"]').click();
-        await page.getByLabel('Heading text').fill(headline);
-        await page.getByRole('button', { name: 'Save department' }).click();
-        await expect(page).toHaveURL(/\/admin\/departments$/);
-
-        const slug = name.toLowerCase().replaceAll(' ', '-');
-        try {
-            const visitor = await visitorPage(browser);
-            await visitor.goto(`/departments/${slug}`);
-            await expect(visitor.getByRole('heading', { level: 2, name: headline })).toBeVisible();
-            expect(await visitor.content()).not.toContain('sic-blocks"');
-            await visitor.context().close();
-
-            // Reopening shows the saved blocks on the canvas, not a Markdown block.
-            await page.getByRole('link', { name: `Edit ${name}` }).click();
-            await editorReady(page);
-            await expect(canvas(page).getByRole('heading', { name: headline })).toBeVisible();
-            await expect(canvas(page).locator('[data-block-type="markdown"]')).toHaveCount(0);
-        } finally {
-            await page.goto('/admin/departments');
-            const href = await page.getByRole('link', { name: `Edit ${name}` }).getAttribute('href');
-            const id = Number(href?.match(/departments\/(\d+)\/edit/)?.[1]);
-            await postAction(page, 'departments.delete', { json: { id } });
-        }
+        await expect(canvas(page).getByRole('heading', { name: headline })).toBeVisible();
+        await expect(canvas(page).locator('[data-block-type="markdown"]')).toHaveCount(0);
     });
 
     test('the editor spans the whole admin content area on a wide screen', async ({ page }) => {
         await page.setViewportSize({ width: 1920, height: 1000 });
-        for (const route of [
-            '/admin/posts/create',
-            '/admin/hero-sections/create',
-            '/admin/departments/create',
-            '/admin/settings/landing',
-        ]) {
+        // The Post editor's full-width layout; the Page editor's one Block editor sits in its form (pages.spec.ts).
+        for (const route of ['/admin/posts/create']) {
             await page.goto(route);
             await editorReady(page);
             const { editor, available } = await page
                 .getByRole('toolbar', { name: 'Editor toolbar' })
                 .evaluate((bar) => {
                     const main = document.querySelector('main')!;
-                    const container = bar.closest('.p-6')!;
+                    // The editor screen's container (`Ui::EDITOR_SCREEN`).
+                    const container = bar.closest('.p-4')!;
                     const style = getComputedStyle(container);
                     return {
                         editor: bar.parentElement!.getBoundingClientRect().width,
@@ -478,28 +446,6 @@ test.describe('visual block editor (superadmin)', () => {
                 });
             expect(Math.abs(editor - available), `${route}: editor ${editor}px of ${available}px`).toBeLessThan(2);
         }
-    });
-
-    test('landing settings save a block document that the home page renders', async ({ page, browser }) => {
-        const text = `Landing note ${Date.now()}`;
-        await page.goto('/admin/settings/landing');
-        await editorReady(page);
-        // Idempotent: the first run converts the seeded Markdown, later runs already have blocks.
-        const convert = page.getByRole('button', { name: 'Convert to blocks' }).first();
-        if (await convert.isVisible()) await convert.click();
-        await add(page, 'Text').click();
-        await page.getByLabel('Text', { exact: true }).fill(text);
-        await page.getByRole('button', { name: 'Save settings' }).click();
-        await expect(page.getByText('Landing page settings updated successfully.')).toBeVisible();
-
-        const visitor = await visitorPage(browser);
-        await visitor.goto('/');
-        await expect(visitor.getByText(text)).toBeVisible();
-        await expect(
-            visitor.getByRole('heading', { level: 2, name: 'Welcome to San Isidro College' }).first(),
-        ).toBeVisible();
-        expect(await visitor.content()).not.toContain('sic-blocks"');
-        await visitor.context().close();
     });
 
     test('the canvas previews content at the width of the public page', async ({ page, browser }) => {
@@ -518,9 +464,12 @@ test.describe('visual block editor (superadmin)', () => {
         await page.goto('/admin/posts/create');
         await editorReady(page);
         expect(await canvas(page).locator('#sic-root').evaluate(frameOf)).toEqual(postBody);
-        await page.goto('/admin/hero-sections/create');
+        // A Page's canvas frames a run of flow Blocks as the public page frames it.
+        await page.goto('/admin/pages/create');
         await editorReady(page);
-        expect(await canvas(page).locator('#sic-root').evaluate(frameOf)).toEqual(section);
+        await add(page, 'Text').click();
+        const flow = canvas(page).locator('#sic-root section[data-content-section] > div').first();
+        expect(await flow.evaluate(frameOf)).toEqual(section);
     });
 
     test('rejects an invalid block document on the server', async ({ page }) => {

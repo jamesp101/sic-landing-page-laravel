@@ -13,10 +13,14 @@ class DepartmentController extends Controller
 {
     public function __invoke(Request $request, string $slug): View
     {
-        $page = DepartmentPages::read($slug) ?? throw RequestError::notFound();
+        $data = DepartmentPages::read($slug) ?? throw RequestError::notFound();
         $site = Seo::siteUrl(Seo::context($request));
-        $seo = Seo::departmentPageSeo($page['department'], $page['members'], $page['carousel'][0]['imageUrl'] ?? null, $site);
+        $seo = Seo::departmentPageSeo($data['department'], $data['members'], $data['image'], $site);
+        if ($data['page'] !== null) {
+            $seo = Seo::withPageSeo($seo, $data['page']);
+        }
+        $seo = Seo::withJsonLd($seo, Seo::pageItemLists($data, $site));
 
-        return view('site.departments.show', [...$page, 'seo' => $seo]);
+        return view('site.pages.show', [...$data, 'seo' => $seo]);
     }
 }

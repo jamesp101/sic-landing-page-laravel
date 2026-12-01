@@ -6,9 +6,8 @@ use App\Admin\ActionField;
 use App\Admin\ActionInput;
 use App\Admin\DepartmentAccess;
 use App\Admin\Slug;
-use App\Content\Content;
-use App\Content\ContentField;
 use App\Models\Department;
+use App\Pages\LandingPages;
 use App\Storage\ImageFile;
 use App\Storage\ImageUpload;
 use App\Storage\Storage;
@@ -17,10 +16,15 @@ use App\Support\Flash;
 use App\Support\RequestError;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 
 /** `departments.*` actions (multipart for create/update, JSON for delete). */
 class DepartmentsActions
 {
+    /**
+     * Creates the Department and its landing Page ({@see LandingPages}) in one transaction: if the Page cannot be
+     * written, no Department row is left and the stored logo is removed.
+     */
     #[Action(Access::Superadmin)]
     public function create(Request $request): array
     {
@@ -37,8 +41,12 @@ class DepartmentsActions
 
         $department = StoredFiles::save(
             new Department,
-            ['name' => $input['name'], 'slug' => $slug, 'description' => $input['description'] ?? null, 'hero_content' => $input['heroContent'] ?? null],
+            ['name' => $input['name'], 'slug' => $slug, 'description' => $input['description'] ?? null],
             ['logo_path' => $this->logo($input)],
+            write: fn (Department $row, array $attributes) => DB::transaction(function () use ($row, $attributes): void {
+                $row->fill($attributes)->save();
+                LandingPages::create($row);
+            }),
         );
         Flash::success('Department created successfully.');
 
@@ -54,7 +62,7 @@ class DepartmentsActions
 
         StoredFiles::save(
             $row,
-            ['name' => $input['name'], 'description' => $input['description'] ?? null, 'hero_content' => $input['heroContent'] ?? null],
+            ['name' => $input['name'], 'description' => $input['description'] ?? null],
             ['logo_path' => $this->logo($input)],
         );
         Flash::success('Department details updated.');
@@ -83,11 +91,9 @@ class DepartmentsActions
         $input = ActionInput::validate($request, [
             'name' => ActionField::string(['required', 'string', 'max:255'], ['required' => 'The name is required.']),
             'description' => ActionField::raw(['nullable', 'string']),
-            'heroContent' => ActionField::text(['nullable', ...ContentField::rules(false)]),
             'logo' => ActionField::raw(['nullable', ...ImageFile::imageFile(Storage::limit('image'), 'logo')]),
         ] + ($withId ? ['id' => ActionField::id()] : []));
-        // The form always sends both fields: an emptied one is stored as '' (NULL only when the field is absent).
-        $input['heroContent'] = $request->has('heroContent') ? Content::forStorage($input['heroContent'])->value : null;
+        // The form always sends the field: an emptied one is stored as '' (NULL only when the field is absent).
         $input['description'] = $request->has('description') ? ($input['description'] ?? '') : null;
 
         return $input;

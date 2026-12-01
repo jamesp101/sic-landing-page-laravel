@@ -29,7 +29,7 @@ export const DEFAULT_NAV_LINKS: { label: string; url: string }[] = [
 ];
 
 /** Pages that belong in the sitemap. */
-export const SITEMAP_PAGES = ['/', '/posts', '/downloads', '/contact'];
+export const SITEMAP_PAGES = ['/', '/posts', '/downloads'];
 
 /** Internal paths that exist besides Departments and Posts (valid link targets). */
 export const STATIC_PATHS = [...SITEMAP_PAGES, '/login', '/rss.xml', '/sitemap.xml'];
@@ -42,6 +42,11 @@ export function departmentHref(slug: string): string {
 /** Public page of a Post. */
 export function postHref(slug: string): string {
     return `/posts/${slug}`;
+}
+
+/** Public address of a Page: `/{slug}` on the Main site, `/departments/{department}/{slug}` for a Department's. */
+export function pageHref(slug: string, departmentSlug: string | null = null): string {
+    return departmentSlug === null ? `/${slug}` : `/departments/${departmentSlug}/${slug}`;
 }
 
 /** Header items: stored links when any exist, otherwise the default menu. */

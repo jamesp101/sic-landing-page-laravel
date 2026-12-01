@@ -117,6 +117,25 @@ class NavTreeTest extends TestCase
         $this->assertSame('No page, department or post exists at /missing. Visitors would see a “not found” page.', $warnings[2][0]['message']);
     }
 
+    public function test_warnings_flag_a_page_link_whose_page_is_a_draft_or_was_deleted(): void
+    {
+        $tree = [
+            self::link(1, '/about', ['pageId' => 7, 'pageStatus' => 'published']),
+            self::link(2, '/draft', ['pageId' => 8, 'pageStatus' => 'draft']),
+            self::link(3, '/gone', ['pageId' => 9, 'pageStatus' => 'missing']),
+            // A dropdown parent's own target is not used: no warning.
+            self::link(4, '/draft', ['pageId' => 8, 'pageStatus' => 'draft', 'children' => [self::link(5, '/posts')]]),
+        ];
+        $warnings = NavTree::navWarnings($tree, self::KNOWN);
+
+        // A Page link is never "internal-missing", even though /about is not a known path.
+        $this->assertSame([2, 3], array_keys($warnings));
+        $this->assertSame([['kind' => 'page-unavailable', 'message' => NavTree::PAGE_DRAFT_WARNING]], $warnings[2]);
+        $this->assertSame([['kind' => 'page-unavailable', 'message' => NavTree::PAGE_MISSING_WARNING]], $warnings[3]);
+        $this->assertSame('This link points to a draft page. It is hidden on the site until the page is published.', NavTree::PAGE_DRAFT_WARNING);
+        $this->assertSame('The page this link pointed to was deleted. The link is hidden on the site: choose another target or delete it.', NavTree::PAGE_MISSING_WARNING);
+    }
+
     public function test_warnings_flag_visible_duplicates_at_the_same_level_only(): void
     {
         $tree = [

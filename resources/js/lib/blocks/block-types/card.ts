@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { BlockTypeModule } from '../block-type';
 import { checkColors, colorParts, styleAttr } from '../colors';
+import { CARD_SIZES, ORIGINAL_WIDTH, responsiveAttrs } from '../image-sources';
 import { esc, flow, joinClasses, paragraphsHtml } from '../render-kit';
 import { body, color, label, url } from '../schema-kit';
 import { richOf, textOf } from '../text-kit';
@@ -9,7 +10,7 @@ import { isExternalHref, safeHref, safeImageSrc } from '../urls';
 /** The card's link (with its label typeable on the canvas); `coloured` drops the link colour for the card's own. */
 function linkHtml(href: string, label: string, coloured: boolean, editable: (html: string) => string): string {
     const classes = joinClasses(
-        'mt-auto text-sm font-semibold',
+        'mt-auto py-0.5 text-sm font-semibold',
         !coloured && 'text-link',
         'underline-offset-4 hover:underline',
     );
@@ -67,7 +68,7 @@ export const card: BlockTypeModule<'card'> = {
         ].join('');
         if (!parts && !image && !ctx.editor) return '';
         const img = image
-            ? `<img src="${esc(image)}" alt="${esc(p.imageAlt)}" loading="lazy" decoding="async" class="aspect-video w-full object-cover">`
+            ? `<img src="${esc(image)}" alt="${esc(p.imageAlt)}"${responsiveAttrs(image, ORIGINAL_WIDTH, CARD_SIZES)} loading="lazy" decoding="async" class="aspect-video w-full object-cover">`
             : '';
         const classes = joinClasses(
             'flex flex-col overflow-hidden rounded-2xl border border-border',

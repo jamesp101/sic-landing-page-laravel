@@ -5,6 +5,7 @@ import {
     departmentHref,
     footerItems,
     headerItems,
+    pageHref,
     postHref,
     type FooterLink,
     type NavItem,
@@ -20,7 +21,11 @@ interface SiteNavCase {
 }
 
 interface SiteNavFixture {
-    links: { departmentHref: [string, string][]; postHref: [string, string][] };
+    links: {
+        departmentHref: [string, string][];
+        postHref: [string, string][];
+        pageHref: [string, string | null, string][];
+    };
     defaultNavLinks: { label: string; url: string }[];
     cases: SiteNavCase[];
 }
@@ -37,5 +42,6 @@ describe('site-nav matches the server (App\\Site\\SiteNav)', () => {
         expect(DEFAULT_NAV_LINKS).toEqual(data.defaultNavLinks);
         for (const [slug, href] of data.links.departmentHref) expect(departmentHref(slug)).toBe(href);
         for (const [slug, href] of data.links.postHref) expect(postHref(slug)).toBe(href);
+        for (const [slug, departmentSlug, href] of data.links.pageHref) expect(pageHref(slug, departmentSlug)).toBe(href);
     });
 });

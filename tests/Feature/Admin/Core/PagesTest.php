@@ -4,7 +4,6 @@ namespace Tests\Feature\Admin\Core;
 
 use App\Models\Department;
 use App\Models\Download;
-use App\Models\HeroSection;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,7 +31,6 @@ class PagesTest extends TestCase
                 'department_id' => $departmentId, 'user_id' => $this->admin->id,
             ]);
         }
-        HeroSection::query()->forceCreate(['title' => 'CBA hero', 'content' => 'Body', 'department_id' => 11]);
         Download::query()->forceCreate(['file_name' => 'CBA file', 'file_path' => 'downloads/a.pdf', 'file_size' => 1, 'department_id' => 11, 'user_id' => $this->admin->id]);
     }
 
@@ -100,12 +98,21 @@ class PagesTest extends TestCase
     public function test_superadmin_only_pages(): void
     {
         $this->actingAs($this->cit);
-        foreach (['/admin/users', '/admin/users/create', '/admin/departments/create', '/admin/settings/landing'] as $url) {
+        foreach (['/admin/users', '/admin/users/create', '/admin/departments/create', '/admin/navlinks'] as $url) {
             $this->get($url)->assertForbidden();
         }
         $this->actingAs($this->admin);
-        foreach (['/admin/users', '/admin/users/create', "/admin/users/{$this->cit->id}/edit", '/admin/departments', '/admin/departments/create', '/admin/settings/landing', '/admin/hero-sections', '/admin/hero-sections/create', '/admin/posts/create', '/admin/downloads', '/admin/downloads/create', '/dashboard'] as $url) {
+        foreach (['/admin/users', '/admin/users/create', "/admin/users/{$this->cit->id}/edit", '/admin/departments', '/admin/departments/create', '/admin/pages', '/admin/pages/create', '/admin/posts/create', '/admin/downloads', '/admin/downloads/create', '/dashboard'] as $url) {
             $this->get($url)->assertOk();
         }
+    }
+
+    public function test_the_retired_hero_and_landing_screens_are_gone(): void
+    {
+        $this->actingAs($this->admin);
+        foreach (['/admin/hero-sections', '/admin/hero-sections/create', '/admin/hero-sections/1/edit', '/admin/settings/landing'] as $url) {
+            $this->get($url)->assertNotFound();
+        }
+        $this->get('/dashboard')->assertOk()->assertDontSee('Hero sections')->assertDontSee('Landing settings')->assertSee('/admin/pages', false);
     }
 }

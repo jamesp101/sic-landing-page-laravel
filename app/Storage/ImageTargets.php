@@ -13,7 +13,7 @@ final class ImageTargets
         'slide' => ['maxWidth' => 1920, 'maxHeight' => 1080, 'quality' => 0.82],
         /** Post highlight images (cards + post header + Open Graph). */
         'highlight' => ['maxWidth' => 1600, 'maxHeight' => 1600, 'quality' => 0.82],
-        /** Images placed inside post / hero-section content. */
+        /** Images placed inside Rich content (a Post, or a Rich content section of a Page). */
         'content' => ['maxWidth' => 1600, 'maxHeight' => 1600, 'quality' => 0.82],
         /** Department logos (shown up to ~256 px). */
         'logo' => ['maxWidth' => 512, 'maxHeight' => 512, 'quality' => 0.9],

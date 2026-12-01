@@ -1,0 +1,81 @@
+[
+    {
+        "name": "org chart on the main site",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"p1\",\"type\":\"paragraph\",\"props\":{\"text\":\"Intro\"}},{\"id\":\"s1\",\"type\":\"section\",\"props\":{},\"children\":[{\"id\":\"p2\",\"type\":\"paragraph\",\"props\":{\"text\":\"Inside\"}}]},{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"Our people\"}}]}",
+        "onDepartment": false,
+        "issues": [
+            {
+                "blockId": "o1",
+                "message": "Org chart 4: This element can only be used on a Department's Page."
+            }
+        ]
+    },
+    {
+        "name": "org chart on a department",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"p1\",\"type\":\"paragraph\",\"props\":{\"text\":\"Intro\"}},{\"id\":\"s1\",\"type\":\"section\",\"props\":{},\"children\":[{\"id\":\"p2\",\"type\":\"paragraph\",\"props\":{\"text\":\"Inside\"}}]},{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"Our people\"}}]}",
+        "onDepartment": true,
+        "issues": []
+    },
+    {
+        "name": "two org charts on the main site",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{}},{\"id\":\"d1\",\"type\":\"department-cards\",\"props\":{}},{\"id\":\"o2\",\"type\":\"org-chart\",\"props\":{}}]}",
+        "onDepartment": false,
+        "issues": [
+            {
+                "blockId": "o1",
+                "message": "Org chart 1: This element can only be used on a Department's Page."
+            },
+            {
+                "blockId": "o2",
+                "message": "Org chart 3: This element can only be used on a Department's Page."
+            }
+        ]
+    },
+    {
+        "name": "department cards on the main site",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"d1\",\"type\":\"department-cards\",\"props\":{}},{\"id\":\"p1\",\"type\":\"paragraph\",\"props\":{\"text\":\"After\"}}]}",
+        "onDepartment": false,
+        "issues": []
+    },
+    {
+        "name": "org chart nested in a section is invalid",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"s1\",\"type\":\"section\",\"props\":{},\"children\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{}}]}]}",
+        "onDepartment": false,
+        "issues": []
+    },
+    {
+        "name": "markdown",
+        "input": "# Org chart\n\nOur people.",
+        "onDepartment": false,
+        "issues": []
+    },
+    {
+        "name": "empty",
+        "input": "",
+        "onDepartment": false,
+        "issues": []
+    },
+    {
+        "name": "org chart of the page on the main site",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"page\"}}]}",
+        "onDepartment": false,
+        "issues": [
+            {
+                "blockId": "o1",
+                "message": "Org chart 1: This element can only be used on a Department's Page."
+            }
+        ]
+    },
+    {
+        "name": "custom org chart on the main site",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null}]}}]}",
+        "onDepartment": false,
+        "issues": []
+    },
+    {
+        "name": "department org chart on the main site",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"department\",\"departmentId\":2}}]}",
+        "onDepartment": false,
+        "issues": []
+    }
+]

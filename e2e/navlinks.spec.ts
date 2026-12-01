@@ -192,18 +192,25 @@ test.describe('as superadmin', () => {
         await url.focus();
         const list = page.getByRole('listbox', { name: 'Suggestions' });
         await expect(url).toHaveAttribute('aria-expanded', 'true');
+        // The group name is matched exactly: "Pages" must not also match the "Site pages" group.
         for (const group of ['Pages', 'Departments'])
-            await expect(list.getByRole('group', { name: group })).toBeVisible();
+            await expect(list.getByRole('group', { name: group, exact: true })).toBeVisible();
         await expect(list.getByRole('option', { name: /Departments menu \(auto\)/ })).toBeVisible();
-        await expect(list.getByRole('option', { name: /Contact\s+\/contact/ })).toBeVisible();
+        // The Contact page is an ordinary Page (`sic:contact-page`): offered under "Site pages".
+        await expect(
+            list
+                .getByRole('group', { name: 'Site pages', exact: true })
+                .getByRole('option', { name: /Contact & Admissions\s+\/contact/ }),
+        ).toBeVisible();
 
-        // Typing filters by label and by URL.
+        // Typing filters by label and by URL. Other specs create Department Pages while this one runs, so the
+        // Department addresses are counted in their own group instead of across the whole list.
         await url.fill('business');
-        await expect(list.getByRole('option')).toHaveCount(1);
+        await expect(list.getByRole('group', { name: 'Departments', exact: true }).getByRole('option')).toHaveCount(1);
         await url.fill('/departments/c');
-        await expect(list.getByRole('option')).toHaveCount(3);
+        await expect(list.getByRole('group', { name: 'Departments', exact: true }).getByRole('option')).toHaveCount(3);
         await url.fill('administration');
-        await expect(list.getByRole('option')).toHaveCount(1);
+        await expect(list.getByRole('group', { name: 'Departments', exact: true }).getByRole('option')).toHaveCount(1);
 
         // Escape closes the list first and leaves the form open; arrows + Enter pick.
         await page.keyboard.press('Escape');

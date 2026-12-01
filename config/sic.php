@@ -8,8 +8,6 @@ return [
     // Path Vite looks at for a running dev server instead of public/hot (see AppServiceProvider).
     'vite_hot_file' => env('VITE_HOT_FILE'),
 
-    'contact_to' => env('CONTACT_TO_ADDRESS', 'info@sic.edu.ph'),
-
     'storage' => [
         // local | s3
         'driver' => env('STORAGE_DRIVER', 'local'),

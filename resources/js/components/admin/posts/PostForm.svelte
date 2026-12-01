@@ -5,12 +5,18 @@
     import { actionForm } from '@/components/admin/shared/action-form.svelte';
     import BlockEditor from '@/components/admin/editor/BlockEditor.svelte';
     import Field from '@/components/admin/shared/Field.svelte';
-    import FormActions from '@/components/admin/shared/FormActions.svelte';
     import ImageField from '@/components/admin/shared/ImageField.svelte';
-    import { append, inputClass, type DepartmentField } from '@/components/admin/shared/form-utils';
+    import {
+        append,
+        inputClass,
+        primaryButtonClass,
+        secondaryButtonClass,
+        type DepartmentField,
+    } from '@/components/admin/shared/form-utils';
+    import { ArrowLeft, Loader2, Save } from '@lucide/svelte';
     import UnsavedChangesGuard from '@/components/admin/shared/UnsavedChangesGuard.svelte';
     import { unsavedChanges } from '@/components/admin/shared/unsaved-changes.svelte';
-    import { cardClass, selectClass } from '@/components/admin/ui';
+    import { selectClass } from '@/components/admin/ui';
     import { slugify } from '@/lib/slug';
 
     interface PostValues {
@@ -101,82 +107,104 @@
     });
 </script>
 
-<form method="post" onsubmit={form.submit} data-unsaved-own class="space-y-6">
-    <div class="{cardClass} grid gap-8 p-6 lg:grid-cols-3">
-        <div class="space-y-5 lg:col-span-2">
-            <Field label="Post title" id="title" error={form.errors.title} required>
-                {#snippet children(props)}
-                    <input
-                        {...props}
-                        type="text"
-                        required
-                        bind:value={title}
-                        class={inputClass}
-                        placeholder="e.g. Enrollment details for first semester"
-                    />
-                {/snippet}
-            </Field>
+{#snippet postHeader()}
+    <label class="sr-only" for="title">Post title</label>
+    <input
+        id="title"
+        type="text"
+        required
+        bind:value={title}
+        aria-invalid={form.errors.title ? true : undefined}
+        aria-describedby={form.errors.title ? 'title-error' : undefined}
+        placeholder="Post title"
+        class="w-full border-0 bg-transparent p-0 font-serif text-2xl font-bold tracking-tight text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-0"
+    />
+    {#if form.errors.title}
+        <p id="title-error" class="mt-1 text-xs text-destructive" role="alert">{form.errors.title}</p>
+    {/if}
+{/snippet}
 
-            <Field
-                label="Post slug (URL path)"
-                id="slug"
-                error={form.errors.slug}
-                hint={post
-                    ? 'Leave empty to regenerate from the title.'
-                    : 'Generated from the title. Edit to customize.'}
+{#snippet postActions()}
+    <a href="/admin/posts" class={[secondaryButtonClass, '!px-3 !py-1.5']}>
+        <ArrowLeft class="h-4 w-4" aria-hidden="true" /> Cancel
+    </a>
+    <button type="submit" disabled={form.processing} class={[primaryButtonClass, '!px-3 !py-1.5']}>
+        {#if form.processing}
+            <Loader2 class="h-4 w-4 animate-spin" aria-hidden="true" /> Saving…
+        {:else}
+            <Save class="h-4 w-4" aria-hidden="true" /> {post ? 'Save changes' : 'Publish post'}
+        {/if}
+    </button>
+{/snippet}
+
+{#snippet postDetails()}
+    <div class="space-y-5">
+        {#if form.message}
+            <p
+                class="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                role="alert"
+                tabindex="-1"
+                data-form-message
             >
-                {#snippet children(props)}
-                    <input
-                        {...props}
-                        type="text"
-                        bind:value={slug}
-                        oninput={() => (slugEdited = true)}
-                        class={inputClass}
-                        placeholder="e.g. enrollment-details"
-                    />
-                {/snippet}
-            </Field>
+                {form.message}
+            </p>
+        {/if}
 
-            <div class="grid gap-5 md:grid-cols-2">
-                <Field label="Post type" id="type" error={form.errors.type}>
+        <Field
+            label="Post slug (URL path)"
+            id="slug"
+            error={form.errors.slug}
+            hint={post ? 'Leave empty to regenerate from the title.' : 'Generated from the title. Edit to customize.'}
+        >
+            {#snippet children(props)}
+                <input
+                    {...props}
+                    type="text"
+                    bind:value={slug}
+                    oninput={() => (slugEdited = true)}
+                    class={inputClass}
+                    placeholder="e.g. enrollment-details"
+                />
+            {/snippet}
+        </Field>
+
+        <Field label="Post type" id="type" error={form.errors.type}>
+            {#snippet children(props)}
+                <select {...props} bind:value={type} class="{selectClass} w-full">
+                    <option value="article">Article / Story</option>
+                    <option value="event">Campus Event</option>
+                    <option value="announcement">Official Announcement</option>
+                </select>
+            {/snippet}
+        </Field>
+
+        <Field label="Department" id="departmentId" error={form.errors.departmentId}>
+            {#snippet children(props)}
+                <select {...props} bind:value={departmentId} class="{selectClass} w-full">
+                    {#if departmentField.allowMain}<option value="">General landing page</option>{/if}
+                    {#each departmentField.options as dept (dept.id)}
+                        <option value={String(dept.id)}>{dept.name}</option>
+                    {/each}
+                </select>
+            {/snippet}
+        </Field>
+
+        {#if type === 'event'}
+            <div class="space-y-5 border-t border-border pt-4">
+                <Field label="Event start" id="startDate" error={form.errors.startDate}>
                     {#snippet children(props)}
-                        <select {...props} bind:value={type} class="{selectClass} w-full">
-                            <option value="article">Article / Story</option>
-                            <option value="event">Campus Event</option>
-                            <option value="announcement">Official Announcement</option>
-                        </select>
+                        <input {...props} type="datetime-local" bind:value={startDate} class={inputClass} />
                     {/snippet}
                 </Field>
-
-                <Field label="Department" id="departmentId" error={form.errors.departmentId}>
+                <Field label="Event end" id="endDate" error={form.errors.endDate}>
                     {#snippet children(props)}
-                        <select {...props} bind:value={departmentId} class="{selectClass} w-full">
-                            {#if departmentField.allowMain}<option value="">General landing page</option>{/if}
-                            {#each departmentField.options as dept (dept.id)}
-                                <option value={String(dept.id)}>{dept.name}</option>
-                            {/each}
-                        </select>
+                        <input {...props} type="datetime-local" bind:value={endDate} class={inputClass} />
                     {/snippet}
                 </Field>
             </div>
+        {/if}
 
-            {#if type === 'event'}
-                <div class="grid gap-5 border-t border-border pt-4 md:grid-cols-2">
-                    <Field label="Event start" id="startDate" error={form.errors.startDate}>
-                        {#snippet children(props)}
-                            <input {...props} type="datetime-local" bind:value={startDate} class={inputClass} />
-                        {/snippet}
-                    </Field>
-                    <Field label="Event end" id="endDate" error={form.errors.endDate}>
-                        {#snippet children(props)}
-                            <input {...props} type="datetime-local" bind:value={endDate} class={inputClass} />
-                        {/snippet}
-                    </Field>
-                </div>
-            {/if}
-        </div>
-
-        <div class="space-y-5">
+        <div class="border-t border-border pt-4">
             <ImageField
                 bind:file={highlightImage}
                 id="highlightImage"
@@ -188,8 +216,10 @@
                 error={form.errors.highlightImage}
                 fit="cover"
             />
+        </div>
 
-            <label class="flex cursor-pointer items-center gap-2 pt-1 text-sm font-semibold text-foreground">
+        <div class="space-y-3 border-t border-border pt-4">
+            <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-foreground">
                 <input
                     type="checkbox"
                     bind:checked={isFeatured}
@@ -221,14 +251,22 @@
             </label>
         </div>
     </div>
+{/snippet}
 
-    <BlockEditor bind:value={content} id="content" label="Post content" error={form.errors.content} context="post" />
-
-    <FormActions
-        cancelHref="/admin/posts"
-        processing={form.processing}
-        message={form.message}
-        submitLabel={post ? 'Save changes' : 'Publish post'}
+<form method="post" onsubmit={form.submit} data-unsaved-own>
+    <BlockEditor
+        bind:value={content}
+        id="content"
+        label="Post content"
+        error={form.errors.content}
+        context="post"
+        fill
+        header={postHeader}
+        toolbarEnd={postActions}
+        details={postDetails}
+        detailsLabel="Post"
+        detailsInvalid={Object.keys(form.errors).some((name) => name !== 'title' && name !== 'content') ||
+            (form.message !== '' && Object.keys(form.errors).length === 0)}
     />
 </form>
 

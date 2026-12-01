@@ -19,19 +19,19 @@ final class AdminNav
     {
         $items = [
             ['title' => 'Dashboard', 'href' => '/dashboard', 'icon' => 'layout-grid'],
+            ['title' => 'Analytics', 'href' => '/admin/analytics', 'icon' => 'chart-line'],
+            ['title' => 'Pages', 'href' => '/admin/pages', 'icon' => 'layers'],
             ['title' => 'Posts', 'href' => '/admin/posts', 'icon' => 'file-text'],
             ['title' => 'Downloads', 'href' => '/admin/downloads', 'icon' => 'download'],
-            ['title' => 'Hero sections', 'href' => '/admin/hero-sections', 'icon' => 'sparkles'],
             ['title' => 'Departments', 'href' => '/admin/departments', 'icon' => 'school'],
             ...($scope['kind'] === 'department'
                 ? [['title' => 'Org chart', 'href' => "/admin/departments/{$scope['id']}/members", 'icon' => 'network']]
                 : []),
-            ['title' => 'Carousels', 'href' => '/admin/carousels', 'icon' => 'image'],
             ...(Authz::isSuperAdmin($user)
                 ? [
                     ['title' => 'Navigation links', 'href' => '/admin/navlinks', 'icon' => 'link-2'],
+                    ['title' => 'Footer', 'href' => '/admin/footer', 'icon' => 'panel-bottom'],
                     ['title' => 'Users', 'href' => '/admin/users', 'icon' => 'users'],
-                    ['title' => 'Landing settings', 'href' => '/admin/settings/landing', 'icon' => 'settings'],
                 ]
                 : []),
             ['title' => 'View site', 'href' => '/', 'icon' => 'house'],

@@ -49,7 +49,7 @@
         secondaryButtonClass,
     } from '../shared/form-utils';
     import UnsavedChangesGuard from '../shared/UnsavedChangesGuard.svelte';
-    import { ariaKeys, nudgeDelta, resolveDesignerKey } from './designer-keymap';
+    import { ariaKeys, designerKeyReach, nudgeDelta, resolveDesignerKey } from './designer-keymap';
     import LayerInspector from './LayerInspector.svelte';
     import SlideCanvas from './SlideCanvas.svelte';
     import SlideSettings from './SlideSettings.svelte';
@@ -60,6 +60,8 @@
         departmentField,
         initialId,
         scopeName = null,
+        embedded = false,
+        ondirty,
     }: {
         slides: DesignerSlide[];
         /** `value` is the Department a new slide starts in (null = Main site). */
@@ -67,6 +69,10 @@
         initialId: number | null;
         /** Current admin scope label (superadmins), shown under the title. */
         scopeName?: string | null;
+        /** Fits a panel inside another editor (the page editor's carousel row): no viewport-height shell, and an h3 under the page's own h1. */
+        embedded?: boolean;
+        /** Called with `anyDirty` whenever it changes (some Slide has unsaved changes). */
+        ondirty?: (dirty: boolean) => void;
     } = $props();
 
     /** Runs an action and hands the session its data, or the parsed error. */
@@ -124,6 +130,8 @@
     let deleteKey = $state<string | null>(null);
     let deleting = $state(false);
     let fileInput = $state<HTMLInputElement | null>(null);
+    /** The designer's root (`[data-slide-designer]`): embedded, it owns only the keys pressed inside it. */
+    let root = $state<HTMLDivElement | null>(null);
 
     const active = $derived(designer.active);
     const activeKey = $derived(designer.activeKey);
@@ -138,6 +146,11 @@
     // Selecting a layer picks the matching panel.
     $effect(() => {
         tab = selectedId ? 'layer' : 'slide';
+    });
+
+    // A host (the page editor) decides on leaving with the designer's unsaved Slides in mind.
+    $effect(() => {
+        ondirty?.(designer.anyDirty);
     });
 
     onMount(() => () => session.dispose());
@@ -234,9 +247,20 @@
     function onKeydown(event: KeyboardEvent) {
         if (deleteKey !== null) return;
         const target = event.target as HTMLElement;
+        // Standalone the designer owns the page's keys; embedded in the page editor, only those pressed inside its root.
+        const reach = designerKeyReach(
+            {
+                inRoot: root?.contains(target) ?? false,
+                onRoot: target === root,
+                inDesignerArea: target.closest('[data-designer-area]') !== null,
+                onBody: target === document.body,
+            },
+            embedded,
+        );
+        if (!reach.owned) return;
         const command = resolveDesignerKey(event, {
             typing: target.closest('input, textarea, select, [contenteditable="true"]') !== null,
-            inArea: target === document.body || target.closest('[data-designer-area]') !== null,
+            inArea: reach.inArea,
             hasSelection: Boolean(selected),
         });
         if (command === null) return;
@@ -338,11 +362,29 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<div data-unsaved-own class="flex min-h-[calc(100dvh-4rem)] flex-col lg:h-[calc(100dvh-4rem)]">
+<!-- Embedded, the root is focusable (-1): a click on blank designer space keeps focus, and its keys, in the designer. -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex (-1 only: focusable by click and script, never by Tab) -->
+<div
+    bind:this={root}
+    data-slide-designer
+    data-unsaved-own
+    tabindex={embedded ? -1 : undefined}
+    class={[
+        'flex flex-col',
+        embedded
+            ? 'min-h-[600px] rounded-xl border border-border bg-surface outline-none lg:h-[min(85dvh,880px)]'
+            : 'min-h-[calc(100dvh-4rem)] lg:h-[calc(100dvh-4rem)]',
+    ]}
+>
     <div class="grid min-h-0 flex-1 gap-4 p-4 lg:grid-cols-[15rem_minmax(0,1fr)_21rem]">
         <!-- Slides -->
         <aside aria-label="Slides" class="flex min-h-0 flex-col gap-3 lg:overflow-hidden">
-            <h1 class="text-lg font-bold text-foreground">Slide designer</h1>
+            {#if embedded}
+                <!-- Inside the page editor: under its h1 and the "Sections" h2. -->
+                <h3 class="text-lg font-bold text-foreground">Slides</h3>
+            {:else}
+                <h1 class="text-lg font-bold text-foreground">Slide designer</h1>
+            {/if}
             {#if scopeName}
                 <p class="text-xs text-muted-foreground" data-testid="scope-indicator">
                     Showing: <span class="font-semibold text-foreground">{scopeName}</span> ·
@@ -590,10 +632,13 @@
                     data-designer-area
                     class="rounded-xl border border-border bg-surface p-3 shadow-brand-sm"
                 >
-                    <h2 class="mb-2 flex items-center gap-2 text-sm font-bold text-foreground">
+                    <svelte:element
+                        this={embedded ? 'h4' : 'h2'}
+                        class="mb-2 flex items-center gap-2 text-sm font-bold text-foreground"
+                    >
                         <LayersIcon class="h-4 w-4" aria-hidden="true" /> Layers
                         <span class="text-xs font-normal text-muted-foreground">({layers.length}/{MAX_LAYERS})</span>
-                    </h2>
+                    </svelte:element>
                     {#if layers.length === 0}
                         <p class="text-xs text-muted-foreground">
                             No layers yet. Use the tools above the canvas to add text, buttons, badges, panels or a
@@ -627,10 +672,13 @@
     </div>
 </div>
 
-<UnsavedChangesGuard
-    dirty={designer.anyDirty}
-    description="Some slides have changes that have not been saved. Leaving this page will lose them."
-/>
+<!-- Embedded, the host page editor owns the one guard (it counts these Slides through `ondirty`). -->
+{#if !embedded}
+    <UnsavedChangesGuard
+        dirty={designer.anyDirty}
+        description="Some slides have changes that have not been saved. Leaving this page will lose them."
+    />
+{/if}
 
 <ConfirmDialog
     bind:open={

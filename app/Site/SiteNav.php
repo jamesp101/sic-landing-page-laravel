@@ -24,10 +24,10 @@ final class SiteNav
     ];
 
     /** Pages that belong in the sitemap. */
-    public const SITEMAP_PAGES = ['/', '/posts', '/downloads', '/contact'];
+    public const SITEMAP_PAGES = ['/', '/posts', '/downloads'];
 
     /** Internal paths that exist besides Departments and Posts (valid link targets). */
-    public const STATIC_PATHS = ['/', '/posts', '/downloads', '/contact', '/login', '/rss.xml', '/sitemap.xml'];
+    public const STATIC_PATHS = ['/', '/posts', '/downloads', '/login', '/rss.xml', '/sitemap.xml'];
 
     /** Public page of a Department. */
     public static function departmentHref(string $slug): string
@@ -39,6 +39,12 @@ final class SiteNav
     public static function postHref(string $slug): string
     {
         return "/posts/{$slug}";
+    }
+
+    /** Public address of a Page: `/{slug}` on the Main site, `/departments/{department}/{slug}` for a Department's. */
+    public static function pageHref(string $slug, ?string $departmentSlug = null): string
+    {
+        return $departmentSlug === null ? "/{$slug}" : "/departments/{$departmentSlug}/{$slug}";
     }
 
     /**

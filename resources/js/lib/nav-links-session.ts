@@ -33,6 +33,8 @@ export interface NavLinkUpdate {
     order: number;
     isActive: boolean;
     parentId: number | null;
+    /** The Page the link targets. Sent with every update: leaving it out would clear the target. */
+    pageId: number | null;
 }
 
 /** The server, as the Navigation link editing session sees it. */
@@ -107,6 +109,7 @@ export function createNavLinksSession(options: {
                     order: node.order,
                     isActive: change.patch.isActive ?? node.isActive,
                     parentId: parent?.id ?? null,
+                    pageId: node.pageId ?? null,
                 });
                 return outcome.ok ? outcome : { ok: false, message: outcome.message || UPDATE_FAILED };
             },

@@ -50,7 +50,7 @@
  {
   "name": "headings",
   "input": "# One\n\n## Two\n\n###### Six\n\n####### Seven\n\n#NoSpace\n\n#   Spaced   ",
-  "html": "<div data-sic-markdown><h2 class=\"mt-8 mb-3 text-2xl font-bold text-primary\">One</h2>\n<h3 class=\"mt-6 mb-2 text-xl font-bold text-primary\">Two</h3>\n<h6 class=\"mt-4 mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground\">Six</h6>\n<p class=\"my-3 leading-relaxed text-foreground\">####### Seven</p>\n<p class=\"my-3 leading-relaxed text-foreground\">#NoSpace</p>\n<h2 class=\"mt-8 mb-3 text-2xl font-bold text-primary\">Spaced</h2></div>",
+  "html": "<div data-sic-markdown><h2 class=\"mt-8 mb-3 text-2xl font-bold text-primary\">One</h2>\n<h3 class=\"mt-6 mb-2 text-xl font-bold text-primary\">Two</h3>\n<h4 class=\"mt-5 mb-2 text-lg font-semibold text-primary\">Six</h4>\n<p class=\"my-3 leading-relaxed text-foreground\">####### Seven</p>\n<p class=\"my-3 leading-relaxed text-foreground\">#NoSpace</p>\n<h2 class=\"mt-8 mb-3 text-2xl font-bold text-primary\">Spaced</h2></div>",
   "text": "One Two Six ####### Seven #NoSpace Spaced"
  },
  {
@@ -352,5 +352,11 @@
   "input": "__bold__ _it_",
   "html": "<div data-sic-markdown><p class=\"my-3 leading-relaxed text-foreground\">__bold__ _it_</p></div>",
   "text": "bold _it_"
+ },
+ {
+  "name": "a heading never skips a level below the one before it",
+  "input": "# Lead the Digital Frontier\n\nIntro.\n\n### Why Choose CIT?\n\n#### Labs\n\n## Programs",
+  "html": "<div data-sic-markdown><h2 class=\"mt-8 mb-3 text-2xl font-bold text-primary\">Lead the Digital Frontier</h2>\n<p class=\"my-3 leading-relaxed text-foreground\">Intro.</p>\n<h3 class=\"mt-6 mb-2 text-xl font-bold text-primary\">Why Choose CIT?</h3>\n<h4 class=\"mt-5 mb-2 text-lg font-semibold text-primary\">Labs</h4>\n<h3 class=\"mt-6 mb-2 text-xl font-bold text-primary\">Programs</h3></div>",
+  "text": "Lead the Digital Frontier Intro. Why Choose CIT? Labs Programs"
  }
 ]

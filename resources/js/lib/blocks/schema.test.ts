@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createBlock, createDocument, serializeDocument } from './document';
+import { fixture, label } from '../parity/fixtures';
+import { allowedOn, mainSiteIssue } from './block-type';
+import { createBlock, createDocument, isBlockDocument, serializeDocument } from './document';
 import { checkContent } from './content';
-import { parseBlockDocument, validateDocument, type ValidationResult } from './schema';
+import { blockModule, paletteGroups } from './registry';
+import { parseBlockDocument, parseBlockJson, scopeIssues, validateDocument, type ValidationResult } from './schema';
 import { LIMITS, type Block } from './types';
 
 const raw = (blocks: unknown[]) => ({ type: 'sic-blocks', version: 1, blocks });
@@ -129,9 +132,9 @@ describe('validateDocument: structure', () => {
         const inSection = raw([
             { id: 's1', type: 'section', props: {}, children: [{ id: 's2', type: 'section', props: {} }] },
         ]);
-        rejects(validateDocument(inSection), 'Sections can only be placed at the top level');
+        rejects(validateDocument(inSection), 'Section 2: This element can only be placed at the top level.');
         const inRow = raw([{ id: 'r1', type: 'row', props: {}, children: [{ id: 's2', type: 'section', props: {} }] }]);
-        rejects(validateDocument(inRow), 'Sections can only be placed at the top level');
+        rejects(validateDocument(inRow), 'Section 2: This element can only be placed at the top level.');
         expect(validateDocument(raw([{ id: 's1', type: 'section', props: {}, children: [] }])).ok).toBe(true);
     });
 
@@ -139,6 +142,26 @@ describe('validateDocument: structure', () => {
         const result = validateDocument(raw([leaf('image', { src: '/a.png' }, 'img1')]));
         expect(result.ok).toBe(false);
         if (!result.ok) expect(result.issues.some((issue) => issue.blockId === 'img1')).toBe(true);
+    });
+});
+
+describe('validateDocument: the Carousel Block', () => {
+    it('is refused in a post', () => {
+        rejects(
+            validateDocument(raw([leaf('carousel', {}, 'c1')])),
+            'Carousel 1: This element can only be used on Pages.',
+        );
+    });
+
+    it('is refused below the top level of a Page', () => {
+        const nested = raw([{ id: 's1', type: 'section', props: {}, children: [leaf('carousel', {}, 'c1')] }]);
+        rejects(validateDocument(nested, 'page'), 'Carousel 2: This element can only be placed at the top level.');
+    });
+
+    it('normalises its props to {} on a Page', () => {
+        const result = validateDocument(raw([leaf('carousel', { label: 'Ours' }, 'c1')]), 'page');
+        expect(result.ok).toBe(true);
+        if (result.ok) expect(result.document.blocks[0]).toEqual({ id: 'c1', type: 'carousel', props: {} });
     });
 });
 
@@ -453,5 +476,45 @@ describe('checkContent', () => {
 
         const unknown = checkContent(JSON.stringify(raw([leaf('nope')])));
         expect(unknown.ok).toBe(false);
+    });
+});
+
+interface ScopeCase {
+    name: string;
+    input: string;
+    onDepartment: boolean;
+    issues: { blockId: string; message: string }[];
+}
+
+// Mirrors `test_scope_issues_match_the_ts_implementation` in tests/Unit/Content/ContentParityTest.php.
+describe('scopeIssues: scope-issues.json', () => {
+    const cases = fixture<ScopeCase[]>('Content', 'scope-issues');
+    it.each(cases.map((c, i) => [label(c, i), c] as const))('%s', (_name, c) => {
+        // As `Content::scopeIssues`: only a valid Block document (page context) can have any.
+        const { result } = parseBlockJson(c.input, 'page');
+        const issues = isBlockDocument(c.input) && result.ok ? scopeIssues(result.document, c.onDepartment) : [];
+        expect(issues).toEqual(c.issues);
+    });
+});
+
+describe('Main site Org charts', () => {
+    it('offers the Org chart on every Page, and never in a post', () => {
+        const typesOf = (context: 'post' | 'page', onDepartment?: boolean) =>
+            paletteGroups(context, onDepartment).flatMap((entry) => entry.types);
+        expect(allowedOn(blockModule('org-chart'), false)).toBe(true);
+        expect(typesOf('page')).toContain('org-chart');
+        expect(typesOf('page', true)).toContain('org-chart');
+        expect(typesOf('page', false)).toContain('org-chart');
+        expect(typesOf('page', false)).toContain('department-cards');
+        expect(typesOf('post')).not.toContain('org-chart');
+        expect(typesOf('post')).not.toContain('department-cards');
+    });
+
+    it("refuses only the chart of the Page's own Department on the Main site", () => {
+        const kind = blockModule('org-chart');
+        const props = { heading: '', departmentId: 2, people: [] };
+        expect(mainSiteIssue(kind, { ...props, source: 'page' })).toMatch(/Department's Page/);
+        expect(mainSiteIssue(kind, { ...props, source: 'department' })).toBeNull();
+        expect(mainSiteIssue(kind, { ...props, source: 'custom' })).toBeNull();
     });
 });

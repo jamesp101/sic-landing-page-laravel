@@ -25,7 +25,7 @@ class ActionAccessTest extends TestCase
     public function test_the_public_actions_are_exactly_the_declared_ones(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['auth.forgotPassword', 'auth.login', 'auth.resetPassword', 'contact.send'],
+            ['auth.forgotPassword', 'auth.login', 'auth.resetPassword'],
             ActionRegistry::publicNames(),
         );
     }
@@ -44,7 +44,7 @@ class ActionAccessTest extends TestCase
         $cit = User::factory()->forDepartment(10)->create();
         $superadminActions = array_keys(array_filter(ActionRegistry::all(), fn (?Access $access): bool => $access === Access::Superadmin));
         $this->assertContains('departments.create', $superadminActions);
-        $this->assertContains('settings.updateLanding', $superadminActions);
+        $this->assertContains('navlinks.create', $superadminActions);
 
         foreach ($superadminActions as $name) {
             // An empty body is invalid for every one of them: it would be a 400 if the body ran first.

@@ -102,14 +102,16 @@ class StorageTest extends TestCase
 
     public function test_it_serves_the_original_of_a_missing_variant_only_for_kinds_that_have_variants(): void
     {
-        foreach (['posts/vo.webp', 'members/vm.jpg', 'members/vm.w128.webp', 'downloads/vd.webp'] as $key) {
+        foreach (['posts/vo.webp', 'posts/inline/vo.webp', 'members/vm.jpg', 'members/vm.w128.webp', 'downloads/vd.webp'] as $key) {
             Storage::putBytes($key, 'x', 'image/webp');
         }
         $this->assertSame('posts/vo.webp', Storage::servedKey('posts/vo.w640.webp'));
         $this->assertSame('members/vm.w128.webp', Storage::servedKey('members/vm.w128.webp'));
         $this->assertSame('posts/vo.webp', Storage::servedKey('posts/vo.webp'));
+        $this->assertSame('posts/inline/vo.webp', Storage::servedKey('posts/inline/vo.w640.webp'));
+        $this->assertSame('posts/inline/vo.webp', Storage::servedKey('posts/inline/vo.w960.webp'));
         // Not a variant of its kind: no lookup at all, the route answers 404.
-        foreach (['downloads/vd.w640.webp', 'posts/vo.w960.webp', 'posts/inline/vo.w640.webp', 'posts/none.w640.webp'] as $key) {
+        foreach (['downloads/vd.w640.webp', 'posts/vo.w960.webp', 'posts/inline/nested/vo.w640.webp', 'posts/none.w640.webp'] as $key) {
             $this->assertSame($key, Storage::servedKey($key));
         }
     }

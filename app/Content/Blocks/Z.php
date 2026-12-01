@@ -35,6 +35,23 @@ final class Z
         return self::string($max, "Keep this under {$max} characters.", '');
     }
 
+    /** `str(max).nullable().default(null)` in zod: a string up to `max` characters, or null (also when absent). */
+    public static function nullableStr(int $max): array
+    {
+        return [...self::str($max), 'default' => null, 'nullable' => true];
+    }
+
+    /**
+     * `.transform(fn)` in zod: `$inner`, then `$fn` on its value when it raised no issue.
+     *
+     * @param  array<string, mixed>  $inner
+     * @param  \Closure(mixed): mixed  $fn
+     */
+    public static function transform(array $inner, \Closure $fn): array
+    {
+        return ['t' => 'transform', 'inner' => $inner, 'fn' => $fn];
+    }
+
     /** @param list<string> $values */
     public static function enum(array $values, string $default, ?string $error = null): array
     {
@@ -63,6 +80,15 @@ final class Z
         return ['t' => 'array', 'item' => $item, 'max' => $max, 'min' => $min, 'maxMessage' => $maxMessage];
     }
 
+    /**
+     * `ids(max)` of schema-kit: a list of row ids, or null (also when absent). A list is normalised, never refused:
+     * only integers from 1 to {@see Limits::ID} are kept, each once in first-seen order, at most `max` of them.
+     */
+    public static function ids(int $max): array
+    {
+        return ['t' => 'ids', 'max' => $max];
+    }
+
     /** @param array<string, array<string, mixed>> $shape */
     public static function object(array $shape): array
     {
@@ -84,6 +110,9 @@ final class Z
 
         switch ($spec['t']) {
             case 'string':
+                if (($spec['nullable'] ?? false) && ($absent || $value === null)) {
+                    return null;
+                }
                 if ($absent && $spec['default'] !== null) {
                     return $spec['default'];
                 }
@@ -181,6 +210,33 @@ final class Z
                 }
 
                 return $out;
+
+            case 'ids':
+                if ($absent || $value === null) {
+                    return null;
+                }
+                if (! is_array($value)) {
+                    $add($invalid('array'));
+
+                    return null;
+                }
+                $ids = [];
+                foreach ($value as $item) {
+                    if (count($ids) >= $spec['max']) {
+                        break;
+                    }
+                    if (Js::isNumber($item) && Js::isInteger($item) && $item >= 1 && $item <= Limits::ID) {
+                        $ids[(int) $item] = true;
+                    }
+                }
+
+                return array_keys($ids);
+
+            case 'transform':
+                $before = count($issues);
+                $out = self::parse($spec['inner'], $value, $path, $issues);
+
+                return count($issues) === $before ? ($spec['fn'])($out) : $out;
 
             case 'object':
                 if (! $value instanceof stdClass || $absent) {

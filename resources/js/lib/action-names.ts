@@ -7,15 +7,14 @@ export const ACTION_NAMES = {
     account: ['changePassword', 'confirmPassword', 'deleteAccount', 'updateProfile'],
     auth: ['forgotPassword', 'login', 'logout', 'resetPassword', 'sendVerificationEmail'],
     carousels: ['create', 'delete', 'duplicate', 'placement', 'reorder', 'update'],
-    contact: ['send'],
     departments: ['create', 'delete', 'update'],
     directories: ['create', 'delete'],
     downloads: ['create', 'delete'],
-    heroSections: ['create', 'delete', 'update'],
+    footer: ['save'],
     members: ['create', 'delete', 'reorder', 'update'],
     navlinks: ['create', 'delete', 'reorder', 'update', 'useDefaultMenu'],
+    pages: ['assignRole', 'delete', 'preview', 'save'],
     posts: ['create', 'delete', 'update'],
-    settings: ['updateLanding'],
     users: ['create', 'delete', 'update'],
 } as const;
 

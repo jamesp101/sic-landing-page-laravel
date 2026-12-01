@@ -21,7 +21,8 @@
         { "path": "/api/auth/session", "publicPage": false, "private": true, "asset": false },
         { "path": "/api", "publicPage": true, "private": false, "asset": false },
         { "path": "/_actions", "publicPage": false, "private": true, "asset": false },
-        { "path": "/_actions/contact.send", "publicPage": false, "private": true, "asset": false },
+        { "path": "/_actions/auth.login", "publicPage": false, "private": true, "asset": false },
+        { "path": "/_actions/pages.preview", "publicPage": false, "private": true, "asset": false },
         { "path": "/login", "publicPage": false, "private": true, "asset": false },
         { "path": "/login/x", "publicPage": true, "private": false, "asset": false },
         { "path": "/forgot-password", "publicPage": false, "private": true, "asset": false },
@@ -31,6 +32,9 @@
         { "path": "/build/assets/app.js", "publicPage": false, "private": false, "asset": true },
         { "path": "/storages", "publicPage": true, "private": false, "asset": false },
         { "path": "/rss.xml", "publicPage": false, "private": false, "asset": false },
-        { "path": "/sitemap.xml", "publicPage": false, "private": false, "asset": false }
+        { "path": "/sitemap.xml", "publicPage": false, "private": false, "asset": false },
+        { "path": "/about", "publicPage": true, "private": false, "asset": false },
+        { "path": "/departments/cit/admissions", "publicPage": true, "private": false, "asset": false },
+        { "path": "/admin/pages/1/preview", "publicPage": false, "private": true, "asset": false }
     ]
 }

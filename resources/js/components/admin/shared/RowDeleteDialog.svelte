@@ -6,10 +6,10 @@
     import { parseActionError } from './form-utils';
     import { ROW_DELETE, ROW_DELETE_ATTR, type RowDeleteKind } from './row-delete';
 
-    /** Calls the delete action of each row kind. */
+    /** Calls the delete action of each row kind (one entry per `RowDeleteKind`). */
     const RUN: Record<RowDeleteKind, (id: number) => Promise<{ error?: unknown }>> = {
         post: (id) => actions.posts.delete({ id }),
-        heroSection: (id) => actions.heroSections.delete({ id }),
+        page: (id) => actions.pages.delete({ id }),
         department: (id) => actions.departments.delete({ id }),
         user: (id) => actions.users.delete({ id }),
     };

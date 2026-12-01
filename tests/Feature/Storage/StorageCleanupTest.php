@@ -5,6 +5,7 @@ namespace Tests\Feature\Storage;
 use App\Models\CarouselItem;
 use App\Models\Department;
 use App\Models\Member;
+use App\Models\Page;
 use App\Models\PendingUpload;
 use App\Models\Post;
 use App\Storage\KeyMatcher;
@@ -248,8 +249,25 @@ class StorageCleanupTest extends TestCase
         $this->assertContains('logo_path', $tables['departments']['columns']);
         $this->assertContains('highlight_image_path', $tables['posts']['columns']);
         $this->assertContains('overlay', $tables['carousel_items']['columns']);
+        $this->assertContains('content', $tables['pages']['columns']);
         $this->assertArrayNotHasKey('sessions', $tables->all());
         $this->assertNotContains('order', $tables['carousel_items']['columns']);
+    }
+
+    public function test_a_key_referenced_only_by_a_pages_content_document_is_kept(): void
+    {
+        $this->file('posts/inline/page-block.webp', 48);
+        $this->file('posts/orphan.webp', 48);
+        Page::query()->create([
+            'title' => 'About', 'slug' => 'about', 'status' => Page::PUBLISHED,
+            'content' => json_encode(['type' => 'sic-blocks', 'version' => 1, 'blocks' => [['type' => 'image', 'src' => '/storage/posts/inline/page-block.webp']]]),
+        ]);
+
+        $report = StorageCleanup::cleanupStorage();
+
+        $this->assertSame(['posts/orphan.webp'], $report['keys']);
+        $this->assertTrue($this->exists('posts/inline/page-block.webp'));
+        $this->assertFalse($this->exists('posts/orphan.webp'));
     }
 
     public function test_the_report_reads_like_the_ts_summary(): void

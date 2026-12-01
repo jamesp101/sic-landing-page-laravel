@@ -4,7 +4,6 @@ namespace App\Storage;
 
 use Closure;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use LogicException;
 use Throwable;
@@ -148,7 +147,7 @@ final class StoredFiles
         $key = Storage::put($prefix, $file);
         $stored[] = $key;
         if ($variants) {
-            self::storeVariant($key, $file);
+            ImageVariant::putVariantsOf($key, $file->getPathname());
         }
 
         return $key;
@@ -203,19 +202,6 @@ final class StoredFiles
             foreach ($query->get($columns === [] ? ['*'] : $columns) as $child) {
                 self::collectOwned($child, $keys, $embedded);
             }
-        }
-    }
-
-    private static function storeVariant(string $key, UploadedFile $file): void
-    {
-        try {
-            $bytes = file_get_contents($file->getPathname());
-            if ($bytes === false) {
-                throw new \RuntimeException('Could not read the stored image.');
-            }
-            ImageVariant::putVariants($key, $bytes);
-        } catch (Throwable $error) {
-            Log::error("Image variant failed: {$key}", ['exception' => $error]);
         }
     }
 }

@@ -30,14 +30,19 @@ export interface CanvasHost {
     canDrop(source: CanvasSource, parentId: string | null): boolean;
     /** Whether a drag is in progress (to suppress hover chrome in the host). */
     dragging(active: boolean): void;
+    /** Double-click on block `id` where it has no text to type: the host may open the block's own editor. */
+    activate(id: string): void;
 }
 
 const EDITOR_CSS = `
 html{scroll-behavior:auto}
 body{min-height:100vh;margin:0}
-[data-block-id]{position:relative}
+[data-block-id]{position:relative;outline:2px solid transparent;outline-offset:6px;transition:outline-color .15s ease-out,outline-offset .15s ease-out,opacity .15s ease-out}
 [data-block-id][data-hover]:not([data-selected]){outline:1px dashed var(--ring);outline-offset:2px}
 [data-block-id][data-selected]{outline:2px solid var(--ring);outline-offset:2px}
+[data-entered]{animation:sic-enter .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sic-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){[data-block-id]{transition:none}[data-entered]{animation:none}}
 [data-block-id][data-drop-target]{outline:2px dashed var(--gold-500);outline-offset:2px;background-image:linear-gradient(color-mix(in srgb,var(--gold-500) 8%,transparent),color-mix(in srgb,var(--gold-500) 8%,transparent))}
 [data-block-id][data-dragging]{opacity:.35}
 [data-empty]{min-height:4.5rem;border:1px dashed var(--border-strong);border-radius:.75rem;align-items:center;justify-content:center}
@@ -57,14 +62,19 @@ const DRAG_THRESHOLD = 5;
 
 /**
  * Builds the iframe document: the page's own styles plus the editor chrome. The root uses the public page frame
- * (`app.css`): `reading` is the Post body, `page` a content section, so the preview has the site's width and measure.
+ * (`app.css`): `reading` is the Post body, so the preview has the site's width and measure.
+ * `document` is a bare root for a Page document, whose canvas HTML frames itself as the public page does
+ * (`lib/blocks/page-canvas.ts`).
  */
-export function buildSrcdoc(options: { frame: 'reading' | 'page'; dark: boolean }): string {
+export function buildSrcdoc(options: { frame: 'reading' | 'document'; dark: boolean }): string {
     const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
         .map((node) => node.outerHTML)
         .join('\n');
-    const frame = options.frame === 'reading' ? 'reading-frame' : 'page-frame';
-    return `<!doctype html><html lang="en" class="${options.dark ? 'dark' : ''}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}<style>${EDITOR_CSS}</style></head><body class="bg-background font-sans text-foreground antialiased"><div id="sic-root" class="${frame} py-8 text-base leading-relaxed text-foreground"></div></body></html>`;
+    const root =
+        options.frame === 'document'
+            ? 'text-base leading-relaxed text-foreground'
+            : 'reading-frame py-8 text-base leading-relaxed text-foreground';
+    return `<!doctype html><html lang="en" class="${options.dark ? 'dark' : ''}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}<style>${EDITOR_CSS}</style></head><body class="bg-background font-sans text-foreground antialiased"><div id="sic-root" class="${root}"></div></body></html>`;
 }
 
 function blockOf(element: Element | null): HTMLElement | null {
@@ -300,7 +310,23 @@ export class CanvasController {
         const top = scroller?.scrollTop ?? 0;
         this.#root.innerHTML = html;
         if (scroller) scroller.scrollTop = top;
+        this.#markEntered();
         this.#applySelection();
+    }
+
+    /** Block ids the canvas has shown; null until the first render, whose blocks are not "new". */
+    #shown: Set<string> | null = null;
+
+    /** Blocks that were not on the canvas before (added, pasted, duplicated) fade in once (`data-entered`). */
+    #markEntered(): void {
+        const blocks = this.#root?.querySelectorAll<HTMLElement>('[data-block-id]') ?? [];
+        const ids = new Set<string>();
+        for (const block of blocks) {
+            const id = block.dataset.blockId ?? '';
+            ids.add(id);
+            if (this.#shown && !this.#shown.has(id)) block.setAttribute('data-entered', '');
+        }
+        this.#shown = ids;
     }
 
     setSelected(id: string | null): void {
@@ -581,8 +607,14 @@ export class CanvasController {
         const target = event.target as Element | null;
         const block = blockOf(target);
         if (!block?.dataset.blockId) return;
-        this.#host.select(block.dataset.blockId);
-        this.#editAt(block.dataset.blockId, this.#fieldAt(target, block), event);
+        const id = block.dataset.blockId;
+        this.#host.select(id);
+        // A block with no text of its own (a Carousel) is opened by its host instead of typed into.
+        if (fieldsOf(block).length === 0) {
+            this.#host.activate(id);
+            return;
+        }
+        this.#editAt(id, this.#fieldAt(target, block), event);
     }
 
     /** The text of `block` under `target`, if any. */

@@ -11,6 +11,18 @@
                 "a",
                 "/posts/a"
             ]
+        ],
+        "pageHref": [
+            [
+                "about",
+                null,
+                "/about"
+            ],
+            [
+                "labs",
+                "cit",
+                "/departments/cit/labs"
+            ]
         ]
     },
     "defaultNavLinks": [

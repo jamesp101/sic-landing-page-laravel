@@ -16,8 +16,6 @@ final class RateLimit
     public const RATE_LIMITS = [
         /** Current-password checks (confirm, change password, delete account, email change), per user. */
         'password' => ['max' => 10, 'window' => 15 * 60],
-        /** Anonymous contact form, per client IP. */
-        'contact' => ['max' => 5, 'window' => 60 * 60],
         /** Uploads that are not yet attached to a record (inline images, layer images, presigned URLs), per user. */
         'upload' => ['max' => 60, 'window' => 10 * 60],
         /** Password sign-in attempts that stay failed, per normalised email and client IP: the hard block. */
@@ -33,6 +31,8 @@ final class RateLimit
         'authPerIp' => ['max' => 100, 'window' => 60],
         /** `auth.forgotPassword` and `auth.sendVerificationEmail`, each per client IP (Better Auth's rule for its mail endpoints). */
         'mailRequestPerIp' => ['max' => 3, 'window' => 60],
+        /** `POST /api/telemetry` (page views and engagement), per client IP. */
+        'telemetry' => ['max' => 300, 'window' => 60],
     ];
 
     /** Counts one attempt for `$key` and returns false once more than `$rule['max']` attempts fall in the current window. */

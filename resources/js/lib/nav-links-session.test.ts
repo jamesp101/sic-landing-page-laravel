@@ -155,9 +155,19 @@ describe('patch', () => {
         await session.patch(3, { isActive: false });
 
         expect(updates).toEqual([
-            { id: 3, label: 'Renamed', url: '/l3', order: 2, isActive: true, parentId: 1 },
-            { id: 3, label: 'Renamed', url: '/l3', order: 2, isActive: false, parentId: 1 },
+            { id: 3, label: 'Renamed', url: '/l3', order: 2, isActive: true, parentId: 1, pageId: null },
+            { id: 3, label: 'Renamed', url: '/l3', order: 2, isActive: false, parentId: 1, pageId: null },
         ]);
+    });
+
+    it('keeps the Page target of a link when it is renamed', async () => {
+        const { port, updates } = fakePort();
+        const tree = links();
+        tree[1] = { ...tree[1], pageId: 12, pageStatus: 'published' };
+        const session = createNavLinksSession({ links: tree, port });
+
+        await session.patch(tree[1].id, { label: 'Renamed' });
+        expect(updates[0]).toMatchObject({ id: tree[1].id, label: 'Renamed', pageId: 12 });
     });
 
     it('sends parentId null for a top-level link', async () => {

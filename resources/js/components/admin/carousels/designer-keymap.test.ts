@@ -4,9 +4,11 @@ import type { KeyEventLike } from '../shared/keymap-core';
 import {
     ariaKeys,
     DESIGNER_SHORTCUTS,
+    designerKeyReach,
     nudgeDelta,
     resolveDesignerKey,
     type DesignerKeyContext,
+    type DesignerTargetFacts,
 } from './designer-keymap';
 
 const ready: DesignerKeyContext = { typing: false, inArea: true, hasSelection: true };
@@ -83,6 +85,48 @@ describe('resolveDesignerKey', () => {
         expect(resolveDesignerKey(press('s', { ctrlKey: true, altKey: true }), ready)).toBeNull();
         expect(resolveDesignerKey(press('z', { ctrlKey: true, altKey: true }), ready)).toBeNull();
         expect(resolveDesignerKey(press('d', { ctrlKey: true, shiftKey: true }), ready)).toBeNull();
+    });
+});
+
+describe('designerKeyReach', () => {
+    const at = (facts: Partial<DesignerTargetFacts> = {}): DesignerTargetFacts => ({
+        inRoot: false,
+        onRoot: false,
+        inDesignerArea: false,
+        onBody: false,
+        ...facts,
+    });
+
+    it('standalone, owns every key on the page and counts the body as in the area', () => {
+        expect(designerKeyReach(at({ onBody: true }), false)).toEqual({ owned: true, inArea: true });
+        expect(designerKeyReach(at(), false)).toEqual({ owned: true, inArea: false });
+        expect(designerKeyReach(at({ inRoot: true, inDesignerArea: true }), false)).toEqual({
+            owned: true,
+            inArea: true,
+        });
+        expect(designerKeyReach(at({ inRoot: true }), false)).toEqual({ owned: true, inArea: false });
+    });
+
+    it('embedded, leaves the body and every target outside its root to the host', () => {
+        expect(designerKeyReach(at({ onBody: true }), true)).toEqual({ owned: false, inArea: false });
+        expect(designerKeyReach(at(), true)).toEqual({ owned: false, inArea: false });
+        expect(designerKeyReach(at({ inDesignerArea: true }), true)).toEqual({ owned: false, inArea: false });
+    });
+
+    it('embedded, counts the root and the designer area as in the area', () => {
+        expect(designerKeyReach(at({ inRoot: true, onRoot: true }), true)).toEqual({ owned: true, inArea: true });
+        expect(designerKeyReach(at({ inRoot: true, inDesignerArea: true }), true)).toEqual({
+            owned: true,
+            inArea: true,
+        });
+    });
+
+    it('embedded, owns other targets in its root without counting them as in the area', () => {
+        const reach = designerKeyReach(at({ inRoot: true }), true);
+        expect(reach).toEqual({ owned: true, inArea: false });
+        const context = { typing: false, inArea: reach.inArea, hasSelection: true };
+        expect(resolveDesignerKey(press('z', { ctrlKey: true }), context)).toBe('undo');
+        expect(resolveDesignerKey(press('Delete'), context)).toBeNull();
     });
 });
 

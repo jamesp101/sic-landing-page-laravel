@@ -1,0 +1,1 @@
+import{t as e}from"./rolldown-runtime-DK3Fl9T5.js";import"./disclose-version-xihTtKlq.js";import"./legacy-CqeDp1cF.js";import{It as t,R as n,Y as r,mt as i,q as a}from"./preload-helper-Ll7wBRpE.js";var o=e({default:()=>c}),s=r(`<span class="font-medium text-foreground"><!></span>`);function c(e,r){var o=s(),c=i(o);n(c,r,`default`,{},null),t(o),a(e,o)}export{o as n,c as t};

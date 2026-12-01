@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
-import { DEMO_DEPARTMENTS, DEMO_HERO_SECTIONS, DEMO_POSTS } from './demo-data';
+import { DEMO_DEPARTMENTS, DEMO_POSTS } from './demo-data';
 import { postAction, type ActionInput } from './actions';
 import { ADMIN, CIT } from './auth-state';
 import { RUN, SEAL_BYTES } from './support';
@@ -20,8 +20,9 @@ interface Ids {
     cba: number;
     cbaPost: number;
     mainPost: number;
-    cbaHero: number;
-    mainHero: number;
+    cbaPage: number;
+    citPage: number;
+    mainPage: number;
     cbaSlide: number;
     mainSlide: number;
     cbaDownload: number;
@@ -123,8 +124,19 @@ test.beforeAll(async ({ browser }) => {
     ids.cba = await departmentId(admin, CBA_NAME);
     ids.cbaPost = await rowId(admin, '/admin/posts', DEMO_POSTS.entrepreneurshipAward.title, '/edit');
     ids.mainPost = await rowId(admin, '/admin/posts', DEMO_POSTS.foundationWeek.title, '/edit');
-    ids.cbaHero = await rowId(admin, '/admin/hero-sections', DEMO_HERO_SECTIONS.cba.title, '/edit');
-    ids.mainHero = await rowId(admin, '/admin/hero-sections', DEMO_HERO_SECTIONS.welcome.title, '/edit');
+    // A Department's page is titled with its name. The Home Page is found by its role pill: its
+    // title "Home" would also match every Department page (their slug is `home`, and `hasText` ignores case).
+    ids.cbaPage = await rowId(admin, '/admin/pages', CBA_NAME, '/edit');
+    ids.citPage = await rowId(admin, '/admin/pages', CIT_NAME, '/edit');
+    await admin.goto('/admin/pages?q=home');
+    const homeHref = await admin
+        .locator('tr', { hasText: 'Home page' })
+        .first()
+        .locator('a[href*="/edit"]')
+        .first()
+        .getAttribute('href');
+    ids.mainPage = Number(homeHref?.match(/(\d+)/)?.[1]);
+    expect(ids.mainPage, 'the Home Page').toBeGreaterThan(0);
 
     await admin.goto(`/admin/departments/${ids.cba}/members`);
     const member = await admin.locator('[data-member-id]').first().getAttribute('data-member-id');
@@ -218,7 +230,7 @@ interface Case {
 const postForm = (id: number) => ({
     multipart: { id, title: HIJACK, content: 'Hijacked', type: 'article', isFeatured: false, hideAuthor: false },
 });
-const heroJson = (id: number) => ({ json: { id, title: HIJACK, content: 'Hijacked', order: 99, isActive: false } });
+const pageJson = (id: number) => ({ json: { id, title: HIJACK, status: 'published', content: '' } });
 const slideForm = (id: number) => ({ multipart: { id, overlay: overlay(HIJACK) } });
 const member = (departmentId: number, id: number) => ({
     multipart: { id, departmentId, name: HIJACK, role: HIJACK, order: 77 },
@@ -246,52 +258,74 @@ const FOREIGN_ROWS: Case[] = [
                 status: 403,
             },
             {
-                name: `heroSections.update on a ${owner} hero section`,
-                action: 'heroSections.update',
-                input: (i) => heroJson(id(i, 'Hero')),
-                watch: edit('/admin/hero-sections', 'Hero'),
+                name: `pages.save on a ${owner} page`,
+                action: 'pages.save',
+                input: (i) => pageJson(id(i, 'Page')),
+                watch: edit('/admin/pages', 'Page'),
                 status: 403,
             },
             {
-                name: `heroSections.delete on a ${owner} hero section`,
-                action: 'heroSections.delete',
-                input: (i) => ({ json: { id: id(i, 'Hero') } }),
-                watch: edit('/admin/hero-sections', 'Hero'),
+                name: `pages.delete on a ${owner} page`,
+                action: 'pages.delete',
+                input: (i) => ({ json: { id: id(i, 'Page') } }),
+                watch: edit('/admin/pages', 'Page'),
+                status: 403,
+            },
+            {
+                // Stores nothing: the watched edit screen stays the same either way, the status is the check.
+                name: `pages.preview on a ${owner} page`,
+                action: 'pages.preview',
+                input: (i) => ({
+                    json: { id: id(i, 'Page'), content: '{"type":"sic-blocks","version":1,"blocks":[]}' },
+                }),
+                watch: edit('/admin/pages', 'Page'),
+                status: 403,
+            },
+            {
+                name: `pages.assignRole on a ${owner} page`,
+                action: 'pages.assignRole',
+                input: (i) => ({ json: { id: id(i, 'Page'), assigned: false } }),
+                watch: edit('/admin/pages', 'Page'),
                 status: 403,
             },
             {
                 name: `carousels.update on a ${owner} slide`,
                 action: 'carousels.update',
                 input: (i) => slideForm(id(i, 'Slide')),
-                watch: () => ['/admin/carousels'],
+                // The editor of the Page that shows the Slide: CBA landing page, or the Home Page for the main Slide.
+                watch: edit('/admin/pages', 'Page'),
                 status: 403,
             },
             {
                 name: `carousels.placement on a ${owner} slide`,
                 action: 'carousels.placement',
                 input: (i) => ({ json: { id: id(i, 'Slide'), showOnMain: true } }),
-                watch: () => ['/admin/carousels'],
+                // The editor of the Page that shows the Slide: CBA landing page, or the Home Page for the main Slide.
+                watch: edit('/admin/pages', 'Page'),
                 status: 403,
             },
             {
                 name: `carousels.duplicate on a ${owner} slide`,
                 action: 'carousels.duplicate',
                 input: (i) => ({ json: { id: id(i, 'Slide') } }),
-                watch: () => ['/admin/carousels'],
+                // The editor of the Page that shows the Slide: CBA landing page, or the Home Page for the main Slide.
+                watch: edit('/admin/pages', 'Page'),
                 status: 403,
             },
             {
                 name: `carousels.reorder on a ${owner} slide`,
                 action: 'carousels.reorder',
                 input: (i) => ({ json: { ids: [id(i, 'Slide')] } }),
-                watch: () => ['/admin/carousels'],
+                // The editor of the Page that shows the Slide: CBA landing page, or the Home Page for the main Slide.
+                watch: edit('/admin/pages', 'Page'),
                 status: 403,
             },
             {
                 name: `carousels.delete on a ${owner} slide`,
                 action: 'carousels.delete',
                 input: (i) => ({ json: { id: id(i, 'Slide') } }),
-                watch: () => ['/admin/carousels'],
+                // The editor of the Page that shows the Slide: CBA landing page, or the Home Page for the main Slide.
+                watch: edit('/admin/pages', 'Page'),
                 status: 403,
             },
             {
@@ -423,10 +457,24 @@ const SUPERADMIN_ONLY: Omit<Case, 'status'>[] = [
         watch: () => ['/admin/navlinks'],
     },
     {
-        name: 'settings.updateLanding',
-        action: 'settings.updateLanding',
-        input: () => ({ json: { welcomeHeroContent: HIJACK } }),
-        watch: () => ['/admin/settings/landing', '/'],
+        name: 'footer.save',
+        action: 'footer.save',
+        input: () => ({
+            json: {
+                tagline: HIJACK,
+                streetAddress: HIJACK,
+                addressLocality: HIJACK,
+                addressRegion: HIJACK,
+                postalCode: '',
+                email: `hijack-${RUN}@example.com`,
+                telephone: '(088) 813-5541',
+                socials: [],
+                quickLinks: [{ label: HIJACK, url: '/posts', pageId: null }],
+                showDepartments: false,
+                copyright: HIJACK,
+            },
+        }),
+        watch: () => ['/admin/footer'],
     },
     {
         name: 'departments.create',
@@ -477,7 +525,7 @@ function declaredActions(): Map<string, Access | undefined> {
 const DECLARED = declaredActions();
 const PUBLIC_ACTIONS = [...DECLARED].filter(([, access]) => access === 'Public').map(([name]) => name);
 
-const CREATES = ['posts.create', 'heroSections.create', 'carousels.create', 'downloads.create', 'directories.create'];
+const CREATES = ['posts.create', 'pages.save', 'carousels.create', 'downloads.create', 'directories.create'];
 const ALL_ACTIONS = [
     ...new Set([
         ...FOREIGN_ROWS.map((c) => c.action),
@@ -513,8 +561,8 @@ test.describe('signed-out visitor', () => {
         });
     }
 
-    test('contact.send is public: it reads the body (400 for an empty one)', async () => {
-        const response = await postAction(anon, 'contact.send', { multipart: {} });
+    test('auth.login is public: it reads the body (400 for an empty one)', async () => {
+        const response = await postAction(anon, 'auth.login');
         expect(response.status).toBe(400);
     });
 });
@@ -572,9 +620,9 @@ test.describe('Department user (CIT)', () => {
             }),
         );
         await keep(
-            'heroSections.delete',
-            postAction<{ id: number }>(cit, 'heroSections.create', {
-                json: { title: `${marker} hero`, content: 'Body', order: 1, isActive: true, departmentId: ids.cba },
+            'pages.delete',
+            postAction<{ id: number }>(cit, 'pages.save', {
+                json: { title: `${marker} page`, status: 'draft', departmentId: ids.cba, sections: [] },
             }),
         );
         await keep(
@@ -605,16 +653,17 @@ test.describe('Department user (CIT)', () => {
         created.push(['carousels.delete', slide.data.slide.id]);
 
         try {
-            const pages = ['/admin/posts', '/admin/hero-sections', '/admin/downloads', '/admin/carousels'];
-            const viewAs = async (scope: number) => {
+            const pages = ['/admin/posts', '/admin/pages', '/admin/downloads'];
+            // Slides are listed on the editor of the Department's landing page, not by the Admin scope.
+            const viewAs = async (scope: number, landingPage: number) => {
                 await adminContext.addCookies([{ name: 'admin_scope', value: String(scope), url: admin.url() }]);
-                return (await snapshot(pages)).join('\n');
+                return (await snapshot([...pages, `/admin/pages/${landingPage}/edit`])).join('\n');
             };
-            const cbaView = await viewAs(ids.cba);
-            const citView = await viewAs(ids.cit);
+            const cbaView = await viewAs(ids.cba, ids.cbaPage);
+            const citView = await viewAs(ids.cit, ids.citPage);
             await adminContext.addCookies([{ name: 'admin_scope', value: 'all', url: admin.url() }]);
 
-            for (const what of ['post', 'hero', 'folder', 'file', 'slide']) {
+            for (const what of ['post', 'page', 'folder', 'file', 'slide']) {
                 expect(citView, `${what} in CIT`).toContain(`${marker} ${what}`);
                 expect(cbaView, `${what} in CBA`).not.toContain(`${marker} ${what}`);
             }

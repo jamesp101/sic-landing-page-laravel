@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 /**
  * Prints `Database\Seeders\DemoData` as JSON for the Playwright specs (`e2e/demo-data.ts`), so the demo data has one
- * source. Row keys are camelCase (`heroContent`, `startDate`, `isFeatured`), the shape the TS exports had.
+ * source. Row keys are camelCase (`startDate`, `isFeatured`, `isActive`), the shape the TS exports had.
  */
 class DemoDataJson extends Command
 {

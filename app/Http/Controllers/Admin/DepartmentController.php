@@ -86,7 +86,6 @@ class DepartmentController extends Controller
             'id' => $row->id,
             'name' => $row->name,
             'description' => $row->description,
-            'heroContent' => $row->hero_content,
             'logoUrl' => Storage::publicUrl($row->logo_path),
         ]]);
     }

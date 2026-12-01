@@ -105,8 +105,8 @@ final class SchemaTest extends TestCase
     public function test_sections_only_belong_at_the_top_level(): void
     {
         $section = static fn (string $id, array $children): array => ['id' => $id, 'type' => 'section', 'props' => (object) [], 'children' => $children];
-        $this->assertRejects(self::validate(self::raw([$section('s1', [$section('s2', [])])])), 'Sections can only be placed at the top level');
-        $this->assertRejects(self::validate(self::raw([['id' => 'r1', 'type' => 'row', 'props' => (object) [], 'children' => [$section('s2', [])]]])), 'Sections can only be placed at the top level');
+        $this->assertRejects(self::validate(self::raw([$section('s1', [$section('s2', [])])])), 'Section 2: This element can only be placed at the top level.');
+        $this->assertRejects(self::validate(self::raw([['id' => 'r1', 'type' => 'row', 'props' => (object) [], 'children' => [$section('s2', [])]]])), 'Section 2: This element can only be placed at the top level.');
         $this->assertOk([$section('s1', [])]);
     }
 

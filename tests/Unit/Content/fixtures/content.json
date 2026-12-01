@@ -2019,7 +2019,7 @@
         "name": "card full",
         "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b245\",\"type\":\"card\",\"props\":{\"title\":\"T <b>\",\"body\":\"First **para** with [link](/a)\\nsecond line\\n\\n\\n  Second para & <i>\\n\\nThird\",\"imageUrl\":\"https://example.com/a.png?x=1&y=2\",\"imageAlt\":\"Alt \\\"q\\\"\",\"linkLabel\":\"Go\",\"linkHref\":\"https://example.com\"},\"children\":[{\"id\":\"b244\",\"type\":\"paragraph\",\"props\":{\"text\":\"child\"}}]}]}",
         "format": "blocks",
-        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><article class=\"flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-brand-sm\"><img src=\"https://example.com/a.png?x=1&amp;y=2\" alt=\"Alt &quot;q&quot;\" loading=\"lazy\" decoding=\"async\" class=\"aspect-video w-full object-cover\"><div class=\"flex flex-1 flex-col gap-3 p-6\"><h3 class=\"text-lg font-bold text-primary\">T &lt;b&gt;</h3><p class=\"text-sm leading-relaxed text-muted-foreground\">First <strong class=\"font-bold text-primary\">para</strong> with <a href=\"/a\" class=\"font-medium text-link underline underline-offset-2 hover:no-underline\">link</a><br>second line</p><p class=\"text-sm leading-relaxed text-muted-foreground\">Second para &amp; &lt;i&gt;</p><p class=\"text-sm leading-relaxed text-muted-foreground\">Third</p><div class=\"flex flex-col gap-3\"><p class=\"leading-relaxed text-base text-foreground\">child</p></div><a href=\"https://example.com\" class=\"mt-auto text-sm font-semibold text-link underline-offset-4 hover:underline\" target=\"_blank\" rel=\"noopener noreferrer\">Go<span aria-hidden=\"true\"> →</span></a></div></article></div>",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><article class=\"flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-brand-sm\"><img src=\"https://example.com/a.png?x=1&amp;y=2\" alt=\"Alt &quot;q&quot;\" loading=\"lazy\" decoding=\"async\" class=\"aspect-video w-full object-cover\"><div class=\"flex flex-1 flex-col gap-3 p-6\"><h3 class=\"text-lg font-bold text-primary\">T &lt;b&gt;</h3><p class=\"text-sm leading-relaxed text-muted-foreground\">First <strong class=\"font-bold text-primary\">para</strong> with <a href=\"/a\" class=\"font-medium text-link underline underline-offset-2 hover:no-underline\">link</a><br>second line</p><p class=\"text-sm leading-relaxed text-muted-foreground\">Second para &amp; &lt;i&gt;</p><p class=\"text-sm leading-relaxed text-muted-foreground\">Third</p><div class=\"flex flex-col gap-3\"><p class=\"leading-relaxed text-base text-foreground\">child</p></div><a href=\"https://example.com\" class=\"mt-auto py-0.5 text-sm font-semibold text-link underline-offset-4 hover:underline\" target=\"_blank\" rel=\"noopener noreferrer\">Go<span aria-hidden=\"true\"> →</span></a></div></article></div>",
         "text": "T <b> First para with link second line Second para & <i> Third child",
         "excerpt": "T <b> First para with link second line Second para & <i> Third child",
         "check": {
@@ -2033,7 +2033,7 @@
         "name": "card internal link",
         "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b246\",\"type\":\"card\",\"props\":{\"title\":\"T\",\"linkLabel\":\"Go\",\"linkHref\":\"/x\"}}]}",
         "format": "blocks",
-        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><article class=\"flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-brand-sm\"><div class=\"flex flex-1 flex-col gap-3 p-6\"><h3 class=\"text-lg font-bold text-primary\">T</h3><a href=\"/x\" class=\"mt-auto text-sm font-semibold text-link underline-offset-4 hover:underline\">Go<span aria-hidden=\"true\"> →</span></a></div></article></div>",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><article class=\"flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-brand-sm\"><div class=\"flex flex-1 flex-col gap-3 p-6\"><h3 class=\"text-lg font-bold text-primary\">T</h3><a href=\"/x\" class=\"mt-auto py-0.5 text-sm font-semibold text-link underline-offset-4 hover:underline\">Go<span aria-hidden=\"true\"> →</span></a></div></article></div>",
         "text": "T",
         "excerpt": "T",
         "check": {
@@ -4040,7 +4040,7 @@
         "excerpt": "",
         "check": {
             "ok": false,
-            "message": "Section 2: Sections can only be placed at the top level."
+            "message": "Section 2: This element can only be placed at the top level."
         },
         "searchText": "",
         "hasAlbum": false
@@ -4054,7 +4054,7 @@
         "excerpt": "",
         "check": {
             "ok": false,
-            "message": "Section 2: Sections can only be placed at the top level."
+            "message": "Section 2: This element can only be placed at the top level."
         },
         "searchText": "",
         "hasAlbum": false
@@ -4651,7 +4651,7 @@
         "name": "all types",
         "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b426\",\"type\":\"section\",\"props\":{},\"children\":[{\"id\":\"b425\",\"type\":\"row\",\"props\":{},\"children\":[{\"id\":\"b408\",\"type\":\"heading\",\"props\":{\"text\":\"Title\",\"level\":3}},{\"id\":\"b409\",\"type\":\"paragraph\",\"props\":{\"text\":\"Hello **world**\"}},{\"id\":\"b410\",\"type\":\"list\",\"props\":{}},{\"id\":\"b411\",\"type\":\"quote\",\"props\":{\"text\":\"Quote\",\"cite\":\"Someone\"}},{\"id\":\"b412\",\"type\":\"button\",\"props\":{\"label\":\"Learn\",\"href\":\"/\"}},{\"id\":\"b413\",\"type\":\"badges\",\"props\":{\"items\":[\"a\",\"b\"]}},{\"id\":\"b414\",\"type\":\"card\",\"props\":{\"title\":\"Card\",\"linkLabel\":\"Go\",\"linkHref\":\"/go\"}},{\"id\":\"b415\",\"type\":\"image\",\"props\":{\"src\":\"https://example.com/a.png\",\"alt\":\"An image\",\"width\":640,\"height\":480}},{\"id\":\"b416\",\"type\":\"table\",\"props\":{\"rows\":[[\"a\",\"b\"],[\"c\",\"d\"]]}},{\"id\":\"b417\",\"type\":\"accordion\",\"props\":{\"items\":[{\"title\":\"Q\",\"body\":\"A\"}]}},{\"id\":\"b418\",\"type\":\"callout\",\"props\":{\"tone\":\"warning\",\"title\":\"T\",\"text\":\"x\"}},{\"id\":\"b419\",\"type\":\"stats\",\"props\":{\"items\":[{\"value\":\"1\",\"label\":\"l\",\"hint\":\"\"}]}},{\"id\":\"b420\",\"type\":\"video\",\"props\":{\"url\":\"https://youtu.be/dQw4w9WgXcQ\",\"title\":\"Tour\"}},{\"id\":\"b421\",\"type\":\"event\",\"props\":{\"title\":\"Fest\",\"start\":\"2026-08-15T08:00\",\"end\":\"2026-08-15T10:00\"}},{\"id\":\"b422\",\"type\":\"markdown\",\"props\":{\"source\":\"# Legacy\"}},{\"id\":\"b423\",\"type\":\"spacer\",\"props\":{}},{\"id\":\"b424\",\"type\":\"divider\",\"props\":{}}]}]},{\"id\":\"b428\",\"type\":\"grid\",\"props\":{},\"children\":[{\"id\":\"b427\",\"type\":\"paragraph\",\"props\":{\"text\":\"g\"}}]},{\"id\":\"b431\",\"type\":\"columns\",\"props\":{},\"children\":[{\"id\":\"b430\",\"type\":\"row\",\"props\":{},\"children\":[{\"id\":\"b429\",\"type\":\"paragraph\",\"props\":{\"text\":\"c\"}}]}]},{\"id\":\"b432\",\"type\":\"paragraph\",\"props\":{\"text\":\"end\"}}]}",
         "format": "blocks",
-        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><section class=\"rounded-2xl bg-surface-alt p-6 md:p-8\"><div class=\"flex flex-col gap-5\"><div class=\"flex [&>*]:min-w-0 flex-col md:flex-row md:[&>*]:flex-1 gap-4 items-stretch justify-start\"><h3 class=\"text-xl font-bold text-primary\">Title</h3><p class=\"leading-relaxed text-base text-foreground\">Hello <strong class=\"font-bold text-primary\">world</strong></p><blockquote class=\"border-l-4 border-gold-500 pl-4 italic text-muted-foreground\"><p class=\"leading-relaxed\">Quote</p><footer class=\"mt-2 text-sm font-semibold not-italic text-foreground\">— Someone</footer></blockquote><div class=\"flex justify-start\"><a href=\"/\" class=\"inline-flex min-h-11 items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors duration-200 ease-out bg-brand-800 text-white shadow-brand-sm hover:bg-brand-700 dark:bg-gold-500 dark:text-brand-950 dark:hover:bg-gold-400\">Learn</a></div><ul class=\"flex flex-wrap gap-1.5\"><li class=\"inline-flex items-center rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-semibold text-brand-700\">a</li><li class=\"inline-flex items-center rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-semibold text-brand-700\">b</li></ul><article class=\"flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-brand-sm\"><div class=\"flex flex-1 flex-col gap-3 p-6\"><h3 class=\"text-lg font-bold text-primary\">Card</h3><a href=\"/go\" class=\"mt-auto text-sm font-semibold text-link underline-offset-4 hover:underline\">Go<span aria-hidden=\"true\"> →</span></a></div></article><figure><img src=\"https://example.com/a.png\" alt=\"An image\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl\"></figure><div class=\"overflow-x-auto\"><table class=\"w-full border-collapse text-left text-sm\"><thead><tr><th scope=\"col\" class=\"border-b-2 border-border-strong bg-surface-alt px-4 py-2 text-left font-semibold text-primary\">a</th><th scope=\"col\" class=\"border-b-2 border-border-strong bg-surface-alt px-4 py-2 text-left font-semibold text-primary\">b</th></tr></thead><tbody><tr><td class=\"border-b border-border px-4 py-2 align-top text-foreground\">c</td><td class=\"border-b border-border px-4 py-2 align-top text-foreground\">d</td></tr></tbody></table></div><div class=\"flex flex-col gap-3\"><details class=\"group rounded-xl border border-border bg-surface-alt p-4\"><summary class=\"flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-primary [&::-webkit-details-marker]:hidden\"><span>Q</span><svg class=\"h-4 w-4 shrink-0 transition-transform group-open:rotate-180\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary><div class=\"mt-3 flex flex-col gap-2\"><p class=\"text-sm leading-relaxed text-muted-foreground\">A</p></div></details></div><div role=\"note\" class=\"flex flex-col gap-1 rounded-xl border p-4 border-gold-500/40 bg-gold-500/10 text-foreground\"><p class=\"font-bold\"><span class=\"sr-only\">Warning: </span>T</p><p class=\"text-sm leading-relaxed\">x</p></div><dl class=\"grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4\"><div class=\"flex flex-col gap-1 rounded-2xl border border-border bg-surface p-5 text-center shadow-brand-sm\"><dt class=\"order-2 text-sm font-medium text-muted-foreground\">l</dt><dd class=\"order-1 text-3xl font-bold text-primary\">1</dd></div></dl><figure><div class=\"aspect-video overflow-hidden rounded-xl border border-border bg-surface-alt\"><iframe src=\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ\" title=\"Tour\" loading=\"lazy\" allow=\"encrypted-media; picture-in-picture; fullscreen\" allowfullscreen referrerpolicy=\"strict-origin-when-cross-origin\" sandbox=\"allow-scripts allow-same-origin allow-presentation allow-popups\" class=\"h-full w-full\"></iframe></div></figure><div class=\"rounded-2xl border border-border bg-surface p-5 shadow-brand-sm\"><p class=\"mb-3 text-lg font-bold text-primary\">Fest</p><dl class=\"grid gap-4 text-sm sm:grid-cols-2\"><div><dt class=\"text-xs font-semibold uppercase tracking-wide text-muted-foreground\">When</dt><dd class=\"mt-0.5 text-foreground\"><time datetime=\"2026-08-15T08:00\">August 15, 2026, 8:00 AM</time> – <time datetime=\"2026-08-15T10:00\">10:00 AM</time></dd></div></dl></div><div><div data-sic-markdown><h2 class=\"mt-8 mb-3 text-2xl font-bold text-primary\">Legacy</h2></div></div><div class=\"h-6\" aria-hidden=\"true\"></div><div class=\"py-1\"><hr class=\"border-border\"></div></div></div></section><div class=\"grid [&>*]:min-w-0 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4\"><p class=\"leading-relaxed text-base text-foreground\">g</p></div><div class=\"grid grid-cols-1 [&>*]:min-w-0 md:grid-cols-2 gap-8\"><div class=\"flex [&>*]:min-w-0 flex-col md:flex-row md:[&>*]:flex-1 gap-4 items-stretch justify-start\"><p class=\"leading-relaxed text-base text-foreground\">c</p></div></div><p class=\"leading-relaxed text-base text-foreground\">end</p></div>",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><section class=\"rounded-2xl bg-surface-alt p-6 md:p-8\"><div class=\"flex flex-col gap-5\"><div class=\"flex [&>*]:min-w-0 flex-col md:flex-row md:[&>*]:flex-1 gap-4 items-stretch justify-start\"><h3 class=\"text-xl font-bold text-primary\">Title</h3><p class=\"leading-relaxed text-base text-foreground\">Hello <strong class=\"font-bold text-primary\">world</strong></p><blockquote class=\"border-l-4 border-gold-500 pl-4 italic text-muted-foreground\"><p class=\"leading-relaxed\">Quote</p><footer class=\"mt-2 text-sm font-semibold not-italic text-foreground\">— Someone</footer></blockquote><div class=\"flex justify-start\"><a href=\"/\" class=\"inline-flex min-h-11 items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors duration-200 ease-out bg-brand-800 text-white shadow-brand-sm hover:bg-brand-700 dark:bg-gold-500 dark:text-brand-950 dark:hover:bg-gold-400\">Learn</a></div><ul class=\"flex flex-wrap gap-1.5\"><li class=\"inline-flex items-center rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-semibold text-brand-700\">a</li><li class=\"inline-flex items-center rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-semibold text-brand-700\">b</li></ul><article class=\"flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-brand-sm\"><div class=\"flex flex-1 flex-col gap-3 p-6\"><h3 class=\"text-lg font-bold text-primary\">Card</h3><a href=\"/go\" class=\"mt-auto py-0.5 text-sm font-semibold text-link underline-offset-4 hover:underline\">Go<span aria-hidden=\"true\"> →</span></a></div></article><figure><img src=\"https://example.com/a.png\" alt=\"An image\" width=\"640\" height=\"480\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl\"></figure><div class=\"overflow-x-auto\"><table class=\"w-full border-collapse text-left text-sm\"><thead><tr><th scope=\"col\" class=\"border-b-2 border-border-strong bg-surface-alt px-4 py-2 text-left font-semibold text-primary\">a</th><th scope=\"col\" class=\"border-b-2 border-border-strong bg-surface-alt px-4 py-2 text-left font-semibold text-primary\">b</th></tr></thead><tbody><tr><td class=\"border-b border-border px-4 py-2 align-top text-foreground\">c</td><td class=\"border-b border-border px-4 py-2 align-top text-foreground\">d</td></tr></tbody></table></div><div class=\"flex flex-col gap-3\"><details class=\"group rounded-xl border border-border bg-surface-alt p-4\"><summary class=\"flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-primary [&::-webkit-details-marker]:hidden\"><span>Q</span><svg class=\"h-4 w-4 shrink-0 transition-transform group-open:rotate-180\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary><div class=\"mt-3 flex flex-col gap-2\"><p class=\"text-sm leading-relaxed text-muted-foreground\">A</p></div></details></div><div role=\"note\" class=\"flex flex-col gap-1 rounded-xl border p-4 border-gold-500/40 bg-gold-500/10 text-foreground\"><p class=\"font-bold\"><span class=\"sr-only\">Warning: </span>T</p><p class=\"text-sm leading-relaxed\">x</p></div><dl class=\"grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4\"><div class=\"flex flex-col gap-1 rounded-2xl border border-border bg-surface p-5 text-center shadow-brand-sm\"><dt class=\"order-2 text-sm font-medium text-muted-foreground\">l</dt><dd class=\"order-1 text-3xl font-bold text-primary\">1</dd></div></dl><figure><div class=\"aspect-video overflow-hidden rounded-xl border border-border bg-surface-alt\"><iframe src=\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ\" title=\"Tour\" loading=\"lazy\" allow=\"encrypted-media; picture-in-picture; fullscreen\" allowfullscreen referrerpolicy=\"strict-origin-when-cross-origin\" sandbox=\"allow-scripts allow-same-origin allow-presentation allow-popups\" class=\"h-full w-full\"></iframe></div></figure><div class=\"rounded-2xl border border-border bg-surface p-5 shadow-brand-sm\"><p class=\"mb-3 text-lg font-bold text-primary\">Fest</p><dl class=\"grid gap-4 text-sm sm:grid-cols-2\"><div><dt class=\"text-xs font-semibold uppercase tracking-wide text-muted-foreground\">When</dt><dd class=\"mt-0.5 text-foreground\"><time datetime=\"2026-08-15T08:00\">August 15, 2026, 8:00 AM</time> – <time datetime=\"2026-08-15T10:00\">10:00 AM</time></dd></div></dl></div><div><div data-sic-markdown><h2 class=\"mt-8 mb-3 text-2xl font-bold text-primary\">Legacy</h2></div></div><div class=\"h-6\" aria-hidden=\"true\"></div><div class=\"py-1\"><hr class=\"border-border\"></div></div></div></section><div class=\"grid [&>*]:min-w-0 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4\"><p class=\"leading-relaxed text-base text-foreground\">g</p></div><div class=\"grid grid-cols-1 [&>*]:min-w-0 md:grid-cols-2 gap-8\"><div class=\"flex [&>*]:min-w-0 flex-col md:flex-row md:[&>*]:flex-1 gap-4 items-stretch justify-start\"><p class=\"leading-relaxed text-base text-foreground\">c</p></div></div><p class=\"leading-relaxed text-base text-foreground\">end</p></div>",
         "text": "Title Hello world Quote a, b Card a b c d Q A T x 1 l Fest August 15, 2026 8:00 AM Legacy g c end",
         "excerpt": "Title Hello world Quote a, b Card a b c d Q A T x 1 l Fest August 15, 2026 8:00 AM Legacy g c end",
         "check": {
@@ -4833,7 +4833,7 @@
         "name": "md headings",
         "input": "# One\n\n## Two\n\n###### Six\n\n####### Seven\n\n#NoSpace\n\n#   Spaced   ",
         "format": "markdown",
-        "html": "<div data-sic-markdown><h2 class=\"mt-8 mb-3 text-2xl font-bold text-primary\">One</h2>\n<h3 class=\"mt-6 mb-2 text-xl font-bold text-primary\">Two</h3>\n<h6 class=\"mt-4 mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground\">Six</h6>\n<p class=\"my-3 leading-relaxed text-foreground\">####### Seven</p>\n<p class=\"my-3 leading-relaxed text-foreground\">#NoSpace</p>\n<h2 class=\"mt-8 mb-3 text-2xl font-bold text-primary\">Spaced</h2></div>",
+        "html": "<div data-sic-markdown><h2 class=\"mt-8 mb-3 text-2xl font-bold text-primary\">One</h2>\n<h3 class=\"mt-6 mb-2 text-xl font-bold text-primary\">Two</h3>\n<h4 class=\"mt-5 mb-2 text-lg font-semibold text-primary\">Six</h4>\n<p class=\"my-3 leading-relaxed text-foreground\">####### Seven</p>\n<p class=\"my-3 leading-relaxed text-foreground\">#NoSpace</p>\n<h2 class=\"mt-8 mb-3 text-2xl font-bold text-primary\">Spaced</h2></div>",
         "text": "One Two Six ####### Seven #NoSpace Spaced",
         "excerpt": "One Two Six ####### Seven #NoSpace Spaced",
         "check": {
@@ -5799,7 +5799,7 @@
         "name": "card palette colours",
         "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"c11\",\"type\":\"card\",\"props\":{\"title\":\"T\",\"body\":\"B\",\"linkLabel\":\"Go\",\"linkHref\":\"/x\",\"color\":\"surface\",\"background\":\"navy\"}}]}",
         "format": "blocks",
-        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><article class=\"flex flex-col overflow-hidden rounded-2xl border border-border bg-brand-800 shadow-brand-sm text-surface\"><div class=\"flex flex-1 flex-col gap-3 p-6\"><h3 class=\"text-lg font-bold\">T</h3><p class=\"text-sm leading-relaxed\">B</p><a href=\"/x\" class=\"mt-auto text-sm font-semibold underline-offset-4 hover:underline\">Go<span aria-hidden=\"true\"> →</span></a></div></article></div>",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><article class=\"flex flex-col overflow-hidden rounded-2xl border border-border bg-brand-800 shadow-brand-sm text-surface\"><div class=\"flex flex-1 flex-col gap-3 p-6\"><h3 class=\"text-lg font-bold\">T</h3><p class=\"text-sm leading-relaxed\">B</p><a href=\"/x\" class=\"mt-auto py-0.5 text-sm font-semibold underline-offset-4 hover:underline\">Go<span aria-hidden=\"true\"> →</span></a></div></article></div>",
         "text": "T B",
         "excerpt": "T B",
         "check": {
@@ -5961,6 +5961,567 @@
             "message": "Section 1: Pick a palette colour or enter a hex colour such as #0a2e6e."
         },
         "searchText": "In",
+        "hasAlbum": false
+    },
+    {
+        "name": "image inline width",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b900\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"width\":1200,\"height\":800}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\" alt=\"Campus\" width=\"1200\" height=\"800\" srcset=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.w640.webp 640w, /storage/posts/inline/0123456789abcdef0123456789abcdef.w960.webp 960w, /storage/posts/inline/0123456789abcdef0123456789abcdef.webp 1200w\" sizes=\"(min-width: 1200px) 1200px, 100vw\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b900\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"decorative\":false,\"caption\":\"\",\"width\":1200,\"height\":800,\"link\":\"\",\"color\":\"\",\"background\":\"\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "image inline no width",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b901\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><figure><img src=\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\" alt=\"Campus\" loading=\"lazy\" decoding=\"async\" class=\"h-auto max-w-full rounded-xl\"></figure></div>",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b901\",\"type\":\"image\",\"props\":{\"src\":\"/storage/posts/inline/0123456789abcdef0123456789abcdef.webp\",\"alt\":\"Campus\",\"decorative\":false,\"caption\":\"\",\"width\":null,\"height\":null,\"link\":\"\",\"color\":\"\",\"background\":\"\"}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "album inline 2",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b902\",\"type\":\"album\",\"props\":{\"columns\":2,\"images\":[{\"src\":\"/storage/posts/inline/a1.webp\",\"alt\":\"One\",\"caption\":\"\"},{\"src\":\"/storage/posts/inline/a2.jpg\",\"alt\":\"Two\",\"caption\":\"Cap\"}]}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div data-album><ul class=\"grid grid-cols-2 gap-3\"><li><a href=\"/storage/posts/inline/a1.webp\" data-album-item class=\"block overflow-hidden rounded-xl border border-border bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none\"><img src=\"/storage/posts/inline/a1.webp\" alt=\"One\" srcset=\"/storage/posts/inline/a1.w640.webp 640w, /storage/posts/inline/a1.w960.webp 960w, /storage/posts/inline/a1.webp 1600w\" sizes=\"50vw\" loading=\"lazy\" decoding=\"async\" class=\"aspect-square w-full object-cover transition-transform motion-safe:hover:scale-105\"></a></li><li><a href=\"/storage/posts/inline/a2.jpg\" data-album-item data-caption=\"Cap\" class=\"block overflow-hidden rounded-xl border border-border bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none\"><img src=\"/storage/posts/inline/a2.jpg\" alt=\"Two\" srcset=\"/storage/posts/inline/a2.w640.webp 640w, /storage/posts/inline/a2.w960.webp 960w, /storage/posts/inline/a2.jpg 1600w\" sizes=\"50vw\" loading=\"lazy\" decoding=\"async\" class=\"aspect-square w-full object-cover transition-transform motion-safe:hover:scale-105\"></a></li></ul></div></div>",
+        "text": "One Two Cap",
+        "excerpt": "One Two Cap",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b902\",\"type\":\"album\",\"props\":{\"images\":[{\"src\":\"/storage/posts/inline/a1.webp\",\"alt\":\"One\",\"caption\":\"\"},{\"src\":\"/storage/posts/inline/a2.jpg\",\"alt\":\"Two\",\"caption\":\"Cap\"}],\"columns\":2}}]}"
+        },
+        "searchText": "One Two Cap",
+        "hasAlbum": true
+    },
+    {
+        "name": "album inline 4 external",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b903\",\"type\":\"album\",\"props\":{\"columns\":4,\"images\":[{\"src\":\"/storage/posts/inline/a1.webp\",\"alt\":\"One\",\"caption\":\"\"},{\"src\":\"https://example.com/a.png\",\"alt\":\"External\",\"caption\":\"\"}]}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><div data-album><ul class=\"grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3\"><li><a href=\"/storage/posts/inline/a1.webp\" data-album-item class=\"block overflow-hidden rounded-xl border border-border bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none\"><img src=\"/storage/posts/inline/a1.webp\" alt=\"One\" srcset=\"/storage/posts/inline/a1.w640.webp 640w, /storage/posts/inline/a1.w960.webp 960w, /storage/posts/inline/a1.webp 1600w\" sizes=\"(min-width: 64rem) 25vw, (min-width: 40rem) 33vw, 50vw\" loading=\"lazy\" decoding=\"async\" class=\"aspect-square w-full object-cover transition-transform motion-safe:hover:scale-105\"></a></li><li><a href=\"https://example.com/a.png\" data-album-item class=\"block overflow-hidden rounded-xl border border-border bg-surface-alt focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none\"><img src=\"https://example.com/a.png\" alt=\"External\" loading=\"lazy\" decoding=\"async\" class=\"aspect-square w-full object-cover transition-transform motion-safe:hover:scale-105\"></a></li></ul></div></div>",
+        "text": "One External",
+        "excerpt": "One External",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b903\",\"type\":\"album\",\"props\":{\"images\":[{\"src\":\"/storage/posts/inline/a1.webp\",\"alt\":\"One\",\"caption\":\"\"},{\"src\":\"https://example.com/a.png\",\"alt\":\"External\",\"caption\":\"\"}],\"columns\":4}}]}"
+        },
+        "searchText": "One External",
+        "hasAlbum": true
+    },
+    {
+        "name": "card inline image",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b904\",\"type\":\"card\",\"props\":{\"title\":\"Card\",\"body\":\"Text\",\"imageUrl\":\"/storage/posts/inline/c1.webp\",\"imageAlt\":\"Card image\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><article class=\"flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-brand-sm\"><img src=\"/storage/posts/inline/c1.webp\" alt=\"Card image\" srcset=\"/storage/posts/inline/c1.w640.webp 640w, /storage/posts/inline/c1.w960.webp 960w, /storage/posts/inline/c1.webp 1600w\" sizes=\"(min-width: 90rem) 87rem, 100vw\" loading=\"lazy\" decoding=\"async\" class=\"aspect-video w-full object-cover\"><div class=\"flex flex-1 flex-col gap-3 p-6\"><h3 class=\"text-lg font-bold text-primary\">Card</h3><p class=\"text-sm leading-relaxed text-muted-foreground\">Text</p></div></article></div>",
+        "text": "Card Text",
+        "excerpt": "Card Text",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b904\",\"type\":\"card\",\"props\":{\"title\":\"Card\",\"body\":\"Text\",\"imageUrl\":\"/storage/posts/inline/c1.webp\",\"imageAlt\":\"Card image\",\"linkLabel\":\"\",\"linkHref\":\"\",\"color\":\"\",\"background\":\"\"},\"children\":[]}]}"
+        },
+        "searchText": "Card Text",
+        "hasAlbum": false
+    },
+    {
+        "name": "banner in a post",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"banner\",\"props\":{\"title\":\"Welcome\"}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Banner 1: This element can only be used on Pages."
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "banner nested in a section",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"section\",\"props\":{},\"children\":[{\"id\":\"b2\",\"type\":\"banner\",\"props\":{\"title\":\"Welcome\"}}]}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Banner 2: This element can only be placed at the top level."
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "banner and a paragraph on a page",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"banner\",\"props\":{\"eyebrow\":\"Admissions\",\"title\":\"Apply now\",\"lead\":\"Open all year.\"}},{\"id\":\"b2\",\"type\":\"paragraph\",\"props\":{\"text\":\"Body text\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><p class=\"leading-relaxed text-base text-foreground\">Body text</p></div>",
+        "text": "Body text",
+        "excerpt": "Body text",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"banner\",\"props\":{\"eyebrow\":\"Admissions\",\"title\":\"Apply now\",\"lead\":\"Open all year.\",\"departmentIntro\":false}},{\"id\":\"b2\",\"type\":\"paragraph\",\"props\":{\"text\":\"Body text\",\"size\":\"base\",\"tone\":\"default\",\"align\":\"inherit\",\"color\":\"\",\"background\":\"\"}}]}"
+        },
+        "searchText": "Body text",
+        "hasAlbum": false
+    },
+    {
+        "name": "post list in a post",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"post-list\",\"props\":{}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Post list 1: This element can only be used on Pages."
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "post list defaults on a page",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"post-list\",\"props\":{}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"post-list\",\"props\":{\"heading\":\"\",\"limit\":6}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "post list limit too big",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"post-list\",\"props\":{\"heading\":\"News\",\"limit\":13}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Post list 1: limit: Too big: expected number to be <=12"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "post list nested in a section",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"section\",\"props\":{},\"children\":[{\"id\":\"b2\",\"type\":\"post-list\",\"props\":{}}]}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Post list 2: This element can only be placed at the top level."
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "download list on a page",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"download-list\",\"props\":{\"heading\":\"Forms\",\"limit\":24}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"download-list\",\"props\":{\"heading\":\"Forms\",\"limit\":24,\"directoryId\":null}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "download list limit too small",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"download-list\",\"props\":{\"limit\":2}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Download list 1: limit: Too small: expected number to be >=3"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "download list in a post",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"download-list\",\"props\":{}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Download list 1: This element can only be used on Pages."
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "department cards departments normalised",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"department-cards\",\"props\":{\"departmentIds\":[3,1,3,0,-2,1.5,\"4\",null,2.0,2147483648,5]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"department-cards\",\"props\":{\"heading\":\"\",\"departmentIds\":[3,1,2,5]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "department cards departments capped",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"department-cards\",\"props\":{\"departmentIds\":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"department-cards\",\"props\":{\"heading\":\"\",\"departmentIds\":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "department cards every department",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"department-cards\",\"props\":{\"heading\":\"Schools\",\"departmentIds\":null}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"department-cards\",\"props\":{\"heading\":\"Schools\",\"departmentIds\":null}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "department cards no departments",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"department-cards\",\"props\":{\"departmentIds\":[]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"department-cards\",\"props\":{\"heading\":\"\",\"departmentIds\":[]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "department cards departments not a list",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"department-cards\",\"props\":{\"departmentIds\":\"1,2\"}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Department cards 1: departmentIds: Invalid input: expected array, received string"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "download list directory",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"download-list\",\"props\":{\"directoryId\":7}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"download-list\",\"props\":{\"heading\":\"\",\"limit\":6,\"directoryId\":7}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "download list directory zero",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"download-list\",\"props\":{\"directoryId\":0}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Download list 1: directoryId: Too small: expected number to be >=1"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "download list directory not an integer",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"download-list\",\"props\":{\"directoryId\":1.5}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Download list 1: directoryId: Invalid input: expected int, received number"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "download list directory a string",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b1\",\"type\":\"download-list\",\"props\":{\"directoryId\":\"7\"}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Download list 1: directoryId: Invalid input: expected number, received string"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "carousel in a post",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"c1\",\"type\":\"carousel\",\"props\":{}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Carousel 1: This element can only be used on Pages."
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "carousel nested in a section",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"s1\",\"type\":\"section\",\"props\":{},\"children\":[{\"id\":\"c1\",\"type\":\"carousel\",\"props\":{}}]}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Carousel 2: This element can only be placed at the top level."
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "carousel and a paragraph on a page",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"c1\",\"type\":\"carousel\",\"props\":{\"tall\":true}},{\"id\":\"p1\",\"type\":\"paragraph\",\"props\":{\"text\":\"Body text\"}}]}",
+        "format": "blocks",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><p class=\"leading-relaxed text-base text-foreground\">Body text</p></div>",
+        "text": "Body text",
+        "excerpt": "Body text",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"c1\",\"type\":\"carousel\",\"props\":{}},{\"id\":\"p1\",\"type\":\"paragraph\",\"props\":{\"text\":\"Body text\",\"size\":\"base\",\"tone\":\"default\",\"align\":\"inherit\",\"color\":\"\",\"background\":\"\"}}]}"
+        },
+        "searchText": "Body text",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart without a source on a page",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"Our people\"}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"Our people\",\"source\":\"page\",\"departmentId\":null,\"people\":[]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart of a chosen department",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"department\",\"departmentId\":4}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"\",\"source\":\"department\",\"departmentId\":4,\"people\":[]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart of a department without one chosen",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"department\"}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Org chart 1: Choose a department."
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom people",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"a\",\"name\":\"Ana Cruz\",\"role\":\"Dean\",\"imageUrl\":\"/storage/members/a.webp\",\"parentId\":null},{\"id\":\"b\",\"name\":\"Ben Reyes\",\"role\":\"Registrar\",\"imageUrl\":\"\",\"parentId\":\"a\"},{\"id\":\"c\",\"name\":\"Cy Lim\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"\",\"source\":\"custom\",\"departmentId\":null,\"people\":[{\"id\":\"a\",\"name\":\"Ana Cruz\",\"role\":\"Dean\",\"imageUrl\":\"/storage/members/a.webp\",\"parentId\":null},{\"id\":\"b\",\"name\":\"Ben Reyes\",\"role\":\"Registrar\",\"imageUrl\":\"\",\"parentId\":\"a\"},{\"id\":\"c\",\"name\":\"Cy Lim\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom unknown and self parents become top level",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"zz\"},{\"id\":\"b\",\"name\":\"Ben\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"b\"},{\"id\":\"c\",\"name\":\"Cy\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"\",\"source\":\"custom\",\"departmentId\":null,\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"b\",\"name\":\"Ben\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"c\",\"name\":\"Cy\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom cycle is broken at its first person",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"x\",\"name\":\"Root\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"b\"},{\"id\":\"b\",\"name\":\"Ben\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"},{\"id\":\"c\",\"name\":\"Cy\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"b\"}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"\",\"source\":\"custom\",\"departmentId\":null,\"people\":[{\"id\":\"x\",\"name\":\"Root\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"b\",\"name\":\"Ben\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"},{\"id\":\"c\",\"name\":\"Cy\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"b\"}]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom repeated and empty ids are dropped",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"a\",\"name\":\"Again\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"\",\"name\":\"Nobody\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"b\",\"name\":\"Ben\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"\",\"source\":\"custom\",\"departmentId\":null,\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"b\",\"name\":\"Ben\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom keeps the first 60 people",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"p1\",\"name\":\"Person 1\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"p2\",\"name\":\"Person 2\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p3\",\"name\":\"Person 3\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p4\",\"name\":\"Person 4\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p5\",\"name\":\"Person 5\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p6\",\"name\":\"Person 6\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p7\",\"name\":\"Person 7\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p8\",\"name\":\"Person 8\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p9\",\"name\":\"Person 9\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p10\",\"name\":\"Person 10\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p11\",\"name\":\"Person 11\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p12\",\"name\":\"Person 12\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p13\",\"name\":\"Person 13\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p14\",\"name\":\"Person 14\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p15\",\"name\":\"Person 15\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p16\",\"name\":\"Person 16\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p17\",\"name\":\"Person 17\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p18\",\"name\":\"Person 18\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p19\",\"name\":\"Person 19\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p20\",\"name\":\"Person 20\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p21\",\"name\":\"Person 21\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p22\",\"name\":\"Person 22\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p23\",\"name\":\"Person 23\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p24\",\"name\":\"Person 24\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p25\",\"name\":\"Person 25\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p26\",\"name\":\"Person 26\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p27\",\"name\":\"Person 27\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p28\",\"name\":\"Person 28\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p29\",\"name\":\"Person 29\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p30\",\"name\":\"Person 30\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p31\",\"name\":\"Person 31\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p32\",\"name\":\"Person 32\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p33\",\"name\":\"Person 33\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p34\",\"name\":\"Person 34\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p35\",\"name\":\"Person 35\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p36\",\"name\":\"Person 36\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p37\",\"name\":\"Person 37\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p38\",\"name\":\"Person 38\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p39\",\"name\":\"Person 39\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p40\",\"name\":\"Person 40\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p41\",\"name\":\"Person 41\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p42\",\"name\":\"Person 42\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p43\",\"name\":\"Person 43\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p44\",\"name\":\"Person 44\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p45\",\"name\":\"Person 45\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p46\",\"name\":\"Person 46\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p47\",\"name\":\"Person 47\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p48\",\"name\":\"Person 48\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p49\",\"name\":\"Person 49\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p50\",\"name\":\"Person 50\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p51\",\"name\":\"Person 51\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p52\",\"name\":\"Person 52\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p53\",\"name\":\"Person 53\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p54\",\"name\":\"Person 54\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p55\",\"name\":\"Person 55\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p56\",\"name\":\"Person 56\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p57\",\"name\":\"Person 57\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p58\",\"name\":\"Person 58\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p59\",\"name\":\"Person 59\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p60\",\"name\":\"Person 60\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p61\",\"name\":\"Person 61\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"\",\"source\":\"custom\",\"departmentId\":null,\"people\":[{\"id\":\"p1\",\"name\":\"Person 1\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"p2\",\"name\":\"Person 2\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p3\",\"name\":\"Person 3\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p4\",\"name\":\"Person 4\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p5\",\"name\":\"Person 5\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p6\",\"name\":\"Person 6\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p7\",\"name\":\"Person 7\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p8\",\"name\":\"Person 8\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p9\",\"name\":\"Person 9\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p10\",\"name\":\"Person 10\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p11\",\"name\":\"Person 11\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p12\",\"name\":\"Person 12\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p13\",\"name\":\"Person 13\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p14\",\"name\":\"Person 14\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p15\",\"name\":\"Person 15\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p16\",\"name\":\"Person 16\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p17\",\"name\":\"Person 17\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p18\",\"name\":\"Person 18\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p19\",\"name\":\"Person 19\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p20\",\"name\":\"Person 20\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p21\",\"name\":\"Person 21\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p22\",\"name\":\"Person 22\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p23\",\"name\":\"Person 23\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p24\",\"name\":\"Person 24\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p25\",\"name\":\"Person 25\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p26\",\"name\":\"Person 26\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p27\",\"name\":\"Person 27\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p28\",\"name\":\"Person 28\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p29\",\"name\":\"Person 29\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p30\",\"name\":\"Person 30\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p31\",\"name\":\"Person 31\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p32\",\"name\":\"Person 32\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p33\",\"name\":\"Person 33\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p34\",\"name\":\"Person 34\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p35\",\"name\":\"Person 35\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p36\",\"name\":\"Person 36\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p37\",\"name\":\"Person 37\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p38\",\"name\":\"Person 38\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p39\",\"name\":\"Person 39\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p40\",\"name\":\"Person 40\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p41\",\"name\":\"Person 41\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p42\",\"name\":\"Person 42\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p43\",\"name\":\"Person 43\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p44\",\"name\":\"Person 44\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p45\",\"name\":\"Person 45\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p46\",\"name\":\"Person 46\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p47\",\"name\":\"Person 47\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p48\",\"name\":\"Person 48\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p49\",\"name\":\"Person 49\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p50\",\"name\":\"Person 50\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p51\",\"name\":\"Person 51\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p52\",\"name\":\"Person 52\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p53\",\"name\":\"Person 53\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p54\",\"name\":\"Person 54\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p55\",\"name\":\"Person 55\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p56\",\"name\":\"Person 56\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p57\",\"name\":\"Person 57\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p58\",\"name\":\"Person 58\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p59\",\"name\":\"Person 59\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p60\",\"name\":\"Person 60\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"}]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom person without a name",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"b\",\"name\":\"  \",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Org chart 1: Person 2: Enter a name."
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom unsafe photo",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"javascript:alert(1)\",\"parentId\":null}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Org chart 1: Person 1: This photo address is not allowed."
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom bad source",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"everyone\"}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Org chart 1: source: Invalid option: expected one of \"page\"|\"department\"|\"custom\""
+        },
+        "searchText": "",
         "hasAlbum": false
     }
 ]

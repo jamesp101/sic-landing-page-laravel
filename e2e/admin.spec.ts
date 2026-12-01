@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import { DEMO_DEPARTMENTS, DEMO_USERS, seedPassword } from './demo-data';
 import { ADMIN, CIT } from './auth-state';
-import { visitorPage } from './support';
+import { openDetails, visitorPage } from './support';
 
 test.describe('as superadmin', () => {
     test.use({ storageState: ADMIN });
@@ -47,6 +47,8 @@ test.describe('as superadmin', () => {
         await page.getByLabel('Post title').fill(title);
         await page.getByRole('button', { name: 'Add Text', exact: true }).click();
         await page.getByLabel('Text', { exact: true }).fill('Body from the end-to-end test.');
+        // The highlight image is in the Post tab, which a selected Block hides.
+        await openDetails(page, 'Post');
         // A 3200x1800 noisy PNG is far above the 5 MB server limit; client-side WebP compression must
         // shrink and downscale it so the upload is accepted. Built and attached inside the page so the
         // ~17 MB file never crosses the Playwright protocol.
@@ -108,6 +110,16 @@ test.describe('as superadmin', () => {
         test.slow();
         for (const route of ['/dashboard', '/admin/posts', '/admin/posts/create', '/admin/departments']) {
             await page.goto(route);
+            // Contrast is measured at rest: the editor's panels fade in, and half-faded text would fail it.
+            // Endless ones (a spinner) never finish and are left out.
+            await page.waitForFunction(() =>
+                document
+                    .getAnimations()
+                    .every(
+                        (animation) =>
+                            animation.playState !== 'running' || animation.effect?.getTiming().iterations === Infinity,
+                    ),
+            );
             const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
             const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
             expect(

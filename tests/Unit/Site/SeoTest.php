@@ -4,10 +4,14 @@ namespace Tests\Unit\Site;
 
 use App\Site\Seo;
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class SeoTest extends TestCase
 {
+    // The JSON-LD reads the site's contact details (App\Site\SiteDetails), stored in `settings`.
+    use RefreshDatabase;
+
     private const SITE = 'https://sic.example/';
 
     private function postRow(array $over = []): array
@@ -27,9 +31,69 @@ class SeoTest extends TestCase
     {
         return [
             'id' => 2, 'name' => 'Grade School', 'slug' => 'grade-school', 'description' => null, 'logoUrl' => null,
-            'updatedAt' => new CarbonImmutable('2026-01-03T00:00:00Z'), 'heroContent' => null,
+            'updatedAt' => new CarbonImmutable('2026-01-03T00:00:00Z'),
             ...$over,
         ];
+    }
+
+    private function pageRow(array $over = []): array
+    {
+        return [
+            'id' => 3, 'title' => 'About', 'slug' => 'about', 'role' => null, 'href' => '/about',
+            'seoTitle' => null, 'seoDescription' => null, 'imageUrl' => null, 'isPublished' => true,
+            'updatedAt' => new CarbonImmutable('2026-01-04T00:00:00Z'),
+            ...$over,
+        ];
+    }
+
+    public function test_document_title_adds_the_site_name_only_while_the_whole_title_fits_search_results(): void
+    {
+        $this->assertSame('History | San Isidro College', Seo::documentTitle('History'));
+        $fits = str_repeat('a', Seo::TITLE_MAX - mb_strlen(' | San Isidro College'));
+        $this->assertSame("{$fits} | San Isidro College", Seo::documentTitle($fits));
+        // One character more and the page's own title stands alone.
+        $this->assertSame("{$fits}b", Seo::documentTitle("{$fits}b"));
+        $this->assertSame('San Isidro College — Malaybalay City, Bukidnon', Seo::documentTitle(null));
+        $this->assertSame('San Isidro College — Malaybalay City, Bukidnon', Seo::documentTitle('  '));
+    }
+
+    public function test_site_page_seo_prefers_seo_description_then_the_document_text_then_the_title_sentence(): void
+    {
+        $this->assertSame('Set by hand.', Seo::sitePageSeo($this->pageRow(['seoDescription' => ' Set by hand. ', 'searchText' => 'From the document.']), null)['description']);
+        $this->assertSame('From the document.', Seo::sitePageSeo($this->pageRow(['seoDescription' => '   ', 'searchText' => "  From the document.\n"]), null)['description']);
+        // A document without text (or a Page without a document) describes itself with its title.
+        $this->assertSame('About at San Isidro College, Malaybalay City, Bukidnon.', Seo::sitePageSeo($this->pageRow(['searchText' => '  ']), null)['description']);
+        $this->assertSame('About at San Isidro College, Malaybalay City, Bukidnon.', Seo::sitePageSeo($this->pageRow(), null)['description']);
+        $this->assertSame('About at Grade School, San Isidro College, Malaybalay City, Bukidnon.', Seo::sitePageSeo($this->pageRow(), $this->departmentRow())['description']);
+    }
+
+    public function test_site_page_seo_takes_the_page_image_then_the_first_slide_of_its_carousel_block(): void
+    {
+        $slide = ['slideImage' => '/storage/carousels/a.webp'];
+
+        $this->assertSame('/storage/pages/own.webp', Seo::sitePageSeo($this->pageRow([...$slide, 'imageUrl' => '/storage/pages/own.webp']), null)['image']);
+        $this->assertSame('/storage/carousels/a.webp', Seo::sitePageSeo($this->pageRow($slide), null)['image']);
+        $this->assertNull(Seo::sitePageSeo($this->pageRow(['slideImage' => null]), $this->departmentRow())['image']);
+        $this->assertNull(Seo::sitePageSeo($this->pageRow(), null)['image']);
+    }
+
+    public function test_with_page_seo_prefers_the_page_then_its_document_then_the_role(): void
+    {
+        $role = ['title' => 'Role', 'description' => 'Role description.', 'canonical' => '/', 'image' => '/storage/departments/logo.webp'];
+        $page = fn (array $over = []): array => $this->pageRow(['searchText' => 'From the document.', 'slideImage' => '/storage/carousels/a.webp', ...$over]);
+
+        $this->assertSame('Set by hand.', Seo::withPageSeo($role, $page(['seoDescription' => 'Set by hand.']))['description']);
+        $this->assertSame('From the document.', Seo::withPageSeo($role, $page())['description']);
+        $this->assertSame('Role description.', Seo::withPageSeo($role, $page(['searchText' => '']))['description']);
+
+        // Image: the Page's own, else the role's, else the first Slide of its Carousel Block.
+        $this->assertSame('/storage/pages/own.webp', Seo::withPageSeo($role, $page(['imageUrl' => '/storage/pages/own.webp']))['image']);
+        $this->assertSame('/storage/departments/logo.webp', Seo::withPageSeo($role, $page())['image']);
+        $this->assertSame('/storage/carousels/a.webp', Seo::withPageSeo(['canonical' => '/'], $page())['image']);
+        $this->assertArrayNotHasKey('image', Seo::withPageSeo(['canonical' => '/'], $page(['slideImage' => null])));
+        $this->assertSame('/', Seo::withPageSeo($role, $page())['canonical']);
+        $this->assertSame('Role', Seo::withPageSeo($role, $page())['title']);
+        $this->assertSame('Own title', Seo::withPageSeo($role, $page(['seoTitle' => 'Own title']))['title']);
     }
 
     public function test_site_url_prefers_the_configured_site_and_falls_back_to_the_request_origin(): void
@@ -104,6 +168,55 @@ class SeoTest extends TestCase
         $this->assertTrue($filtered['noindex']);
         $this->assertTrue($filtered['follow']);
         $this->assertSame('News, Events & Announcements (page 3)', $filtered['title']);
+    }
+
+    public function test_downloads_item_list_numbers_the_files_with_absolute_urls(): void
+    {
+        $list = Seo::downloadsItemList([
+            ['fileName' => 'Handbook', 'url' => '/storage/downloads/handbook.pdf'],
+            ['fileName' => 'Calendar', 'url' => 'https://cdn.example/calendar.pdf'],
+        ], self::SITE, 'Forms');
+
+        $this->assertSame([
+            '@context' => 'https://schema.org',
+            '@type' => 'ItemList',
+            'name' => 'Forms',
+            'numberOfItems' => 2,
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'url' => 'https://sic.example/storage/downloads/handbook.pdf', 'name' => 'Handbook'],
+                ['@type' => 'ListItem', 'position' => 2, 'url' => 'https://cdn.example/calendar.pdf', 'name' => 'Calendar'],
+            ],
+        ], $list);
+    }
+
+    public function test_page_item_lists_come_from_the_document_list_blocks_in_page_order(): void
+    {
+        $file = ['fileName' => 'Handbook', 'url' => '/storage/downloads/handbook.pdf'];
+        $second = $this->postRow(['slug' => 'enrolment', 'title' => 'Enrolment']);
+        $lists = Seo::pageItemLists(['document' => ['parts' => [], 'hasAlbum' => false, 'itemLists' => [
+            ['kind' => 'downloads', 'heading' => 'Forms', 'items' => [$file]],
+            ['kind' => 'posts', 'heading' => 'Campus news', 'items' => [$this->postRow()]],
+            ['kind' => 'posts', 'heading' => 'More news', 'items' => [$second]],
+        ]]], self::SITE);
+
+        $this->assertSame(['Forms', 'Campus news', 'More news'], array_column($lists, 'name'));
+        $this->assertSame(Seo::downloadsItemList([$file], self::SITE, 'Forms'), $lists[0]);
+        $this->assertSame(Seo::postsItemList([$this->postRow()], self::SITE, 'Campus news'), $lists[1]);
+        $this->assertSame('https://sic.example/posts/enrolment', $lists[2]['itemListElement'][0]['url']);
+        $this->assertSame([], Seo::pageItemLists(['document' => ['parts' => [], 'hasAlbum' => false, 'itemLists' => []]], self::SITE));
+    }
+
+    public function test_with_json_ld_appends_after_the_pages_own_json_ld(): void
+    {
+        $org = ['@type' => 'CollegeOrUniversity'];
+        $list = ['@type' => 'ItemList', 'name' => 'A'];
+
+        $this->assertSame(['title' => 'T', 'jsonLd' => [$list]], Seo::withJsonLd(['title' => 'T'], [$list]));
+        $this->assertSame([$list], Seo::withJsonLd(['jsonLd' => []], [$list])['jsonLd']);
+        $this->assertSame([$org, $list], Seo::withJsonLd(['jsonLd' => $org], [$list])['jsonLd']);
+        $this->assertSame([$org, $org, $list], Seo::withJsonLd(['jsonLd' => [$org, $org]], [$list])['jsonLd']);
+        $this->assertSame(['title' => 'T', 'jsonLd' => $org], Seo::withJsonLd(['title' => 'T', 'jsonLd' => $org], []));
+        $this->assertSame(['title' => 'T'], Seo::withJsonLd(['title' => 'T'], []));
     }
 
     public function test_json_ld_script_escapes_the_less_than_sign(): void

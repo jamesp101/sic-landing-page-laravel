@@ -20,7 +20,9 @@ final class StoredKeyReferences
     private const SCAN_BATCH = 500;
 
     /** Framework tables: they hold sessions, cache entries and queue payloads, never a stored file's key. */
-    private const SKIPPED_TABLES = ['migrations', 'sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens'];
+    private const SKIPPED_TABLES = ['migrations', 'sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens',
+        // Telemetry: page paths sent by anonymous visitors, never a stored key (a crafted path must not keep a file alive).
+        'page_views', 'analytics_daily'];
 
     private const TEXT_TYPES = ['varchar', 'char', 'text', 'tinytext', 'mediumtext', 'longtext', 'string', 'character varying', 'nvarchar', 'nchar', 'json'];
 

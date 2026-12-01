@@ -78,6 +78,64 @@ class SlidesTest extends TestCase
         $this->assertCount(1, Slides::findSlides(['departmentId' => 7]));
     }
 
+    /**
+     * Main site and Department Slides, shown on the main page or not, with an order tie: ids by name.
+     *
+     * @return array<string, int>
+     */
+    private function pageSlides(): array
+    {
+        Department::query()->forceCreate(['id' => 7, 'name' => 'CIT', 'slug' => 'cit']);
+        Department::query()->forceCreate(['id' => 8, 'name' => 'CBA', 'slug' => 'cba']);
+        $slide = fn (int $order, ?int $department, bool $main) => $this->create([
+            'image_path' => "carousels/p{$order}.webp", 'order' => $order, 'department_id' => $department, 'show_on_main' => $main,
+        ])->id;
+
+        return [
+            'main' => $slide(3, null, true),
+            'citShown' => $slide(1, 7, true),
+            'citHidden' => $slide(2, 7, false),
+            'cbaShown' => $slide(1, 8, true),
+            'mainHidden' => $slide(0, null, false),
+        ];
+    }
+
+    public function test_page_scope_is_the_public_rule_the_carousel_used_inline(): void
+    {
+        $ids = $this->pageSlides();
+
+        $this->assertSame(['showOnMain' => true], Slides::pageScope(null));
+        $this->assertSame(['departmentId' => 7], Slides::pageScope(7));
+        $this->assertSame(Slides::findSlides(['showOnMain' => true]), Slides::findSlides(Slides::pageScope(null)));
+        $this->assertSame(Slides::findSlides(['departmentId' => 7]), Slides::findSlides(Slides::pageScope(7)));
+        $this->assertSame([$ids['citShown'], $ids['cbaShown'], $ids['main']], array_column(Slides::findSlides(Slides::pageScope(null)), 'id'));
+    }
+
+    public function test_page_designer_slides_are_the_slides_the_page_shows_in_sequence_order(): void
+    {
+        $ids = $this->pageSlides();
+
+        // Main site: every Slide shown on the main page, Department Slides included; order, then id.
+        $main = Slides::pageDesignerSlides(null, null);
+        $this->assertSame([$ids['citShown'], $ids['cbaShown'], $ids['main']], array_column($main, 'id'));
+        $this->assertSame(array_column(Slides::findSlides(Slides::pageScope(null)), 'id'), array_column($main, 'id'));
+        // A Department: its own Slides, whether or not they show on the main page.
+        $this->assertSame([$ids['citShown'], $ids['citHidden']], array_column(Slides::pageDesignerSlides(7, null), 'id'));
+        // As the designer sees them.
+        $this->assertEquals(Slides::toDesignerSlide(CarouselItem::query()->findOrFail($ids['citHidden'])), Slides::pageDesignerSlides(7, null)[1]);
+    }
+
+    public function test_page_designer_slides_leave_out_slides_the_actor_may_not_change(): void
+    {
+        $ids = $this->pageSlides();
+
+        $this->assertSame([$ids['citShown']], array_column(Slides::pageDesignerSlides(null, 7), 'id'));
+        $this->assertSame([$ids['citShown'], $ids['citHidden']], array_column(Slides::pageDesignerSlides(7, 7), 'id'));
+        $this->assertSame([], Slides::pageDesignerSlides(8, 7));
+        // A user without a Department (DepartmentAccess::restrictedDepartmentId answers -1) changes none.
+        $this->assertSame([], Slides::pageDesignerSlides(null, -1));
+    }
+
     public function test_view_models_equal_the_ts_fixtures(): void
     {
         $fixtures = json_decode((string) file_get_contents(__DIR__.'/fixtures/slides.json'));

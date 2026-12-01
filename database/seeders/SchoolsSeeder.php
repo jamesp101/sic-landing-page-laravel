@@ -10,6 +10,7 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -50,7 +51,10 @@ class SchoolsSeeder extends Seeder
             }
 
             DB::transaction(function () use ($school, $schoolIndex, $existing, $author, $total): void {
-                $fields = ['name' => $school['name'], 'description' => $school['description'], 'hero_content' => $school['hero_content']];
+                // Hero content is input of the Pages cutover, so only a new Department gets it (an existing one
+                // already has its page; its content is edited under Pages).
+                $fields = ['name' => $school['name'], 'description' => $school['description']]
+                    + ($existing === null ? ['hero_content' => $school['hero_content']] : []);
                 if ($existing !== null) {
                     $existing->update($fields);
                     $department = $existing;
@@ -92,6 +96,11 @@ class SchoolsSeeder extends Seeder
                 $this->command?->info("{$school['name']}: ".count($school['posts'])." posts, {$total} members.");
             });
         }
+
+        // The new Departments get their page. `--force` works on every scope without a role, so it also gives a
+        // page to any other Department that has none, and a Home Page if that role is free. On a demo database
+        // that is what is wanted.
+        Artisan::call('sic:pages-cutover', ['--force' => true]);
     }
 
     /** Midnight today in Manila plus `$days`, at `$hour` local time, in the app timezone (what Eloquent writes). */

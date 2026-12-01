@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { formatEventDay, formatEventTime, parseEventDate, type EventDate } from '../blocks/event-date';
+import {
+    albumSizes,
+    CARD_SIZES,
+    CONTENT_IMAGE_WIDTHS,
+    imageSizes,
+    responsiveAttrs,
+    srcset,
+} from '../blocks/image-sources';
 import { escapeInline, inlineToHtml, inlineToText, paragraphsOf } from '../blocks/inline';
 import { isExternalHref, parseVideoUrl, safeHref, safeImageSrc, type VideoSource } from '../blocks/urls';
 import type { FileKind } from '../content-types';
@@ -50,6 +58,13 @@ interface EventDateCase {
     day: string;
     time: string;
     key: number;
+}
+interface ImageSourcesFixture {
+    widths: number[];
+    cases: { name: string; input: string; originalWidth: number; srcset: string | null }[];
+    imageSizes: { width: number; sizes: string }[];
+    albumSizes: { columns: number; sizes: string }[];
+    cardSizes: string;
 }
 interface DateCase {
     input: string;
@@ -128,6 +143,21 @@ describe('event-date.json', () => {
             expect(formatEventDay(date)).toBe(c.day);
             expect(formatEventTime(date)).toBe(c.time);
         }
+    });
+});
+
+describe('image-sources.json', () => {
+    const sources = fixture<ImageSourcesFixture>('Content', 'image-sources');
+    test.each(each(sources.cases))('%s', (_n, c) => {
+        expect(srcset(c.input, c.originalWidth)).toBe(c.srcset);
+        const attrs = responsiveAttrs(c.input, c.originalWidth, '50vw');
+        expect(attrs).toBe(c.srcset === null ? '' : ` srcset="${c.srcset}" sizes="50vw"`);
+    });
+    test('widths and sizes', () => {
+        expect([...CONTENT_IMAGE_WIDTHS]).toEqual(sources.widths);
+        for (const c of sources.imageSizes) expect(imageSizes(c.width)).toBe(c.sizes);
+        for (const c of sources.albumSizes) expect(albumSizes(c.columns)).toBe(c.sizes);
+        expect(CARD_SIZES).toBe(sources.cardSizes);
     });
 });
 

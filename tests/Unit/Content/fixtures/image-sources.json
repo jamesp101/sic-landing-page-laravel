@@ -1,0 +1,118 @@
+{
+    "widths": [640, 960],
+    "cases": [
+        {
+            "name": "inline webp",
+            "input": "/storage/posts/inline/a.webp",
+            "originalWidth": 1600,
+            "srcset": "/storage/posts/inline/a.w640.webp 640w, /storage/posts/inline/a.w960.webp 960w, /storage/posts/inline/a.webp 1600w"
+        },
+        {
+            "name": "inline jpg",
+            "input": "/storage/posts/inline/b.jpg",
+            "originalWidth": 1600,
+            "srcset": "/storage/posts/inline/b.w640.webp 640w, /storage/posts/inline/b.w960.webp 960w, /storage/posts/inline/b.jpg 1600w"
+        },
+        {
+            "name": "upper-case extension",
+            "input": "/storage/posts/inline/c.PNG",
+            "originalWidth": 1600,
+            "srcset": "/storage/posts/inline/c.w640.webp 640w, /storage/posts/inline/c.w960.webp 960w, /storage/posts/inline/c.PNG 1600w"
+        },
+        {
+            "name": "800 wide original",
+            "input": "/storage/posts/inline/a.webp",
+            "originalWidth": 800,
+            "srcset": "/storage/posts/inline/a.w640.webp 640w, /storage/posts/inline/a.webp 800w"
+        },
+        {
+            "name": "960 wide original",
+            "input": "/storage/posts/inline/a.webp",
+            "originalWidth": 960,
+            "srcset": "/storage/posts/inline/a.w640.webp 640w, /storage/posts/inline/a.webp 960w"
+        },
+        {
+            "name": "640 wide original",
+            "input": "/storage/posts/inline/a.webp",
+            "originalWidth": 640,
+            "srcset": null
+        },
+        {
+            "name": "highlight image",
+            "input": "/storage/posts/a.webp",
+            "originalWidth": 1600,
+            "srcset": null
+        },
+        {
+            "name": "dot-dot segment",
+            "input": "/storage/posts/inline/../inline/a.webp",
+            "originalWidth": 1600,
+            "srcset": null
+        },
+        {
+            "name": "dot-dot name",
+            "input": "/storage/posts/inline/..a.webp",
+            "originalWidth": 1600,
+            "srcset": null
+        },
+        {
+            "name": "nested folder",
+            "input": "/storage/posts/inline/x/a.webp",
+            "originalWidth": 1600,
+            "srcset": null
+        },
+        {
+            "name": "query string",
+            "input": "/storage/posts/inline/a.webp?v=2",
+            "originalWidth": 1600,
+            "srcset": null
+        },
+        {
+            "name": "external url",
+            "input": "https://example.com/storage/posts/inline/a.webp",
+            "originalWidth": 1600,
+            "srcset": null
+        },
+        {
+            "name": "variant key",
+            "input": "/storage/posts/inline/a.w640.webp",
+            "originalWidth": 1600,
+            "srcset": null
+        },
+        {
+            "name": "not an image",
+            "input": "/storage/posts/inline/a.pdf",
+            "originalWidth": 1600,
+            "srcset": null
+        }
+    ],
+    "imageSizes": [
+        {
+            "width": 1200,
+            "sizes": "(min-width: 1200px) 1200px, 100vw"
+        },
+        {
+            "width": 480,
+            "sizes": "(min-width: 480px) 480px, 100vw"
+        }
+    ],
+    "albumSizes": [
+        {
+            "columns": 2,
+            "sizes": "50vw"
+        },
+        {
+            "columns": 3,
+            "sizes": "(min-width: 40rem) 33vw, 50vw"
+        },
+        {
+            "columns": 4,
+            "sizes": "(min-width: 64rem) 25vw, (min-width: 40rem) 33vw, 50vw"
+        },
+        {
+            "columns": 5,
+            "sizes": "(min-width: 40rem) 33vw, 50vw"
+        }
+    ],
+    "cardSizes": "(min-width: 90rem) 87rem, 100vw"
+}

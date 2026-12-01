@@ -19,6 +19,18 @@ export function undoRedoOf(event: KeyEventLike): 'undo' | 'redo' | null {
     return null;
 }
 
+/**
+ * The Slide designer's root. Embedded in the page editor, inside the Block editor (a Carousel Block's overlay) or
+ * beside it (the Slides card), it keeps its own keys: `BlockEditor` skips targets inside it.
+ */
+export const SLIDE_DESIGNER_SELECTOR = '[data-slide-designer]';
+
+/** The full-screen overlay in which a Carousel Block's Inspector hosts the Slide designer, inside the Block editor. */
+export const SLIDES_OVERLAY_SELECTOR = '[data-slides-overlay]';
+
+/** Editors nested in a page that keep their own keys: the page's shortcuts skip targets inside them. */
+export const NESTED_EDITOR_SELECTOR = `[data-block-editor], ${SLIDE_DESIGNER_SELECTOR}`;
+
 /** Whether a key event's target is a field or dialog that keeps its own undo (or editing) keys. */
 export function isTypingTarget(target: EventTarget | null): boolean {
     return (

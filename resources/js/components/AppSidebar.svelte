@@ -1,13 +1,13 @@
 <script lang="ts">
+    import ChartLine from '@lucide/svelte/icons/chart-line';
     import FileText from '@lucide/svelte/icons/file-text';
     import Download from '@lucide/svelte/icons/download';
     import Home from '@lucide/svelte/icons/house';
-    import Image from '@lucide/svelte/icons/image';
+    import Layers from '@lucide/svelte/icons/layers';
     import LayoutGrid from '@lucide/svelte/icons/layout-grid';
     import Link2 from '@lucide/svelte/icons/link-2';
+    import PanelBottom from '@lucide/svelte/icons/panel-bottom';
     import School from '@lucide/svelte/icons/school';
-    import SettingsIcon from '@lucide/svelte/icons/settings';
-    import Sparkles from '@lucide/svelte/icons/sparkles';
     import Network from '@lucide/svelte/icons/network';
     import UsersIcon from '@lucide/svelte/icons/users';
     import { onMount } from 'svelte';
@@ -58,15 +58,15 @@
     /** The Lucide icons `navItems` name (`App\Admin\AdminNav`). */
     const NAV_ICONS = {
         'layout-grid': LayoutGrid,
+        'chart-line': ChartLine,
+        layers: Layers,
         'file-text': FileText,
         download: Download,
-        sparkles: Sparkles,
         school: School,
         network: Network,
-        image: Image,
         'link-2': Link2,
+        'panel-bottom': PanelBottom,
         users: UsersIcon,
-        settings: SettingsIcon,
         house: Home,
     };
 </script>

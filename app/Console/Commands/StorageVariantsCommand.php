@@ -7,9 +7,10 @@ use App\Storage\ImageVariant;
 use Illuminate\Console\Command;
 
 /**
- * Creates the missing variants (`<key>.w640.webp` for Highlight images, `<key>.w960.webp` for Slide photos,
- * `<key>.w128.webp` for Department logos and Member portraits) of stored images. Run once after deploying variants
- * to existing data; safe to run again (existing variants are kept).
+ * Creates the missing variants (`<key>.w640.webp` for Highlight images, `<key>.w640.webp` and `<key>.w960.webp` for
+ * inline content images, `<key>.w960.webp` for Slide photos, `<key>.w128.webp` for Department logos and Member
+ * portraits) of stored images. Run once after deploying variants to existing data, or a new kind of them; safe to
+ * run again (existing variants are kept).
  */
 class StorageVariantsCommand extends Command
 {

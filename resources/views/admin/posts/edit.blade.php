@@ -3,6 +3,7 @@
     :description="'Make changes to “'.$post->title.'”.'"
     :section="['title' => 'Posts', 'href' => '/admin/posts']"
     crumb="Edit"
+    bare
     island="admin/posts/PostForm"
     :props="['departmentField' => $departmentField, 'post' => $values]"
 />
