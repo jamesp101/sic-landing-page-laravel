@@ -18,7 +18,7 @@
         <div class="grid grid-cols-1 gap-10 {{ $gridColumns }}">
             <div>
                 <a href="/" class="flex items-center gap-3 rounded-lg">
-                    <img src="/sic-seal-96.webp" alt="" width="44" height="44" loading="lazy" decoding="async" class="h-11 w-11 rounded-full border-2 border-gold-500/40 bg-white/5 object-contain" />
+                    <x-site.seal lazy class="h-11 w-11 rounded-full border-2 border-gold-500/40 bg-white/5 object-contain" />
                     <span class="leading-tight">
                         <span class="block font-serif text-lg font-bold">{{ $site['name'] }}</span>
                         <span class="block text-xs uppercase tracking-[0.2em] text-gold-300">{{ $site['motto'] }}</span>

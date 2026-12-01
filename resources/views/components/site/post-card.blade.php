@@ -28,17 +28,7 @@
         />
     @else
         <div class="flex aspect-video w-full items-center justify-center bg-brand-100 dark:bg-surface-alt">
-            <img
-                src="/sic-seal-96.webp"
-                srcset="/sic-seal-96.webp 96w, /sic-seal.webp 224w"
-                sizes="64px"
-                alt=""
-                width="64"
-                height="64"
-                loading="lazy"
-                decoding="async"
-                class="h-16 w-16 opacity-60"
-            />
+            <x-site.seal :widths="[88, 112, 160]" sizes="64px" :size="64" lazy class="h-16 w-16 opacity-60" />
         </div>
     @endif
     <div @class(['flex flex-1 flex-col', $compact ? 'p-5' : 'p-6'])>

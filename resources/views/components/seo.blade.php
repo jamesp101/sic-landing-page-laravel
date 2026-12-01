@@ -13,7 +13,7 @@
     $type = $seo['type'] ?? 'website';
     $noindex = $seo['noindex'] ?? false;
     $follow = $seo['follow'] ?? false;
-    $fullTitle = $title ? "{$title} | {$site['name']}" : "{$site['name']} — Malaybalay City, Bukidnon";
+    $fullTitle = Seo::documentTitle($title);
     $canonicalUrl = Seo::canonicalHref($seo['canonical'] ?? null, $context);
     $ogImage = Seo::absoluteUrl($seo['image'] ?? $site['defaultOgImage'], Seo::siteUrl($context));
     $description = Seo::metaDescription($seo['description'] ?? null) ?: Seo::metaDescription($site['description']);

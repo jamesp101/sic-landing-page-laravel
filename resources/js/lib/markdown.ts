@@ -180,6 +180,8 @@ export function parseMarkdown(markdown: string | null | undefined): string {
 
     const html: string[] = [];
     let paragraph: string[] = [];
+    // The level of the last heading printed (the page's own h1 before any).
+    let lastHeading = 1;
 
     const flushParagraph = () => {
         if (paragraph.length === 0) return;
@@ -206,7 +208,9 @@ export function parseMarkdown(markdown: string | null | undefined): string {
         const heading = HEADING.exec(line);
         if (heading) {
             flushParagraph();
-            const level = Math.min(heading[1].length + 1, 6);
+            // One level down (the page keeps its h1), and never more than one below the heading before it.
+            const level = Math.min(heading[1].length + 1, 6, lastHeading + 1);
+            lastHeading = level;
             html.push(
                 `<h${level} class="${CLASSES.heading[level]}">${inline(escapeHtml(heading[2]), stash)}</h${level}>`,
             );

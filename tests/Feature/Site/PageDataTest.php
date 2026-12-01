@@ -258,7 +258,8 @@ class PageDataTest extends TestCase
 
         $html = $this->documentHtml(HomePage::read());
         // The seal of the brand hero takes the slot; the pictured card stays lazy.
-        $this->assertMatchesRegularExpression('#src="/sic-seal.webp"[^>]*fetchpriority="high"#s', $html);
+        // The seal is a built asset (`x-site.seal`): found by its alt text, since tests run without built assets.
+        $this->assertMatchesRegularExpression('#alt="San Isidro College seal"[^>]*fetchpriority="high"#s', $html);
         $this->assertSame(1, substr_count($html, 'fetchpriority="high"'));
         $this->assertSame(0, substr_count($html, 'loading="eager"'));
     }

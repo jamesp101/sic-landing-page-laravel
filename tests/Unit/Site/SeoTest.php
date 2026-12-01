@@ -46,6 +46,17 @@ class SeoTest extends TestCase
         ];
     }
 
+    public function test_document_title_adds_the_site_name_only_while_the_whole_title_fits_search_results(): void
+    {
+        $this->assertSame('History | San Isidro College', Seo::documentTitle('History'));
+        $fits = str_repeat('a', Seo::TITLE_MAX - mb_strlen(' | San Isidro College'));
+        $this->assertSame("{$fits} | San Isidro College", Seo::documentTitle($fits));
+        // One character more and the page's own title stands alone.
+        $this->assertSame("{$fits}b", Seo::documentTitle("{$fits}b"));
+        $this->assertSame('San Isidro College — Malaybalay City, Bukidnon', Seo::documentTitle(null));
+        $this->assertSame('San Isidro College — Malaybalay City, Bukidnon', Seo::documentTitle('  '));
+    }
+
     public function test_site_page_seo_prefers_seo_description_then_the_document_text_then_the_title_sentence(): void
     {
         $this->assertSame('Set by hand.', Seo::sitePageSeo($this->pageRow(['seoDescription' => ' Set by hand. ', 'searchText' => 'From the document.']), null)['description']);

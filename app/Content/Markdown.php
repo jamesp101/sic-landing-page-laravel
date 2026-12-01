@@ -13,7 +13,8 @@ use App\Support\Html;
  *
  * - All text is HTML-escaped; only the MDX-lite tags are turned into markup:
  *   <Card title="…">, <Center>, <Accordion title="…"> (rendered as <details>), <Badges>, <Flex>.
- * - Content headings are shifted one level down (`#` → h2 … capped at h6) so the page keeps its own h1.
+ * - Content headings are shifted one level down (`#` → h2 … capped at h6) so the page keeps its own h1, and never
+ *   skip a level: each is at most one level below the heading before it (`#` then `###` gives h2 then h3).
  * - Output carries Tailwind token classes (no `prose`, no hard-coded colours).
  */
 final class Markdown
@@ -115,6 +116,8 @@ final class Markdown
 
         $html = [];
         $paragraph = [];
+        // The level of the last heading printed (the page's own h1 before any).
+        $lastHeading = 1;
         $flushParagraph = static function () use (&$paragraph, &$html, &$stash): void {
             if ($paragraph === []) {
                 return;
@@ -148,7 +151,9 @@ final class Markdown
 
             if (preg_match($heading, $line, $match)) {
                 $flushParagraph();
-                $level = min(strlen($match[1]) + 1, 6);
+                // One level down (the page keeps its h1), and never more than one below the heading before it.
+                $level = min(strlen($match[1]) + 1, 6, $lastHeading + 1);
+                $lastHeading = $level;
                 $html[] = "<h{$level} class=\"".self::CLASSES['heading'][$level].'">'.self::inline(Html::escape($match[2]), $stash)."</h{$level}>";
 
                 continue;

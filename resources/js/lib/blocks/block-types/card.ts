@@ -10,7 +10,7 @@ import { isExternalHref, safeHref, safeImageSrc } from '../urls';
 /** The card's link (with its label typeable on the canvas); `coloured` drops the link colour for the card's own. */
 function linkHtml(href: string, label: string, coloured: boolean, editable: (html: string) => string): string {
     const classes = joinClasses(
-        'mt-auto text-sm font-semibold',
+        'mt-auto py-0.5 text-sm font-semibold',
         !coloured && 'text-link',
         'underline-offset-4 hover:underline',
     );

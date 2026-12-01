@@ -22,12 +22,17 @@ describe('parseMarkdown', () => {
         expect(html).not.toContain('data-sic-center data-sic-center');
     });
 
-    it('shifts content headings down one level, capped at h6', () => {
-        const html = parseMarkdown('# One\n\n## Two\n\n###### Six');
+    it('shifts content headings down one level, never skipping one, capped at h6', () => {
+        const html = parseMarkdown('# One\n\n## Two\n\n###### Six\n\n## Back');
         expect(html).not.toContain('<h1');
         expect(html).toMatch(/<h2 [^>]*>One<\/h2>/);
         expect(html).toMatch(/<h3 [^>]*>Two<\/h3>/);
-        expect(html).toMatch(/<h6 [^>]*>Six<\/h6>/);
+        // `######` after an h3 is one level below it, not h6: heading levels never skip.
+        expect(html).toMatch(/<h4 [^>]*>Six<\/h4>/);
+        expect(html).toMatch(/<h3 [^>]*>Back<\/h3>/);
+        expect(parseMarkdown('# A\n\n## B\n\n### C\n\n#### D\n\n##### E\n\n###### F\n\n###### G')).toMatch(
+            /<h6 [^>]*>G<\/h6>/,
+        );
     });
 
     it('wraps unordered runs in a single <ul>', () => {

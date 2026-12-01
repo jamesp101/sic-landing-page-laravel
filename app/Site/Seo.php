@@ -71,6 +71,25 @@ final class Seo
     }
 
     /** Collapses whitespace and clamps to `META_DESCRIPTION_MAX`; `''` when there is nothing to say. */
+    /** Longest `<title>` that search results show in full; a longer one is cut off. */
+    public const TITLE_MAX = 60;
+
+    /**
+     * The document `<title>`: the page's title followed by ` | {site name}`, unless that would run past
+     * `TITLE_MAX`, when the page's own title stands alone (search results cut long titles off, and the page's words
+     * matter more than the site name, which they also show). Without a title: the site name and its place.
+     */
+    public static function documentTitle(?string $title): string
+    {
+        $name = Site::SITE['name'];
+        if ($title === null || trim($title) === '') {
+            return "{$name} — Malaybalay City, Bukidnon";
+        }
+        $full = "{$title} | {$name}";
+
+        return mb_strlen($full) <= self::TITLE_MAX ? $full : $title;
+    }
+
     public static function metaDescription(?string $text): string
     {
         $clean = trim(preg_replace('/\s+/u', ' ', $text ?? '') ?? '');
