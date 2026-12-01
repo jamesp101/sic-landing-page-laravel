@@ -49,6 +49,7 @@
         page = null,
         slides = null,
         options = { departments: [], directories: [], directoriesDepartmentId: null },
+        ai = { enabled: false },
     }: {
         /** `value` is the Page's Department, or the one a new Page starts in (null = Main site). */
         departmentField: DepartmentField;
@@ -60,6 +61,8 @@
         slides?: DesignerSlide[] | null;
         /** The Departments and Download directories the data Blocks' panels choose from (`PageController`). */
         options?: Omit<PageOptions, 'currentDepartmentId'>;
+        /** AI writing (`AiSettings::editorProps`): the editor shows it only while it is set up. */
+        ai?: { enabled: boolean };
     } = $props();
 
     const port: PagePort = {
@@ -414,6 +417,8 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <form method="post" onsubmit={save} onkeydown={onFormKeydown} data-unsaved-own novalidate>
     <BlockEditor
+        {ai}
+        aiTitle={view.fields.title}
         bind:value={() => view.content, (value) => session.setContent(value)}
         id="page-content"
         label="Page content"

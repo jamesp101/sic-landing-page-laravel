@@ -26,4 +26,6 @@ export const SERVER_ENV: Record<string, string> = {
     UPLOAD_DIR: UPLOADS,
     // The built-in PHP server handles one request per worker; islands fetch in parallel.
     PHP_CLI_SERVER_WORKERS: '6',
+    // AI writing answers with a fixed draft: no provider is ever called (`config('sic.ai.fake')`).
+    AI_FAKE: '1',
 };

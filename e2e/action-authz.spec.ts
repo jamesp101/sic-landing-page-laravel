@@ -477,6 +477,20 @@ const SUPERADMIN_ONLY: Omit<Case, 'status'>[] = [
         watch: () => ['/admin/footer'],
     },
     {
+        name: 'ai.saveSettings',
+        action: 'ai.saveSettings',
+        input: () => ({
+            json: { provider: 'openai', model: '', baseUrl: '', apiKey: HIJACK, enabled: true, guidance: HIJACK },
+        }),
+        watch: () => ['/admin/ai'],
+    },
+    {
+        name: 'ai.test',
+        action: 'ai.test',
+        input: () => ({ json: {} }),
+        watch: () => ['/admin/ai'],
+    },
+    {
         name: 'departments.create',
         action: 'departments.create',
         input: () => ({ multipart: { name: HIJACK } }),
@@ -501,6 +515,11 @@ const SELF_SERVICE = [
 ];
 /** Reads open to every signed-in user: they list public files only, so there is no other row to reach. */
 const SHARED_READS = ['media.list'];
+/**
+ * Open to every signed-in user, storing nothing and reaching no row: `ai.generate` returns Blocks for the caller's own
+ * editor. Without input it answers an input error, never 401/403.
+ */
+const CALLER_ONLY = ['ai.generate'];
 type Access = 'Public' | 'User' | 'Superadmin';
 
 /**
@@ -535,6 +554,7 @@ const ALL_ACTIONS = [
         ...CREATES,
         ...SELF_SERVICE,
         ...SHARED_READS,
+        ...CALLER_ONLY,
         ...PUBLIC_ACTIONS,
     ]),
 ];
@@ -589,6 +609,13 @@ test.describe('Department user (CIT)', () => {
         test(`${action} answers 200 for a Department user`, async () => {
             const response = await postAction(cit, action, { json: {} });
             expect(response.status, response.text).toBe(200);
+        });
+    }
+
+    for (const action of CALLER_ONLY) {
+        test(`${action} is open to a Department user (an input error without input, not 401/403)`, async () => {
+            const response = await postAction(cit, action, { json: {} });
+            expect(response.status, response.text).toBe(400);
         });
     }
 

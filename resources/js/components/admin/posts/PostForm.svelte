@@ -37,9 +37,12 @@
     let {
         departmentField,
         post = null,
+        ai = { enabled: false },
     }: {
         departmentField: DepartmentField;
         post?: PostValues | null;
+        /** AI writing (`AiSettings::editorProps`): the editor shows it only while it is set up. */
+        ai?: { enabled: boolean };
     } = $props();
 
     /** ISO instant -> `YYYY-MM-DDTHH:mm` in the browser's timezone for datetime-local inputs. */
@@ -255,6 +258,8 @@
 
 <form method="post" onsubmit={form.submit} data-unsaved-own>
     <BlockEditor
+        {ai}
+        aiTitle={title}
         bind:value={content}
         id="content"
         label="Post content"

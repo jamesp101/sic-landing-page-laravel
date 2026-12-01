@@ -5,5 +5,5 @@
     crumb="New"
     bare
     island="admin/pages/PageEditor"
-    :props="['departmentField' => $departmentField, 'options' => $options]"
+    :props="['departmentField' => $departmentField, 'options' => $options, 'ai' => \App\Ai\AiSettings::editorProps()]"
 />

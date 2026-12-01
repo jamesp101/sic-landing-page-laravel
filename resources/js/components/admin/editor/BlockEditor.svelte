@@ -24,6 +24,8 @@
         Trash,
         Undo2,
         WandSparkles as Wand,
+        Sparkles,
+        Loader2,
     } from '@lucide/svelte';
     import { onMount, untrack, type Snippet } from 'svelte';
     import { toast } from 'svelte-sonner';
@@ -59,6 +61,7 @@
     import LayerList from './LayerList.svelte';
     import Palette from './Palette.svelte';
     import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+    import { actions } from '@/lib/actions';
     import { ariaKeys, displayKeys, resolveKey, SHORTCUTS } from './keymap';
     import { claimKeyboardDragTrigger } from '../shared/keyboard-drag-trigger';
     import { SLIDE_DESIGNER_SELECTOR, SLIDES_OVERLAY_SELECTOR } from '../shared/undo-keys';
@@ -83,6 +86,8 @@
         detailsInvalid = false,
         fill = false,
         onactivate,
+        ai,
+        aiTitle = '',
     }: {
         /** Stored content: a block document (JSON string), legacy Markdown, or empty. */
         value?: string;
@@ -131,6 +136,10 @@
          * open its own editor. Returns whether it did.
          */
         onactivate?: (block: Block) => boolean;
+        /** AI writing (`AiSettings::editorProps`): its button shows only while `enabled`. */
+        ai?: { enabled: boolean };
+        /** The post or page title, sent to the AI as context. */
+        aiTitle?: string;
     } = $props();
 
     /** The document context the content is validated, rendered and offered in: only a Page document is `page`. */
@@ -293,6 +302,68 @@
         if (failure) return feedback('Those elements cannot be placed there.', false);
         const count = prepared.blocks.length;
         feedback(count === 1 ? 'Pasted 1 element' : `Pasted ${count} elements`);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // AI writing (`ai.generate`): new content after the selection, or the selected element rewritten
+    // ---------------------------------------------------------------------------------------------
+
+    let aiOpen = $state(false);
+    let aiPrompt = $state('');
+    let aiMode = $state<'write' | 'rewrite'>('write');
+    let aiBusy = $state(false);
+    let aiError = $state('');
+    let aiRequest = 0;
+
+    function openAi() {
+        aiError = '';
+        aiMode = selectedId ? aiMode : 'write';
+        aiOpen = true;
+    }
+
+    /** Asks the server for Blocks (validated there as a save would be); inserts them as one undo step. */
+    async function generateAi(event?: SubmitEvent) {
+        event?.preventDefault();
+        const prompt = aiPrompt.trim();
+        if (!prompt || aiBusy) return;
+        const target = aiMode === 'rewrite' && selected ? selected.block : null;
+        const request = ++aiRequest;
+        aiBusy = true;
+        aiError = '';
+        const result = await actions.ai.generate({
+            prompt,
+            mode: target ? 'rewrite' : 'write',
+            context: documentContext,
+            selected: target ? JSON.stringify(target) : null,
+            title: aiTitle,
+        });
+        // Cancelled (or a newer request started) while it ran: the answer is dropped.
+        if (request !== aiRequest) return;
+        aiBusy = false;
+        if (result.error) {
+            aiError = result.error.message || 'The AI could not write that. Try again.';
+            return;
+        }
+        const prepared = prepareClip((result.data as { blocks: Block[] }).blocks, documentContext, onDepartment);
+        if (!prepared.ok) {
+            aiError = prepared.message;
+            return;
+        }
+        const failure = target ? session.replace(target.id, prepared.blocks) : session.paste(prepared.blocks);
+        if (failure) {
+            aiError = 'That content cannot be placed there. Select another element and try again.';
+            return;
+        }
+        aiOpen = false;
+        aiPrompt = '';
+        const count = prepared.blocks.length;
+        feedback(target ? 'Element rewritten' : count === 1 ? 'Added 1 element' : `Added ${count} elements`);
+    }
+
+    function cancelAi() {
+        aiRequest++;
+        aiBusy = false;
+        aiOpen = false;
     }
 
     /** Toolbar Paste: the system clipboard when it may be read, else the clip kept by the last copy. */
@@ -727,6 +798,19 @@
             >
                 <ClipboardPaste class="h-4 w-4" aria-hidden="true" />
             </button>
+            {#if ai?.enabled}
+                <span class="mx-1 h-5 w-px bg-border-strong" aria-hidden="true"></span>
+                <button
+                    type="button"
+                    class={[btn, 'w-auto gap-1 px-2 text-xs font-semibold']}
+                    aria-haspopup="dialog"
+                    title="Write or rewrite with AI"
+                    onclick={openAi}
+                    data-ai-writing
+                >
+                    <Sparkles class="h-4 w-4 text-gold-600 dark:text-gold-400" aria-hidden="true" /> AI writing
+                </button>
+            {/if}
             <button
                 type="button"
                 class={btn}
@@ -1197,6 +1281,91 @@
 
     {#if error}
         <p id={`${id}-error`} class="text-xs text-destructive" role="alert">{error}</p>
+    {/if}
+
+    {#if ai?.enabled}
+        <Dialog
+            bind:open={
+                () => aiOpen,
+                (open) => {
+                    if (!open) cancelAi();
+                }
+            }
+        >
+            <DialogContent class="max-w-lg border-border bg-surface shadow-brand-xl">
+                <DialogTitle>AI writing</DialogTitle>
+                <form class="mt-4 space-y-4" onsubmit={generateAi}>
+                    <fieldset class="space-y-2">
+                        <legend class="text-sm font-semibold text-foreground">What should it do?</legend>
+                        <label class="flex items-center gap-2 text-sm text-foreground">
+                            <input
+                                type="radio"
+                                name="ai-mode"
+                                value="write"
+                                bind:group={aiMode}
+                                class="accent-brand-700"
+                            />
+                            Write new content{selectedId ? ' after the selected element' : ''}
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-foreground">
+                            <input
+                                type="radio"
+                                name="ai-mode"
+                                value="rewrite"
+                                bind:group={aiMode}
+                                disabled={!selected}
+                                class="accent-brand-700"
+                            />
+                            <span class={selected ? '' : 'text-muted-foreground'}>
+                                Rewrite the selected element{selected
+                                    ? ` (${BLOCK_REGISTRY[selected.block.type].meta.label})`
+                                    : ': select one first'}
+                            </span>
+                        </label>
+                    </fieldset>
+                    <div class="space-y-1.5">
+                        <label for={`${id}-ai-prompt`} class="text-sm font-semibold text-foreground">Prompt</label>
+                        <textarea
+                            id={`${id}-ai-prompt`}
+                            rows="5"
+                            maxlength="2000"
+                            bind:value={aiPrompt}
+                            placeholder={aiMode === 'rewrite'
+                                ? 'e.g. Make it shorter and friendlier'
+                                : 'e.g. An announcement that enrolment for the first semester opens on 1 June, with the steps and a short FAQ'}
+                            class="w-full rounded-lg border border-input-border bg-surface px-3 py-2 text-sm text-foreground shadow-brand-sm outline-none placeholder:text-muted-foreground focus:border-brand-600 focus-visible:ring-2 focus-visible:ring-ring"
+                        ></textarea>
+                        <p class="text-xs text-muted-foreground">
+                            Check every fact before you publish: the AI can be wrong. Ctrl+Z undoes what it adds.
+                        </p>
+                    </div>
+                    {#if aiError}
+                        <p class="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+                            {aiError}
+                        </p>
+                    {/if}
+                    <div class="flex justify-end gap-2">
+                        <button
+                            type="button"
+                            class="rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-foreground hover:bg-surface-alt"
+                            onclick={cancelAi}
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={aiBusy || aiPrompt.trim() === ''}
+                            class="inline-flex items-center gap-2 rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-gold-500 dark:text-brand-950 dark:hover:bg-gold-400"
+                        >
+                            {#if aiBusy}<Loader2 class="h-4 w-4 animate-spin" aria-hidden="true" /> Writing…{:else}<Sparkles
+                                    class="h-4 w-4"
+                                    aria-hidden="true"
+                                /> Generate{/if}
+                        </button>
+                    </div>
+                </form>
+            </DialogContent>
+        </Dialog>
     {/if}
 
     <Dialog bind:open={helpOpen}>

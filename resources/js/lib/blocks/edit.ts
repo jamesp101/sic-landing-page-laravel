@@ -115,6 +115,31 @@ export function pasteBlocks(blocks: Block[], pasted: Block[], selectedId: string
     return { blocks: next, select: pasted[0].id };
 }
 
+/**
+ * Replaces block `id` with `replacement` (fresh ids) at the same place and selects the first. `no-target` for an
+ * unknown id or an empty replacement; `blocked` when a replacement may not sit there or the document would be too large.
+ */
+export function replaceBlock(blocks: Block[], id: string, replacement: Block[]): EditResult {
+    const location = findBlock(blocks, id);
+    if (!location || replacement.length === 0) return { error: 'no-target' };
+    if (countBlocks(blocks) - countBlocks([location.block]) + countBlocks(replacement) > LIMITS.blocks) {
+        return { error: 'blocked' };
+    }
+    const without = deleteBlock(blocks, id);
+    if (failed(without)) return without;
+    if (!replacement.every((block) => canPlace(without.blocks, block, location.parentId))) return { error: 'blocked' };
+    const siblings =
+        location.parentId === null
+            ? without.blocks
+            : (findBlock(without.blocks, location.parentId)?.block.children ?? []);
+    const next = setChildren(without.blocks, location.parentId, [
+        ...siblings.slice(0, location.index),
+        ...replacement,
+        ...siblings.slice(location.index),
+    ]);
+    return { blocks: next, select: replacement[0].id };
+}
+
 /** Deletes a block and selects its next sibling, else the previous one, else the parent. */
 export function deleteBlock(blocks: Block[], id: string): EditResult {
     const location = findBlock(blocks, id);

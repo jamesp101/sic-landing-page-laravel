@@ -5,5 +5,5 @@
     crumb="Edit"
     bare
     island="admin/posts/PostForm"
-    :props="['departmentField' => $departmentField, 'post' => $values]"
+    :props="['departmentField' => $departmentField, 'post' => $values, 'ai' => \App\Ai\AiSettings::editorProps()]"
 />

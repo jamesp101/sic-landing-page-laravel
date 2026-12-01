@@ -5,6 +5,7 @@
  */
 export const ACTION_NAMES = {
     account: ['changePassword', 'confirmPassword', 'deleteAccount', 'updateProfile'],
+    ai: ['generate', 'saveSettings', 'test'],
     auth: ['forgotPassword', 'login', 'logout', 'resetPassword', 'sendVerificationEmail'],
     carousels: ['create', 'delete', 'duplicate', 'placement', 'reorder', 'update'],
     departments: ['create', 'delete', 'update'],

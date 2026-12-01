@@ -11,7 +11,7 @@
  * derived from the blocks, so they are never undo steps.
  */
 import { createDocument, findBlock, serializeDocument, setAnchor, updateBlock } from '@/lib/blocks/document';
-import { deleteBlock, failed, pasteBlocks, type Edit, type EditFailure } from '@/lib/blocks/edit';
+import { deleteBlock, failed, pasteBlocks, replaceBlock, type Edit, type EditFailure } from '@/lib/blocks/edit';
 import type { Block } from '@/lib/blocks/types';
 import {
     BlockPreviews,
@@ -133,6 +133,17 @@ export class EditorSession {
     /** Sets a block's anchor (`''` removes it); typing in the same block's anchor coalesces into one step. */
     setAnchor(id: string, anchor: string): void {
         this.apply({ blocks: setAnchor(this.#blocks, id, anchor) }, `anchor:${id}`);
+    }
+
+    /**
+     * Replaces block `id` with prepared blocks (`prepareClip`: validated, fresh ids) at its place, as one undo step;
+     * the first is selected (AI writing's rewrite). A failure changes nothing.
+     */
+    replace(id: string, blocks: Block[]): EditFailure | null {
+        const result = replaceBlock(this.#blocks, id, blocks);
+        if (failed(result)) return result;
+        this.apply(result);
+        return null;
     }
 
     undo(): void {

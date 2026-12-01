@@ -2,6 +2,7 @@
 
 // Admin pages. Controllers: App\Http\Controllers\Admin\*. Every controller method calls App\Support\Authz
 // (through App\Admin\AdminPage) first; the `auth` middleware only redirects signed-out visitors to /login.
+use App\Http\Controllers\Admin\AiController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
@@ -40,6 +41,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/navlinks', [NavLinkController::class, '__invoke'])->name('navlinks.index');
         Route::get('/footer', [FooterController::class, '__invoke'])->name('footer');
+        Route::get('/ai', [AiController::class, '__invoke'])->name('ai');
 
         Route::get('/downloads', [DownloadController::class, 'index'])->name('downloads.index');
         Route::get('/downloads/create', [DownloadController::class, 'create'])->name('downloads.create');

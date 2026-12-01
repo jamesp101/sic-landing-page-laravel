@@ -342,3 +342,36 @@ describe('copy, cut and paste', () => {
         expect(text(session.view.blocks)).toEqual(['a']);
     });
 });
+
+describe('replace (AI rewrite)', () => {
+    const text = (blocks: Block[]) => blocks.map((block) => (block.props as { text?: string }).text);
+
+    it('replaces a Block in place with several, selects the first, and undoes in one step', () => {
+        const a = createBlock('paragraph', { text: 'a' });
+        const b = createBlock('paragraph', { text: 'b' });
+        const c = createBlock('paragraph', { text: 'c' });
+        const { session } = setup([a, b, c]);
+        const replacement = [createBlock('paragraph', { text: 'x' }), createBlock('paragraph', { text: 'y' })];
+        expect(session.replace(b.id, replacement)).toBeNull();
+        expect(text(session.view.blocks)).toEqual(['a', 'x', 'y', 'c']);
+        expect(session.view.selectedId).toBe(replacement[0].id);
+        session.undo();
+        expect(text(session.view.blocks)).toEqual(['a', 'b', 'c']);
+    });
+
+    it('replaces inside a container, and refuses an unknown id, an empty replacement or a misplaced Block', () => {
+        const child = createBlock('paragraph', { text: 'in' });
+        const section = { ...createBlock('section'), children: [child] } as Block;
+        const { session } = setup([section]);
+        expect(session.replace(child.id, [createBlock('paragraph', { text: 'new' })])).toBeNull();
+        expect(text(findBlock(session.view.blocks, section.id)!.block.children!)).toEqual(['new']);
+
+        const before = session.view.blocks;
+        expect(session.replace('missing', [createBlock('paragraph')])).not.toBeNull();
+        expect(session.replace(section.id, [])).not.toBeNull();
+        const nested = findBlock(session.view.blocks, section.id)!.block.children![0];
+        // A Section is top level only: it cannot replace a Block inside another Section.
+        expect(session.replace(nested.id, [createBlock('section')])).not.toBeNull();
+        expect(session.view.blocks).toBe(before);
+    });
+});

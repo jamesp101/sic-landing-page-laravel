@@ -33,6 +33,8 @@ final class RateLimit
         'mailRequestPerIp' => ['max' => 3, 'window' => 60],
         /** `POST /api/telemetry` (page views and engagement), per client IP. */
         'telemetry' => ['max' => 300, 'window' => 60],
+        /** `ai.generate` (AI writing calls a paid provider), per User. */
+        'ai' => ['max' => 30, 'window' => 60 * 60],
     ];
 
     /** Counts one attempt for `$key` and returns false once more than `$rule['max']` attempts fall in the current window. */
