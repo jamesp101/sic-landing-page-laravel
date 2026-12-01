@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fixture, label } from '../parity/fixtures';
-import { allowedOn } from './block-type';
+import { allowedOn, mainSiteIssue } from './block-type';
 import { createBlock, createDocument, isBlockDocument, serializeDocument } from './document';
 import { checkContent } from './content';
 import { blockModule, paletteGroups } from './registry';
@@ -497,21 +497,24 @@ describe('scopeIssues: scope-issues.json', () => {
     });
 });
 
-describe('Department-only Blocks', () => {
-    it('lets a Department page hold anything and a Main site page everything but the Org chart', () => {
-        expect(allowedOn(blockModule('org-chart'), false)).toBe(false);
-        expect(allowedOn(blockModule('org-chart'), true)).toBe(true);
-        expect(allowedOn(blockModule('department-cards'), false)).toBe(true);
-    });
-
-    it('offers the Org chart in the page palette only on a Department page, and never in a post', () => {
+describe('Main site Org charts', () => {
+    it('offers the Org chart on every Page, and never in a post', () => {
         const typesOf = (context: 'post' | 'page', onDepartment?: boolean) =>
             paletteGroups(context, onDepartment).flatMap((entry) => entry.types);
+        expect(allowedOn(blockModule('org-chart'), false)).toBe(true);
         expect(typesOf('page')).toContain('org-chart');
         expect(typesOf('page', true)).toContain('org-chart');
-        expect(typesOf('page', false)).not.toContain('org-chart');
+        expect(typesOf('page', false)).toContain('org-chart');
         expect(typesOf('page', false)).toContain('department-cards');
         expect(typesOf('post')).not.toContain('org-chart');
         expect(typesOf('post')).not.toContain('department-cards');
+    });
+
+    it("refuses only the chart of the Page's own Department on the Main site", () => {
+        const kind = blockModule('org-chart');
+        const props = { heading: '', departmentId: 2, people: [] };
+        expect(mainSiteIssue(kind, { ...props, source: 'page' })).toMatch(/Department's Page/);
+        expect(mainSiteIssue(kind, { ...props, source: 'department' })).toBeNull();
+        expect(mainSiteIssue(kind, { ...props, source: 'custom' })).toBeNull();
     });
 });

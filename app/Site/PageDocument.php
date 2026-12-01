@@ -57,8 +57,8 @@ final class PageDocument
     }
 
     /**
-     * The Members the document's Org chart Blocks printed, from the render's memo (a memo hit: no second read); null
-     * when the top level holds no Org chart or the scope is the Main site.
+     * The Members the document's Org chart Blocks of the Page's own Department printed, from the render's memo (a memo
+     * hit: no second read); null when the top level holds no such Org chart or the scope is the Main site.
      */
     private static function members(?string $content, PageData $data): ?array
     {
@@ -66,8 +66,12 @@ final class PageDocument
         if ($departmentId === null) {
             return null;
         }
-        $types = array_column(Content::parseContent($content, DocumentContext::Page)->blocks(), 'type');
-        if (! in_array(OrgChartBlock::TYPE, $types, true)) {
+        // Only a chart of the Page's own Department (`source` page) names the Department's Members.
+        $ownCharts = array_filter(
+            Content::parseContent($content, DocumentContext::Page)->blocks(),
+            static fn (array $block): bool => $block['type'] === OrgChartBlock::TYPE && ($block['props']['source'] ?? 'page') === 'page',
+        );
+        if ($ownCharts === []) {
             return null;
         }
 

@@ -75,6 +75,14 @@ final class FakePageReader implements PageReader
         return $this->returns['orgChart'] ?? [];
     }
 
+    /** `returns['departmentOrgChart'][$departmentId]` (null, no such Department, by default). */
+    public function departmentOrgChart(int $departmentId): ?array
+    {
+        $this->record('departmentOrgChart', [$departmentId]);
+
+        return $this->returns['departmentOrgChart'][$departmentId] ?? null;
+    }
+
     /** `returns['slides']` (no Slides by default). */
     public function slides(?int $departmentId): array
     {

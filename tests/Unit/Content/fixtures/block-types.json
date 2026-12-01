@@ -30,6 +30,6 @@
         "markdown"
     ],
     "pageOnly": ["banner", "carousel", "post-list", "download-list", "org-chart", "department-cards"],
-    "departmentOnly": ["org-chart"],
+    "departmentOnly": [],
     "serverPreview": ["banner", "carousel", "post-list", "download-list", "org-chart", "department-cards"]
 }

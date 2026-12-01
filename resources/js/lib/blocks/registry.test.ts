@@ -90,7 +90,15 @@ const FIXTURES: { [T in BlockType]: { props: PropsByType[T] | 'defaults'; text: 
     carousel: { props: 'defaults', text: [] },
     'post-list': { props: { heading: 'Campus news', limit: 3 }, text: [] },
     'download-list': { props: { heading: 'Forms', limit: 12, directoryId: 4 }, text: [] },
-    'org-chart': { props: { heading: 'Our people' }, text: [] },
+    'org-chart': {
+        props: {
+            heading: 'Our people',
+            source: 'custom',
+            departmentId: null,
+            people: [{ id: 'a1', name: 'Ana Cruz', role: 'Dean', imageUrl: '', parentId: null }],
+        },
+        text: [],
+    },
     'department-cards': { props: { heading: 'Our schools', departmentIds: [3, 1] }, text: [] },
     markdown: { props: { source: '**Bold** md text' }, text: ['Bold md text'] },
 };

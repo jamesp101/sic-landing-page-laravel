@@ -54,5 +54,28 @@
         "input": "",
         "onDepartment": false,
         "issues": []
+    },
+    {
+        "name": "org chart of the page on the main site",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"page\"}}]}",
+        "onDepartment": false,
+        "issues": [
+            {
+                "blockId": "o1",
+                "message": "Org chart 1: This element can only be used on a Department's Page."
+            }
+        ]
+    },
+    {
+        "name": "custom org chart on the main site",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null}]}}]}",
+        "onDepartment": false,
+        "issues": []
+    },
+    {
+        "name": "department org chart on the main site",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"department\",\"departmentId\":2}}]}",
+        "onDepartment": false,
+        "issues": []
     }
 ]

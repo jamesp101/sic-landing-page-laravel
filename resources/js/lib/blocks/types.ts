@@ -202,9 +202,25 @@ export interface DownloadListProps {
     /** One Download directory of the Page's scope; null (or a directory of another scope) = all of them. */
     directoryId: number | null;
 }
-/** The Org chart of the Page's Department; `heading` `''` = the usual one. */
+/** Where an Org chart's People come from: the Page's own Department, a chosen Department, or the Block's `people`. */
+export type OrgChartSource = 'page' | 'department' | 'custom';
+/** One Person of a custom Org chart; `parentId` null = top level. */
+export interface OrgPerson {
+    id: string;
+    name: string;
+    role: string;
+    /** A safe image address, or `''` (no photo). */
+    imageUrl: string;
+    parentId: string | null;
+}
+/** An Org chart; `heading` `''` = the usual one. */
 export interface OrgChartProps {
     heading: string;
+    source: OrgChartSource;
+    /** The Department shown when `source` is `department`. */
+    departmentId: number | null;
+    /** The People shown when `source` is `custom`, in list order (at most `ORG_CHART_MAX_PEOPLE`). */
+    people: OrgPerson[];
 }
 /** Every Department as a card; `heading` `''` = the usual one. */
 export interface DepartmentCardsProps {

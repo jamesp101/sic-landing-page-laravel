@@ -135,8 +135,8 @@ final class Schema
     }
 
     /**
-     * The Department-only Blocks ({@see BlockType::departmentOnly()}) of a validated document whose Page is on the
-     * Main site (`$onDepartment` false), at any depth, in document order; `[]` on a Department's Page. Named and
+     * The Blocks that may not sit on a Main site Page ({@see BlockType::mainSiteIssue()}) of a validated document whose
+     * Page is on the Main site (`$onDepartment` false), at any depth, in document order; `[]` on a Department's Page. Named and
      * counted as {@see validateDocument()} names them ("Org chart 4: …"), so the ordinals match its messages.
      *
      * @param  array{blocks: list<array<string, mixed>>}  $document
@@ -156,8 +156,9 @@ final class Schema
                 }
                 $kind = Registry::get($block['type']);
                 $ordinal++;
-                if ($kind->departmentOnly()) {
-                    $issues[] = ['blockId' => $block['id'], 'message' => $kind->meta()['label'].' '.$ordinal.": This element can only be used on a Department's Page."];
+                $issue = $kind->mainSiteIssue($block['props'] ?? []);
+                if ($issue !== null) {
+                    $issues[] = ['blockId' => $block['id'], 'message' => $kind->meta()['label'].' '.$ordinal.': '.$issue];
                 }
                 $walk($block['children'] ?? []);
             }

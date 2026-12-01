@@ -48,6 +48,18 @@ abstract class BlockType
     }
 
     /**
+     * Why this Block, with these validated props, may not sit on a Main site Page; null when it may. `pages.save`
+     * refuses it there ({@see Schema::scopeIssues()}). A {@see departmentOnly()} type never may; a type whose props
+     * decide (the Org chart of the Page's own Department) overrides this. Twin of `mainSiteIssue` in `block-type.ts`.
+     *
+     * @param  array<string, mixed>  $props
+     */
+    public function mainSiteIssue(array $props): ?string
+    {
+        return $this->departmentOnly() ? "This element can only be used on a Department's Page." : null;
+    }
+
+    /**
      * How a top-level Block sits on a Page ({@see PageRenderer}): in the framed content flow, or full-bleed printing
      * its own outer `<section>` and `page-frame`. PHP only: it does not change the Block's HTML.
      */

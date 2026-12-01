@@ -79,7 +79,7 @@ class PagesCutoverTest extends TestCase
             ['banner', ['eyebrow' => '', 'title' => '', 'lead' => '', 'departmentIntro' => true]],
             ['markdown', 'CIT hero content.'],
             ['markdown', 'CIT hero section.'],
-            ['org-chart', ['heading' => '']],
+            ['org-chart', ['heading' => '', 'source' => 'page', 'departmentId' => null, 'people' => []]],
             ['post-list', ['heading' => '', 'limit' => 6]],
         ], $this->blocksOf($cit));
         $this->assertSame(0, $cit->sections()->count());

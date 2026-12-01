@@ -57,6 +57,13 @@ interface PageReader
     public function orgChart(int $departmentId): array;
 
     /**
+     * The Org chart of any Department, by id ({@see orgChart()}'s nodes); null when there is no such Department.
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    public function departmentOrgChart(int $departmentId): ?array;
+
+    /**
      * The public Slides of the scope (`$departmentId` null: every Slide marked for the main page; a Department: its
      * own Slides), in sequence order: Slide views with `imageUrl`, `stage` and `focus` among their keys.
      *

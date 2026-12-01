@@ -28,7 +28,7 @@ final class DefaultLayouts
         return self::document([
             ['id' => 'default-carousel', 'type' => 'carousel', 'props' => []],
             ['id' => 'default-banner', 'type' => 'banner', 'props' => ['eyebrow' => '', 'title' => '', 'lead' => '', 'departmentIntro' => true]],
-            ['id' => 'default-org-chart', 'type' => 'org-chart', 'props' => ['heading' => '']],
+            ['id' => 'default-org-chart', 'type' => 'org-chart', 'props' => ['heading' => '', 'source' => 'page', 'departmentId' => null, 'people' => []]],
             ['id' => 'default-post-list', 'type' => 'post-list', 'props' => ['heading' => '', 'limit' => PostListBlock::LIMIT['default']]],
         ]);
     }

@@ -196,7 +196,8 @@ final class Content
     }
 
     /**
-     * The messages for the Department-only Blocks of a Page document whose Page is on the Main site
+     * The messages for the Blocks that may not sit on a Main site Page (a Department-only type, an Org chart of the
+     * Page's own Department) of a Page document whose Page is on the Main site
      * (`$onDepartment` false; {@see Schema::scopeIssues()}); `[]` on a Department's Page and for empty, Markdown or
      * invalid content (validation reports those). `pages.save` refuses the document with them.
      *

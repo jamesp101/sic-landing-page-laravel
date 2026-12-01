@@ -54,6 +54,11 @@ export interface BlockTypeModule<T extends BlockType> {
     /** Only a Department's Page may hold it: refused by `pages.save` on a Main site Page and hidden from its palette. */
     departmentOnly?: true;
     /**
+     * Why a Block with these validated props may not sit on a Main site Page; null when it may (`pages.save` refuses
+     * it there). Without it, a `departmentOnly` type never may. `BlockType::mainSiteIssue()` in PHP.
+     */
+    mainSiteIssue?(props: PropsByType[T]): string | null;
+    /**
      * The editor canvas shows the server's HTML for it (`pages.preview`): its HTML needs data only the server has, and
      * `html()` is its placeholder until the answer arrives. `BlockType::serverPreview()` in PHP.
      */
@@ -81,4 +86,10 @@ export function allowedIn(kind: BlockTypeModule<BlockType>, context: DocumentCon
  */
 export function allowedOn(kind: BlockTypeModule<BlockType>, onDepartment: boolean): boolean {
     return onDepartment || kind.departmentOnly !== true;
+}
+
+/** Why a Block may not sit on a Main site Page, or null (`BlockType::mainSiteIssue()` in PHP). */
+export function mainSiteIssue<T extends BlockType>(kind: BlockTypeModule<T>, props: PropsByType[T]): string | null {
+    if (kind.mainSiteIssue) return kind.mainSiteIssue(props);
+    return kind.departmentOnly ? "This element can only be used on a Department's Page." : null;
 }

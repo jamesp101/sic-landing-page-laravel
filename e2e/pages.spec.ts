@@ -33,8 +33,8 @@ test.describe('page editor (superadmin)', () => {
         await page.getByLabel('Page title').fill(title);
         await expect(page.getByLabel('Page slug (URL path)')).toHaveValue(slug);
         await page.getByLabel('Status', { exact: true }).selectOption('published');
-        // An Org chart belongs on a Department page: the palette does not offer it for the Main site.
-        await expect(blockEditor(page).getByRole('button', { name: 'Add Org chart', exact: true })).toHaveCount(0);
+        // An Org chart of a chosen Department or a custom one fits the Main site too: the palette offers it.
+        await expect(blockEditor(page).getByRole('button', { name: 'Add Org chart', exact: true })).toBeVisible();
         // Without a data Block nothing can show the main heading.
         await expect(page.locator('[data-hidden-heading]')).toContainText('prints a hidden one');
 
@@ -175,11 +175,12 @@ test.describe('page editor (superadmin)', () => {
         await offered.click();
         await expect(problems).toHaveCount(0);
 
-        // The Main site cannot hold it: the problem shows before any save, and the palette stops offering it.
+        // The Main site cannot hold the chart of its own Department: the problem shows before any save. The palette
+        // still offers the Block, for a chosen Department or a custom chart.
         await openDetails(page, 'Page');
         await department.selectOption({ label: 'Main site' });
         await expect(problems).toBeVisible();
-        await expect(offered).toHaveCount(0);
+        await expect(offered).toBeVisible();
         // Each problem selects its Block: the Org chart's Inspector replaces the Heading's.
         await addBlock(page, 'Heading');
         const orgChartHeading = blockEditor(page).getByLabel('Heading', { exact: true });
@@ -200,6 +201,32 @@ test.describe('page editor (superadmin)', () => {
         await expect(problems).toHaveCount(0);
         await expect(offered).toBeVisible();
     });
+
+    test('a Main site page shows a custom Org chart built in the Inspector', async ({ page }) => {
+        const stamp = Date.now();
+        const chair = `Chair ${stamp}`;
+        const member = `Member ${stamp}`;
+
+        await page.goto('/admin/pages/create');
+        await page.getByLabel('Page title').fill(`E2E custom chart ${stamp}`);
+        await addBlock(page, 'Org chart');
+        await blockEditor(page)
+            .getByRole('radio', { name: /^Custom chart/ })
+            .check();
+
+        await blockEditor(page).getByRole('button', { name: 'Add person' }).click();
+        await blockEditor(page).getByLabel('Name').nth(0).fill(chair);
+        await blockEditor(page).getByRole('button', { name: 'Add person' }).click();
+        await blockEditor(page).getByLabel('Name').nth(1).fill(member);
+        await blockEditor(page).getByLabel('Reports to').nth(1).selectOption({ label: chair });
+
+        // The server prints the chart on the canvas: the member nested under the chair.
+        const chart = canvas(page).locator('[data-block-type="org-chart"]');
+        await expect(chart.getByText(chair)).toBeVisible();
+        await expect(chart.getByText(member)).toBeVisible();
+        await expect(chart.locator('.org-list .org-list').getByText(member)).toBeVisible();
+        await expect(blockEditor(page).getByRole('button', { name: /problem/ })).toHaveCount(0);
+    });
 });
 
 test.describe('page editor (department user)', () => {
@@ -210,7 +237,7 @@ test.describe('page editor (department user)', () => {
 
         await expect(page.getByLabel('Department', { exact: true })).toBeDisabled();
         await expect(page.getByLabel('Department', { exact: true }).locator('option')).toHaveCount(1);
-        // A Department's Page is offered the Department-only Blocks.
+        // A Department's Page is offered the Org chart (of its own Department by default).
         await expect(blockEditor(page).getByRole('button', { name: 'Add Org chart', exact: true })).toBeVisible();
     });
 });

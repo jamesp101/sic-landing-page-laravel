@@ -5,7 +5,7 @@
  * refused in a post document at any depth (`DocumentContext`).
  */
 import { z } from 'zod';
-import { allowedIn, type DocumentContext } from './block-type';
+import { allowedIn, mainSiteIssue, type DocumentContext } from './block-type';
 import { BLOCK_REGISTRY, BLOCK_TYPES, blockModule, isBlockType, isContainerType } from './registry';
 import { DOCUMENT_TYPE, DOCUMENT_VERSION, LIMITS } from './types';
 import type { Block, BlockDocument, BlockType, PropsByType } from './types';
@@ -119,7 +119,7 @@ export function parseBlockDocument(json: string, context: DocumentContext = 'pos
 }
 
 /**
- * The Department-only Blocks (`departmentOnly`) of a validated document whose Page is on the Main site
+ * The Blocks that may not sit on a Main site Page (`mainSiteIssue`) of a validated document whose Page is on the Main site
  * (`onDepartment` false), at any depth, in document order; none on a Department's Page. Named and counted as
  * `validateDocument` names them ("Org chart 4: …"), so the ordinals match its messages. Twin of
  * `Schema::scopeIssues` in PHP.
@@ -132,12 +132,9 @@ export function scopeIssues(document: BlockDocument, onDepartment: boolean): { b
         for (const block of blocks) {
             if (!isBlockType(block.type)) continue;
             ordinal++;
-            if (blockModule(block.type).departmentOnly) {
-                issues.push({
-                    blockId: block.id,
-                    message: `${describe(block.type, ordinal)}: This element can only be used on a Department's Page.`,
-                });
-            }
+            const issue = mainSiteIssue(blockModule(block.type), block.props as never);
+            if (issue !== null)
+                issues.push({ blockId: block.id, message: `${describe(block.type, ordinal)}: ${issue}` });
             walk(block.children ?? []);
         }
     };

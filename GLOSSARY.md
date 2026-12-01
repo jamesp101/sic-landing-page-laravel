@@ -81,7 +81,7 @@ A person shown in a Department's Org chart. A Member is not a User and cannot si
 _Avoid_: staff, employee, person
 
 **Org chart**:
-The reporting hierarchy of the Members of one Department.
+The reporting hierarchy of the Members of one Department. The Org chart Block shows the Org chart of its Page's own Department, of a chosen Department, or a custom chart: People typed into the Block, who are not Members.
 _Avoid_: member tree, organisation tree, staff list
 
 **Manager**:

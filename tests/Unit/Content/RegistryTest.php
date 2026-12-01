@@ -46,7 +46,7 @@ final class RegistryTest extends TestCase
         'carousel' => [null, []],
         'post-list' => [['heading' => 'Campus news', 'limit' => 3], []],
         'download-list' => [['heading' => 'Forms', 'limit' => 12, 'directoryId' => 4], []],
-        'org-chart' => [['heading' => 'Our people'], []],
+        'org-chart' => [['heading' => 'Our people', 'source' => 'custom', 'departmentId' => null, 'people' => [['id' => 'a1', 'name' => 'Ana Cruz', 'role' => 'Dean', 'imageUrl' => '', 'parentId' => null]]], []],
         'department-cards' => [['heading' => 'Our schools', 'departmentIds' => [3, 1]], []],
         'markdown' => [['source' => '**Bold** md text'], ['Bold md text']],
     ];

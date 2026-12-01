@@ -4,6 +4,7 @@ namespace App\Site;
 
 use App\Carousel\Slides;
 use App\Content\Blocks\PageReader;
+use App\Models\Department;
 
 /**
  * The site reads and partials that data Blocks use while a Page document renders ({@see PageReader}), so
@@ -44,6 +45,14 @@ final class PageReads implements PageReader
     public function orgChart(int $departmentId): array
     {
         return DepartmentPages::orgChart($departmentId);
+    }
+
+    /** One Members query; the Department's existence is checked only when it has none. */
+    public function departmentOrgChart(int $departmentId): ?array
+    {
+        $members = DepartmentPages::orgChart($departmentId);
+
+        return $members !== [] || Department::query()->whereKey($departmentId)->exists() ? $members : null;
     }
 
     public function slides(?int $departmentId): array

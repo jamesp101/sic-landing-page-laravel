@@ -6358,5 +6358,170 @@
         },
         "searchText": "Body text",
         "hasAlbum": false
+    },
+    {
+        "name": "org chart without a source on a page",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"Our people\"}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"Our people\",\"source\":\"page\",\"departmentId\":null,\"people\":[]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart of a chosen department",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"department\",\"departmentId\":4}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"\",\"source\":\"department\",\"departmentId\":4,\"people\":[]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart of a department without one chosen",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"department\"}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Org chart 1: Choose a department."
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom people",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"a\",\"name\":\"Ana Cruz\",\"role\":\"Dean\",\"imageUrl\":\"/storage/members/a.webp\",\"parentId\":null},{\"id\":\"b\",\"name\":\"Ben Reyes\",\"role\":\"Registrar\",\"imageUrl\":\"\",\"parentId\":\"a\"},{\"id\":\"c\",\"name\":\"Cy Lim\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"\",\"source\":\"custom\",\"departmentId\":null,\"people\":[{\"id\":\"a\",\"name\":\"Ana Cruz\",\"role\":\"Dean\",\"imageUrl\":\"/storage/members/a.webp\",\"parentId\":null},{\"id\":\"b\",\"name\":\"Ben Reyes\",\"role\":\"Registrar\",\"imageUrl\":\"\",\"parentId\":\"a\"},{\"id\":\"c\",\"name\":\"Cy Lim\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom unknown and self parents become top level",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"zz\"},{\"id\":\"b\",\"name\":\"Ben\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"b\"},{\"id\":\"c\",\"name\":\"Cy\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"\",\"source\":\"custom\",\"departmentId\":null,\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"b\",\"name\":\"Ben\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"c\",\"name\":\"Cy\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom cycle is broken at its first person",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"x\",\"name\":\"Root\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"b\"},{\"id\":\"b\",\"name\":\"Ben\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"},{\"id\":\"c\",\"name\":\"Cy\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"b\"}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"\",\"source\":\"custom\",\"departmentId\":null,\"people\":[{\"id\":\"x\",\"name\":\"Root\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"b\",\"name\":\"Ben\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"},{\"id\":\"c\",\"name\":\"Cy\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"b\"}]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom repeated and empty ids are dropped",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"a\",\"name\":\"Again\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"\",\"name\":\"Nobody\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"b\",\"name\":\"Ben\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"\",\"source\":\"custom\",\"departmentId\":null,\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"b\",\"name\":\"Ben\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom keeps the first 60 people",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"p1\",\"name\":\"Person 1\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"p2\",\"name\":\"Person 2\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p3\",\"name\":\"Person 3\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p4\",\"name\":\"Person 4\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p5\",\"name\":\"Person 5\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p6\",\"name\":\"Person 6\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p7\",\"name\":\"Person 7\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p8\",\"name\":\"Person 8\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p9\",\"name\":\"Person 9\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p10\",\"name\":\"Person 10\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p11\",\"name\":\"Person 11\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p12\",\"name\":\"Person 12\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p13\",\"name\":\"Person 13\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p14\",\"name\":\"Person 14\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p15\",\"name\":\"Person 15\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p16\",\"name\":\"Person 16\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p17\",\"name\":\"Person 17\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p18\",\"name\":\"Person 18\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p19\",\"name\":\"Person 19\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p20\",\"name\":\"Person 20\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p21\",\"name\":\"Person 21\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p22\",\"name\":\"Person 22\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p23\",\"name\":\"Person 23\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p24\",\"name\":\"Person 24\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p25\",\"name\":\"Person 25\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p26\",\"name\":\"Person 26\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p27\",\"name\":\"Person 27\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p28\",\"name\":\"Person 28\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p29\",\"name\":\"Person 29\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p30\",\"name\":\"Person 30\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p31\",\"name\":\"Person 31\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p32\",\"name\":\"Person 32\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p33\",\"name\":\"Person 33\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p34\",\"name\":\"Person 34\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p35\",\"name\":\"Person 35\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p36\",\"name\":\"Person 36\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p37\",\"name\":\"Person 37\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p38\",\"name\":\"Person 38\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p39\",\"name\":\"Person 39\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p40\",\"name\":\"Person 40\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p41\",\"name\":\"Person 41\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p42\",\"name\":\"Person 42\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p43\",\"name\":\"Person 43\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p44\",\"name\":\"Person 44\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p45\",\"name\":\"Person 45\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p46\",\"name\":\"Person 46\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p47\",\"name\":\"Person 47\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p48\",\"name\":\"Person 48\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p49\",\"name\":\"Person 49\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p50\",\"name\":\"Person 50\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p51\",\"name\":\"Person 51\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p52\",\"name\":\"Person 52\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p53\",\"name\":\"Person 53\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p54\",\"name\":\"Person 54\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p55\",\"name\":\"Person 55\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p56\",\"name\":\"Person 56\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p57\",\"name\":\"Person 57\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p58\",\"name\":\"Person 58\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p59\",\"name\":\"Person 59\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p60\",\"name\":\"Person 60\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p61\",\"name\":\"Person 61\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": true,
+            "value": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"heading\":\"\",\"source\":\"custom\",\"departmentId\":null,\"people\":[{\"id\":\"p1\",\"name\":\"Person 1\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"p2\",\"name\":\"Person 2\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p3\",\"name\":\"Person 3\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p4\",\"name\":\"Person 4\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p5\",\"name\":\"Person 5\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p6\",\"name\":\"Person 6\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p7\",\"name\":\"Person 7\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p8\",\"name\":\"Person 8\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p9\",\"name\":\"Person 9\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p10\",\"name\":\"Person 10\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p11\",\"name\":\"Person 11\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p12\",\"name\":\"Person 12\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p13\",\"name\":\"Person 13\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p14\",\"name\":\"Person 14\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p15\",\"name\":\"Person 15\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p16\",\"name\":\"Person 16\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p17\",\"name\":\"Person 17\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p18\",\"name\":\"Person 18\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p19\",\"name\":\"Person 19\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p20\",\"name\":\"Person 20\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p21\",\"name\":\"Person 21\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p22\",\"name\":\"Person 22\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p23\",\"name\":\"Person 23\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p24\",\"name\":\"Person 24\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p25\",\"name\":\"Person 25\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p26\",\"name\":\"Person 26\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p27\",\"name\":\"Person 27\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p28\",\"name\":\"Person 28\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p29\",\"name\":\"Person 29\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p30\",\"name\":\"Person 30\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p31\",\"name\":\"Person 31\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p32\",\"name\":\"Person 32\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p33\",\"name\":\"Person 33\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p34\",\"name\":\"Person 34\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p35\",\"name\":\"Person 35\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p36\",\"name\":\"Person 36\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p37\",\"name\":\"Person 37\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p38\",\"name\":\"Person 38\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p39\",\"name\":\"Person 39\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p40\",\"name\":\"Person 40\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p41\",\"name\":\"Person 41\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p42\",\"name\":\"Person 42\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p43\",\"name\":\"Person 43\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p44\",\"name\":\"Person 44\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p45\",\"name\":\"Person 45\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p46\",\"name\":\"Person 46\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p47\",\"name\":\"Person 47\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p48\",\"name\":\"Person 48\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p49\",\"name\":\"Person 49\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p50\",\"name\":\"Person 50\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p51\",\"name\":\"Person 51\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p52\",\"name\":\"Person 52\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p53\",\"name\":\"Person 53\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p54\",\"name\":\"Person 54\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p55\",\"name\":\"Person 55\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p56\",\"name\":\"Person 56\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p57\",\"name\":\"Person 57\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p58\",\"name\":\"Person 58\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p59\",\"name\":\"Person 59\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"},{\"id\":\"p60\",\"name\":\"Person 60\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"p1\"}]}}]}"
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom person without a name",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":null},{\"id\":\"b\",\"name\":\"  \",\"role\":\"\",\"imageUrl\":\"\",\"parentId\":\"a\"}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Org chart 1: Person 2: Enter a name."
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom unsafe photo",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"custom\",\"people\":[{\"id\":\"a\",\"name\":\"Ana\",\"role\":\"\",\"imageUrl\":\"javascript:alert(1)\",\"parentId\":null}]}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Org chart 1: Person 1: This photo address is not allowed."
+        },
+        "searchText": "",
+        "hasAlbum": false
+    },
+    {
+        "name": "org chart custom bad source",
+        "context": "page",
+        "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"o1\",\"type\":\"org-chart\",\"props\":{\"source\":\"everyone\"}}]}",
+        "format": "blocks",
+        "html": "",
+        "text": "",
+        "excerpt": "",
+        "check": {
+            "ok": false,
+            "message": "Org chart 1: source: Invalid option: expected one of \"page\"|\"department\"|\"custom\""
+        },
+        "searchText": "",
+        "hasAlbum": false
     }
 ]
