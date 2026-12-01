@@ -114,5 +114,5 @@
             "sizes": "(min-width: 40rem) 33vw, 50vw"
         }
     ],
-    "cardSizes": "(min-width: 80rem) 77rem, 100vw"
+    "cardSizes": "(min-width: 90rem) 87rem, 100vw"
 }

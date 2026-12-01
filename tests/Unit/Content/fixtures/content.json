@@ -6023,7 +6023,7 @@
         "name": "card inline image",
         "input": "{\"type\":\"sic-blocks\",\"version\":1,\"blocks\":[{\"id\":\"b904\",\"type\":\"card\",\"props\":{\"title\":\"Card\",\"body\":\"Text\",\"imageUrl\":\"/storage/posts/inline/c1.webp\",\"imageAlt\":\"Card image\"}}]}",
         "format": "blocks",
-        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><article class=\"flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-brand-sm\"><img src=\"/storage/posts/inline/c1.webp\" alt=\"Card image\" srcset=\"/storage/posts/inline/c1.w640.webp 640w, /storage/posts/inline/c1.w960.webp 960w, /storage/posts/inline/c1.webp 1600w\" sizes=\"(min-width: 80rem) 77rem, 100vw\" loading=\"lazy\" decoding=\"async\" class=\"aspect-video w-full object-cover\"><div class=\"flex flex-1 flex-col gap-3 p-6\"><h3 class=\"text-lg font-bold text-primary\">Card</h3><p class=\"text-sm leading-relaxed text-muted-foreground\">Text</p></div></article></div>",
+        "html": "<div class=\"flex flex-col gap-5\" data-sic-blocks><article class=\"flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-brand-sm\"><img src=\"/storage/posts/inline/c1.webp\" alt=\"Card image\" srcset=\"/storage/posts/inline/c1.w640.webp 640w, /storage/posts/inline/c1.w960.webp 960w, /storage/posts/inline/c1.webp 1600w\" sizes=\"(min-width: 90rem) 87rem, 100vw\" loading=\"lazy\" decoding=\"async\" class=\"aspect-video w-full object-cover\"><div class=\"flex flex-1 flex-col gap-3 p-6\"><h3 class=\"text-lg font-bold text-primary\">Card</h3><p class=\"text-sm leading-relaxed text-muted-foreground\">Text</p></div></article></div>",
         "text": "Card Text",
         "excerpt": "Card Text",
         "check": {

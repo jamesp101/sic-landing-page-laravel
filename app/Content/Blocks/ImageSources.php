@@ -17,8 +17,8 @@ final class ImageSources
     /** Width declared for an Album or Card original: the `content` upload box (`ImageTargets`). */
     public const ORIGINAL_WIDTH = 1600;
 
-    /** A Card spans at most the page frame (77rem inside the 80rem layout), else the viewport. */
-    public const CARD_SIZES = '(min-width: 80rem) 77rem, 100vw';
+    /** A Card spans at most the page frame (87rem inside the 90rem layout), else the viewport. */
+    public const CARD_SIZES = '(min-width: 90rem) 87rem, 100vw';
 
     private const INLINE_UPLOAD = '~^/storage/(posts/inline/[^/?#]+\.(webp|jpe?g|png|gif|avif))$~iD';
 

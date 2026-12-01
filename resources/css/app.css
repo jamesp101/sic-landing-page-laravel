@@ -152,8 +152,9 @@
  * preview matches the site. `--measure` is the reading width of text (65-75 characters per line).
  */
 :root {
-    --frame-page: 80rem;
-    --frame-reading: 48rem;
+    --frame-page: 90rem;
+    /* The Post column lines up with the header and the rest of the page; its text keeps `--measure`. */
+    --frame-reading: var(--frame-page);
     --frame-gutter: 1.5rem;
     --measure: 70ch;
 }

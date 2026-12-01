@@ -11,8 +11,8 @@ export const CONTENT_IMAGE_WIDTHS = [640, 960] as const;
 /** Width declared for an Album or Card original: the `content` upload box (`ImageTargets`). */
 export const ORIGINAL_WIDTH = 1600;
 
-/** A Card spans at most the page frame (77rem inside the 80rem layout), else the viewport. */
-export const CARD_SIZES = '(min-width: 80rem) 77rem, 100vw';
+/** A Card spans at most the page frame (87rem inside the 90rem layout), else the viewport. */
+export const CARD_SIZES = '(min-width: 90rem) 87rem, 100vw';
 
 const INLINE_UPLOAD = /^\/storage\/(posts\/inline\/[^/?#]+\.(webp|jpe?g|png|gif|avif))$/i;
 const VARIANT_SUFFIX = /\.w\d+\.webp$/i;

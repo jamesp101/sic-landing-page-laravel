@@ -53,7 +53,7 @@
                     src="{{ $post['imageUrl'] }}"
                     @if ($post['imageSmallUrl'])
                         srcset="{{ $post['imageSmallUrl'] }} 640w, {{ $post['imageUrl'] }} 1600w"
-                        sizes="(min-width: 768px) 720px, 100vw"
+                        sizes="(min-width: 90rem) 87rem, 100vw"
                     @endif
                     alt=""
                     width="1600"
