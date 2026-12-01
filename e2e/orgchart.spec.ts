@@ -170,6 +170,8 @@ test.describe('org chart editor (superadmin)', () => {
         await input.press('Enter');
         await renamed;
         await expect(card(page, ALBA_RENAMED)).toBeVisible();
+        // The editor gives focus back to the card once the save settles; a rename started before that would lose it.
+        await expect(item(page, ALBA_RENAMED)).toBeFocused();
 
         // Escape abandons the edit.
         await card(page, ALBA_RENAMED).getByTestId('member-name').dblclick();
