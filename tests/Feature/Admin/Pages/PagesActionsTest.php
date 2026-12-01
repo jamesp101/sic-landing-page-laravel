@@ -274,24 +274,37 @@ class PagesActionsTest extends TestCase
             ->assertStatus(400)->assertJsonStructure(['error' => ['fields' => ['image']]]);
     }
 
-    public function test_deleting_a_page_removes_its_old_sections_and_gives_up_its_role(): void
+    public function test_deleting_a_page_removes_its_old_sections(): void
+    {
+        $about = $this->page('about');
+        $this->section($about, 'banner', 0);
+
+        $this->action($this->admin, 'delete', ['id' => $about->id])->assertOk()->assertJsonPath('data.id', $about->id);
+
+        $this->assertSame(0, Page::query()->count());
+        $this->assertSame(0, PageSection::query()->count());
+    }
+
+    public function test_a_root_page_cannot_be_deleted_until_another_page_takes_its_role(): void
     {
         $home = $this->page('home');
-        $this->section($home, 'banner', 0);
         PageRoles::assignHome($home->id);
         $landing = $this->page('welcome', 10);
         PageRoles::assignLanding(10, $landing->id);
 
-        $this->action($this->admin, 'delete', ['id' => $home->id])->assertOk()->assertJsonPath('data.id', $home->id);
-        $this->action($this->cit, 'delete', ['id' => $landing->id])->assertOk();
+        $this->action($this->admin, 'delete', ['id' => $home->id])->assertStatus(409)
+            ->assertJsonPath('error.message', 'The home page cannot be deleted. To replace it, open another Main site page and choose “Use as the home page”.');
+        $this->action($this->cit, 'delete', ['id' => $landing->id])->assertStatus(409);
+        $this->assertSame(2, Page::query()->count());
 
-        $this->assertSame(0, Page::query()->count());
-        $this->assertSame(0, PageSection::query()->count());
-        $this->assertNull(PageRoles::homePageId());
-        $this->assertNull(Department::query()->findOrFail(10)->landing_page_id);
+        // Another Page takes the role over; the old one is then an ordinary Page.
+        $next = $this->page('new-home');
+        $this->action($this->admin, 'assignRole', ['id' => $next->id, 'assigned' => true])->assertOk()->assertJsonPath('data.role', 'home');
+        $this->action($this->admin, 'delete', ['id' => $home->id])->assertOk();
+        $this->assertSame($next->id, PageRoles::homePageId());
     }
 
-    public function test_a_published_page_can_be_given_and_lose_its_scopes_role(): void
+    public function test_a_published_page_takes_its_scopes_role_which_is_never_just_removed(): void
     {
         $home = $this->page('home');
         $draft = $this->page('draft', null, Page::DRAFT);
@@ -303,23 +316,33 @@ class PagesActionsTest extends TestCase
         $this->assertSame($home->id, PageRoles::homePageId());
         $this->assertSame($landing->id, Department::query()->findOrFail(10)->landing_page_id);
 
-        // Taking the role from a Page that does not hold it changes nothing.
+        // Taking the role from a Page that does not hold it changes nothing; from its holder it is refused.
         $this->action($this->admin, 'assignRole', ['id' => $draft->id, 'assigned' => false])->assertOk()->assertJsonPath('data.role', null);
+        $this->action($this->admin, 'assignRole', ['id' => $home->id, 'assigned' => false])->assertStatus(409);
+        $this->action($this->cit, 'assignRole', ['id' => $landing->id, 'assigned' => false])->assertStatus(409);
         $this->assertSame($home->id, PageRoles::homePageId());
-        $this->action($this->admin, 'assignRole', ['id' => $home->id, 'assigned' => false])->assertOk();
-        $this->assertNull(PageRoles::homePageId());
+        $this->assertSame($landing->id, Department::query()->findOrFail(10)->landing_page_id);
     }
 
-    public function test_moving_a_page_to_another_scope_gives_up_its_role(): void
+    public function test_a_root_page_stays_published_and_in_its_scope(): void
     {
+        $home = $this->page('home');
+        PageRoles::assignHome($home->id);
         $landing = $this->page('welcome', 10);
         PageRoles::assignLanding(10, $landing->id);
 
-        $this->action($this->admin, 'save', $this->form(['id' => $landing->id, 'slug' => 'welcome', 'departmentId' => 11]))->assertOk();
+        $this->action($this->admin, 'save', $this->form(['id' => $home->id, 'slug' => 'home', 'status' => 'draft', 'departmentId' => 10]))
+            ->assertStatus(400)
+            ->assertJsonPath('error.fields.status.0', 'The home page stays published.')
+            ->assertJsonPath('error.fields.departmentId.0', 'The home page stays on the Main site.');
+        $this->action($this->admin, 'save', $this->form(['id' => $landing->id, 'slug' => 'welcome', 'departmentId' => 11]))
+            ->assertStatus(400)->assertJsonPath('error.fields.departmentId.0', 'A department page stays in its department.');
+        $this->assertSame(Page::PUBLISHED, $home->fresh()->status);
+        $this->assertSame(10, $landing->fresh()->department_id);
 
-        $this->assertSame(11, $landing->fresh()->department_id);
-        $this->assertNull(Department::query()->findOrFail(10)->landing_page_id);
-        $this->assertNull(Department::query()->findOrFail(11)->landing_page_id);
+        // Everything else saves as usual.
+        $this->action($this->admin, 'save', $this->form(['id' => $home->id, 'slug' => 'home', 'title' => 'Welcome']))->assertOk();
+        $this->assertSame('Welcome', $home->fresh()->title);
     }
 
     public function test_a_save_that_only_changes_the_content_moves_the_pages_updated_at(): void

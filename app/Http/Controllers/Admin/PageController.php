@@ -18,6 +18,7 @@ use App\Models\DownloadDirectory;
 use App\Models\Page;
 use App\Models\User;
 use App\Pages\PageRoles;
+use App\Pages\RootPages;
 use App\Site\Pages;
 use App\Site\Seo;
 use App\Site\SiteNav;
@@ -80,7 +81,36 @@ class PageController extends Controller
                 default => null,
             }])->all(),
             'hrefs' => $list->rows->mapWithKeys(fn (Page $page) => [$page->id => SiteNav::pageHref($page->slug, $page->department?->slug)])->all(),
+            'roots' => self::rootPages($actor, $scope, $homeId),
         ]);
+    }
+
+    /**
+     * The root pages the actor sees in the Admin scope ({@see RootPages}): the Home Page first, then each Department's
+     * page by Department name. Each row: id, title, address, Department name (null = Main site), role label, status.
+     *
+     * @param  array{kind: string, id?: int}  $scope
+     * @return list<array{id: int, title: string, href: string, department: ?string, role: string, published: bool}>
+     */
+    private static function rootPages(User $actor, array $scope, ?int $homeId): array
+    {
+        $pages = Page::query()
+            ->whereIn('id', RootPages::ids())
+            ->where(AdminScope::departmentWhere($actor, $scope))
+            ->with('department:id,name,slug')
+            ->get(['id', 'title', 'slug', 'status', 'department_id'])
+            ->sortBy(fn (Page $page) => $page->id === $homeId ? '' : '1'.($page->department?->name ?? ''))
+            ->values();
+
+        return $pages->map(fn (Page $page): array => [
+            'id' => $page->id,
+            'title' => $page->title,
+            // A root page holds its role: `/` or the Department's own address.
+            'href' => Pages::address($page->id, $page->slug, $page->department?->slug, $page->id, $homeId),
+            'department' => $page->department?->name,
+            'role' => $page->id === $homeId ? 'Home page' : 'Department page',
+            'published' => $page->status === Page::PUBLISHED,
+        ])->all();
     }
 
     public function create(Request $request)
@@ -103,7 +133,11 @@ class PageController extends Controller
 
         return view('admin.pages.edit', [
             'page' => $page,
-            'departmentField' => DepartmentAccess::departmentField($actor, $page->department_id),
+            // A root page stays in its scope: its Department field is locked.
+            'departmentField' => [
+                ...DepartmentAccess::departmentField($actor, $page->department_id),
+                ...(RootPages::isRoot($page) ? ['locked' => true] : []),
+            ],
             'values' => FormValues::page($page, PageRoles::roleOf($page)),
             // The Slides of the Page's scope, for the Slide designer of its Carousel Block (only those the actor may change).
             'slides' => Slides::pageDesignerSlides($page->department_id, DepartmentAccess::restrictedDepartmentId($actor)),

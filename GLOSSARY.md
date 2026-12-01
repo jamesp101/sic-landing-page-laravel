@@ -23,12 +23,16 @@ A public page whose content is one Block document, which may hold Data Blocks. I
 _Avoid_: static page, page builder page
 
 **Home page**:
-The Main site Page shown at the site's own address. One Page holds this role at a time; without one, the site shows a default layout.
+The Main site Page shown at the site's own address. One Page holds this role at a time; without one, the site shows a default layout until the next deploy creates one.
 _Avoid_: landing page, front page, index
 
 **Department landing page**:
 The Page of a Department shown at the Department's own address. One Page per Department holds this role at a time.
 _Avoid_: department home, department hero, landing page (on its own: say which Department's)
+
+**Root page**:
+The Home page or a Department landing page: the Page a scope always keeps. It stays Published and in its scope and cannot be deleted; another Page of the same scope can take its role over, and the old one becomes an ordinary Page.
+_Avoid_: index page, main page, system page
 
 **Draft**:
 A Page that only its editors can see, in the admin preview. Its public address answers "not found" and Navigation links to it are hidden until it is Published.

@@ -23,6 +23,37 @@
             <x-admin.add-link href="/admin/pages/create">New page</x-admin.add-link>
         </x-admin.page-header>
 
+        @if ($roots !== [])
+            {{-- The root pages of the scope (App\Pages\RootPages): always there, never deleted. --}}
+            <section aria-labelledby="root-pages" class="{{ Ui::CARD }} p-4 sm:p-5" data-root-pages>
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 id="root-pages" class="text-base font-bold text-foreground">Root pages</h2>
+                    <p class="text-xs text-muted-foreground">
+                        Always published and never deleted. To replace one, open another page of its scope and choose “Use as”.
+                    </p>
+                </div>
+                <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($roots as $root)
+                        <li class="flex items-center gap-3 rounded-lg border border-border bg-surface-alt px-3 py-2">
+                            <x-icon name="house" class="h-4 w-4 shrink-0 text-muted-foreground" />
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-sm font-semibold text-foreground" title="{{ $root['title'] }}">{{ $root['title'] }}</p>
+                                <p class="truncate text-xs text-muted-foreground">
+                                    {{ $root['role'] }} · {{ $root['department'] ?? 'Main site' }} · {{ $root['href'] }}
+                                </p>
+                            </div>
+                            <a href="{{ $root['published'] ? $root['href'] : "/admin/pages/{$root['id']}/preview" }}" class="{{ Ui::ICON_LINK }}" aria-label="View page {{ $root['title'] }}" title="View page">
+                                <x-icon name="eye" class="h-4 w-4" />
+                            </a>
+                            <a href="/admin/pages/{{ $root['id'] }}/edit" class="{{ Ui::ICON_LINK }}" aria-label="Edit page {{ $root['title'] }}" title="Edit page">
+                                <x-icon name="pencil" class="h-4 w-4" />
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         <x-admin.list-filter-bar :list="$list" placeholder="Search pages…" label="Search pages">
             <select name="status" aria-label="Filter by status" class="{{ Ui::SELECT }}">
                 <option value="">All statuses</option>
@@ -97,7 +128,18 @@
                                         >
                                             <x-icon name="pencil" class="h-4 w-4" />
                                         </a>
-                                        <x-admin.delete-row-button kind="page" :id="$page->id" :name="$page->title" />
+                                        @if ($role)
+                                            {{-- A root page is never deleted (App\Pages\RootPages). --}}
+                                            <span
+                                                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground opacity-60"
+                                                title="Root pages cannot be deleted"
+                                                data-root-page-lock
+                                            >
+                                                <x-icon name="lock" class="h-4 w-4" aria-label="{{ $page->title }} is a root page and cannot be deleted" />
+                                            </span>
+                                        @else
+                                            <x-admin.delete-row-button kind="page" :id="$page->id" :name="$page->title" />
+                                        @endif
                                     </div>
                                 </td>
                             </tr>

@@ -203,7 +203,7 @@
         toast.success('Page saved.');
     }
 
-    async function setRole(assigned: boolean) {
+    async function setRole(assigned: true) {
         if (view.id === null) return;
         roleBusy = true;
         const { error } = await actions.pages.assignRole({ id: view.id, assigned });
@@ -362,6 +362,7 @@
             errors={view.errors}
             {departmentField}
             isNew={view.id === null}
+            root={role !== null}
             imageUrl={view.imageUrl}
             {imageKey}
             onfield={(name, value) => session.setField(name, value)}
@@ -372,16 +373,11 @@
         {#if view.id !== null}
             <div class="space-y-2 border-t border-border pt-4 text-sm" data-page-role>
                 {#if role}
-                    <p class="font-semibold text-foreground">This page is the {roleName}.</p>
-                    <p class="text-muted-foreground">Visitors see it at {roleAddress}.</p>
-                    <button
-                        type="button"
-                        class={[secondaryButtonClass, 'w-full']}
-                        disabled={roleBusy || view.dirty || designerDirty}
-                        onclick={() => setRole(false)}
-                    >
-                        Stop using as the {roleName}
-                    </button>
+                    <p class="font-semibold text-foreground">This page is the {roleName}, a root page.</p>
+                    <p class="text-muted-foreground">
+                        Visitors see it at {roleAddress}. It stays published and cannot be deleted or moved to another
+                        department. To replace it, open another page and choose “Use as the {roleName}”.
+                    </p>
                 {:else}
                     <p class="font-semibold text-foreground">Use this page as the {roleName}</p>
                     <p class="text-muted-foreground">

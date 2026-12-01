@@ -101,6 +101,8 @@ sed "s#__APP_DIR__#${APP_DIR//#/\\#}#g" deploy/cpanel/index.php >"$DOCROOT/index
 "$PHP" artisan sic:pages-cutover
 # One-time landing page for every Department without one (after the cutover, which fills them first).
 "$PHP" artisan sic:department-landings
+# Every deploy: the Main site and every Department keep a root page (a Home Page is created when none holds the role).
+"$PHP" artisan sic:root-pages
 # One-time move of every Page's sections into its Block document; Pages that hold a document are never touched.
 "$PHP" artisan sic:page-documents
 # Initial Superadmin from ADMIN_EMAIL / ADMIN_NAME / ADMIN_PASSWORD in .env, only while none exists. The cached

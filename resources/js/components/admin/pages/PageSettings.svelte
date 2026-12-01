@@ -11,6 +11,7 @@
         errors,
         departmentField,
         isNew,
+        root = false,
         imageUrl,
         imageKey,
         onfield,
@@ -22,6 +23,8 @@
         errors: Record<string, string>;
         departmentField: DepartmentField;
         isNew: boolean;
+        /** A root page (the home page or a department page): it stays Published and in its scope. */
+        root?: boolean;
         /** The Page's image as the session shows it (stored, or null once removed). */
         imageUrl: string | null;
         /** Changes after each save: the image field starts over from the stored image. */
@@ -67,12 +70,13 @@
                 label="Status"
                 id="status"
                 error={errors.status}
-                hint="A draft is visible only in the admin preview."
+                hint={root ? 'A root page stays published.' : 'A draft is visible only in the admin preview.'}
             >
                 {#snippet children(props)}
                     <select
                         {...props}
                         value={fields.status}
+                        disabled={root}
                         onchange={(event) =>
                             onfield('status', event.currentTarget.value === 'published' ? 'published' : 'draft')}
                         class="{selectClass} w-full"

@@ -13,6 +13,7 @@ use App\Content\ContentField;
 use App\Models\Page;
 use App\Pages\PageRoles;
 use App\Pages\ReservedSlugs;
+use App\Pages\RootPages;
 use App\Site\PageDocumentPreview;
 use App\Storage\ImageFile;
 use App\Storage\ImageUpload;
@@ -52,6 +53,8 @@ class PagesActions
         $page = isset($input['id']) ? DepartmentAccess::loadScoped($actor, Page::class, $input['id']) : new Page;
         $departmentId = DepartmentAccess::resolveWriteDepartment($actor, $input['departmentId'] ?? null);
         $creating = ! $page->exists;
+        // A root page stays Published and in its scope.
+        RootPages::assertSavable($page, $input['status'], $departmentId);
 
         $values = [
             'title' => $input['title'],
@@ -134,6 +137,7 @@ class PagesActions
         $input = ActionInput::validate($request, ['id' => ActionField::id()]);
         /** @var Page $page */
         $page = DepartmentAccess::loadScoped($request->user(), Page::class, $input['id']);
+        RootPages::assertDeletable($page);
         StoredFiles::delete($page, fn () => DB::transaction(function () use ($page): void {
             PageRoles::release($page);
             $page->delete();
@@ -144,8 +148,10 @@ class PagesActions
     }
 
     /**
-     * Gives a Published Page its scope's role (`assigned` true) or takes it away: Home for a Main site Page (only a
-     * Superadmin can load one), the Department's landing page for a Department's Page.
+     * Gives a Published Page its scope's role (`assigned` true): Home for a Main site Page (only a Superadmin can load
+     * one), the Department's landing page for a Department's Page. The Page that held it becomes an ordinary Page. A
+     * role is never just taken away: `assigned` false is refused for its holder (a scope keeps its root page,
+     * {@see RootPages}) and changes nothing for any other Page.
      */
     #[Action(Access::User)]
     public function assignRole(Request $request): array
@@ -156,8 +162,7 @@ class PagesActions
         $home = $page->department_id === null;
 
         if (! $input['assigned']) {
-            PageRoles::release($page);
-            Flash::success($home ? 'The home page shows the default layout again.' : 'The department page shows the default layout again.');
+            RootPages::assertReleasable($page);
 
             return ['id' => $page->id, 'role' => null];
         }
