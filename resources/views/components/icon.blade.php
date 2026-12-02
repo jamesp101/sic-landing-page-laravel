@@ -38,6 +38,7 @@
         'chevrons-up-down' => '<path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" />',
         'panel-left-close' => '<rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="m16 15-3-3 3-3" />',
         'panel-left-open' => '<rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="m14 9 3 3-3 3" />',
+        'construction' => '<rect x="2" y="6" width="20" height="8" rx="1" /><path d="M17 14v7" /><path d="M7 14v7" /><path d="M17 3v3" /><path d="M7 3v3" /><path d="M10 14 2.3 6.3" /><path d="m14 6 7.7 7.7" /><path d="m8 6 8 8" />',
     ];
 @endphp
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon lucide-{{ $name }} {{ $class }}" @if (! $attributes->has('aria-label')) aria-hidden="true" @endif {{ $attributes->except('class') }}>{!! $icons[$name] ?? '' !!}</svg>

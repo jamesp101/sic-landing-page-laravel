@@ -70,6 +70,17 @@ class PublicPagesTest extends TestCase
             ->assertSee('<link rel="canonical"', false);
     }
 
+    public function test_the_site_notice_shows_only_when_set(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('aria-label="Site notice"', false);
+
+        config(['sic.notice' => 'Content is temporary & may change.']);
+        $this->get('/posts')
+            ->assertOk()
+            ->assertSee('<aside aria-label="Site notice"', false)
+            ->assertSee('Content is temporary & may change.');
+    }
+
     public function test_posts_filter_and_paginate(): void
     {
         $this->get('/posts')->assertOk()->assertSee('Showing 1–12 of 14 posts')->assertSee('rel="next"', false);
