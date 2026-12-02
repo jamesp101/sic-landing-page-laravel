@@ -57,6 +57,15 @@
     >
         Skip to main content
     </a>
+    @if (($notice = config('sic.notice')) !== '')
+        <aside aria-label="Site notice" class="bg-gold-400 text-brand-950">
+            <p class="page-frame flex items-center justify-center gap-2 py-2 text-center text-sm font-medium">
+                <x-icon name="construction" class="h-4 w-4 shrink-0" />
+                <span>{{ $notice }}</span>
+                <x-icon name="construction" class="hidden h-4 w-4 shrink-0 sm:block" />
+            </p>
+        </aside>
+    @endif
     <x-site.site-header :navLinks="$layout['navLinks']" :departments="$layout['departments']" />
     @if (count($breadcrumbs) > 0)
         <x-site.site-breadcrumbs :crumbs="$breadcrumbs" />

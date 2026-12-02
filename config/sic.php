@@ -5,6 +5,9 @@ return [
     'site_url' => rtrim((string) env('APP_URL', 'http://localhost:8000'), '/'),
     'name' => env('APP_NAME', 'San Isidro College'),
 
+    // Notice bar above the public site header (SITE_NOTICE): unset shows this text, empty hides the bar.
+    'notice' => trim((string) env('SITE_NOTICE', 'This website is still being built. Its content is temporary and may change.')),
+
     // AI writing (App\Ai\AiWriter). `fake` (AI_FAKE=1, the e2e server only) answers with a fixed draft and never
     // calls a provider; the provider, model and key are set by a Superadmin on /admin/ai (App\Ai\AiSettings).
     'ai' => [
